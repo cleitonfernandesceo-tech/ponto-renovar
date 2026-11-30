@@ -783,6 +783,35 @@ function saldoBanco(userId, registros, faltas, folgas) {
   const debitado = folgas.filter(f => f.userId === userId && f.status === "aprovada").reduce((s, f) => s + Math.round(f.horas * 60), 0);
   return { apurado, debitado, disponivel: apurado - debitado };
 }
+/* Resumo dos ultimos 7 dias do banco de horas. Mesma conta do saldo, nos dois
+   pontos: hoje e o fim do dia anterior a janela. So le o passado, nao muda
+   nenhum dia antigo. Folga aprovada dentro da janela conta como debito. */
+function resumoBancoSemana(userId, registros, faltas, folgas, hojeIso, dias = 7) {
+  const fmt = (m) => `${m < 0 ? "-" : ""}${Math.floor(Math.abs(m) / 60)}h${String(Math.abs(m) % 60).padStart(2, "0")}`;
+  const d = new Date(hojeIso + "T12:00:00");
+  d.setDate(d.getDate() - dias);
+  const corte = dataISO(d);
+  const regsAntes = registros.filter(r => dataISO(new Date(r.ts)) <= corte);
+  const ganhoMin = analisarAssiduidade(userId, registros, []).saldoMin - analisarAssiduidade(userId, regsAntes, []).saldoMin;
+  const folgaMin = folgas
+    .filter(f => f.userId === userId && f.status === "aprovada" && dataISO(dataLocal(f.inicio)) > corte && dataISO(dataLocal(f.inicio)) <= hojeIso)
+    .reduce((s, f) => s + Math.round(f.horas * 60), 0);
+  const liquidoMin = ganhoMin - folgaMin;
+  const saldoAtual = saldoBanco(userId, registros, faltas, folgas).disponivel;
+  const texto = ganhoMin === 0 && folgaMin === 0
+    ? `Nos últimos ${dias} dias não houve movimento no banco de horas.`
+    : `Nos últimos ${dias} dias o banco ${liquidoMin >= 0 ? "cresceu" : "diminuiu"} ${fmt(Math.abs(liquidoMin))}` +
+      ` (marcações ${fmt(ganhoMin)}, folgas usadas ${fmt(folgaMin)}). Saldo disponível: ${fmt(saldoAtual)}.`;
+  return { corte, ganhoMin, folgaMin, liquidoMin, saldoAtual, texto };
+}
+/* Autoteste do aviso no celular: diz o que o app consegue ver deste aparelho. */
+function diagnosticoPush({ suporte, permissao, inscrito }) {
+  if (!suporte) return { ok: false, msg: "este aparelho ou navegador não permite aviso do celular" };
+  if (permissao === "denied") return { ok: false, msg: "aviso bloqueado nas configurações do navegador" };
+  if (permissao !== "granted") return { ok: false, msg: "ainda não ativado: toque em Ativar lembretes" };
+  if (!inscrito) return { ok: false, msg: "permitido, mas sem inscrição neste aparelho: abra o app de novo" };
+  return { ok: true, msg: "ativo neste aparelho" };
+}
 /* ---- Radar de conformidade da jornada -------------------------------------
    Varre as marcações e aponta os limites legais que mais geram passivo:
    interjornada de 11h (CLT art. 66), 2h de extras no dia (CLT art. 59),
@@ -8649,6 +8678,7 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
 
 function TelaBanco({ user, registros, faltas, folgas, onSolicitar }) {
   const sb = useMemo(() => saldoBanco(user.id, registros, faltas, folgas), [user, registros, faltas, folgas]);
+  const semana = useMemo(() => resumoBancoSemana(user.id, registros, faltas, folgas, hojeStr()), [user, registros, faltas, folgas]);
   const minhas = folgas.filter(f => f.userId === user.id);
   const pendentesMin = minhas.filter(f => f.status === "pendente").reduce((s, f) => s + f.horas * 60, 0);
   const [horas, setHoras] = useState(8);
@@ -8665,6 +8695,7 @@ function TelaBanco({ user, registros, faltas, folgas, onSolicitar }) {
   return (
     <div>
       <h1 style={{ ...S.display, fontSize: 26, margin: 0 }}>Banco de horas</h1>
+      <div style={{ fontSize: 13, color: C.cinza, marginTop: 14 }} data-resumo-banco-semana>{semana.texto}</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, marginTop: 16 }}>
         {[["Apurado nas marcações", sb.apurado, C.branco], ["Debitado em folgas", -sb.debitado, C.cinza], ["Disponível", sb.disponivel, sb.disponivel >= 0 ? C.verde : C.vermelho]].map(([l, v, cor]) => (
           <div key={l} style={{ ...S.card, textAlign: "center", padding: 20 }}>
@@ -11525,6 +11556,18 @@ function SecaoDiagnostico({ demo }) {
       msg: pwa.instalado ? "instalado" : "ainda pelo navegador — Compartilhar › Adicionar à Tela de Início" });
     l.push({ t: "Abre sem internet", ok: !!pwa.ativo,
       msg: pwa.ativo ? "pronto" : pwa.suportado ? "preparando na próxima abertura" : pwa.suportado === false ? "navegador não suporta" : "não deu pra conferir" });
+    let inscrito = false;
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      inscrito = !!(reg && reg.pushManager && await reg.pushManager.getSubscription());
+    } catch { /* sem service worker: fica como sem inscrição */ }
+    const push = diagnosticoPush({
+      suporte: typeof window !== "undefined" && "PushManager" in window && "serviceWorker" in navigator && typeof Notification !== "undefined",
+      permissao: typeof Notification !== "undefined" ? Notification.permission : "",
+      inscrito,
+    });
+    l.push({ t: "Aviso no celular (push)", ok: push.ok, msg: push.msg });
+    l.push({ t: "App abriu", ok: true, msg: "esta tela carregou normalmente" });
     const fila = lerFila().length;
     l.push({ t: "Batidas na fila", ok: fila === 0, msg: fila === 0 ? "nenhuma pendente" : `${fila} esperando conexão` });
     if (demo) {

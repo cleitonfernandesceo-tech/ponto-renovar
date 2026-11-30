@@ -39,6 +39,7 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   mensagemAmigavel, limparTexto, emailValido, uuidValido, dataValida, numeroValido, validarArquivo,
   nomeArquivoSeguro, fmtData, dataLocal, addMeses, GEO_MOTIVOS, codigoGeoParaMotivo,\n  alertasConformidade, produtivasDoDia, CONF,
   agendaRH, urgenciaAgenda, prazoEmPalavras, AGENDA_JANELA_DIAS, legendaLembretes, telaInicial,
+  resumoBancoSemana, diagnosticoPush,
   custoDaEquipe, REGIMES_EMPRESA, STATUS_CANDIDATO, TIPOS_DOCUMENTO, DOCS_ADMISSAO, STATUS_EXAME,
   sortearAnjos, anjoPeriodoPadrao, ANJO_DIAS_PADRAO,
   numerosDoMes, compAnterior, compExtenso, ataNova, participantesDoDia, combinadosDaReuniao,
@@ -1490,6 +1491,41 @@ secao("Termo do REP-P e pacote do contador (Portaria 671, Anexo VII)");
   t("pacote: competência sem folha vem vazia, sem quebrar", m.pacoteContador({ usuarios: us, folhasPg: fp, comp: "2027-01" }).vazio === true);
   const pdfc = m.pdfPacoteContador(pc);
   t("pacote: PDF válido com nome do colaborador", pdfc.startsWith("%PDF-1.4") && pdfc.includes("Ana") && pdfc.includes("%%EOF"));
+}
+
+secao("Banco semanal, aviso ao gestor e autoteste do push (t3011)");
+{
+  const hoje = "2026-07-10";
+  const diaNoJan = [...dia(1, 8, 0, 19, 0), ...dia(9, 8, 0, 19, 0)];
+  const semRegs = m.resumoBancoSemana("u", [], [], [], hoje);
+  t("banco semana: sem marcação diz que não houve movimento", semRegs.texto.includes("não houve movimento") && semRegs.ganhoMin === 0);
+  const r9 = m.resumoBancoSemana("u", diaNoJan, [], [], hoje);
+  t("banco semana: só conta dias da janela (dia antigo não entra)", r9.ganhoMin === m.analisarAssiduidade("u", dia(9, 8, 0, 19, 0), []).saldoMin);
+  const comFolga = m.resumoBancoSemana("u", [], [], [{ userId: "u", status: "aprovada", horas: 2, inicio: "2026-07-08" }], hoje);
+  t("banco semana: folga aprovada na janela vira débito", comFolga.folgaMin === 120 && comFolga.liquidoMin === -120 && comFolga.texto.includes("diminuiu 2h00"));
+  const folgaAntiga = m.resumoBancoSemana("u", [], [], [{ userId: "u", status: "aprovada", horas: 2, inicio: "2026-07-01" }], hoje);
+  t("banco semana: folga de fora da janela não entra", folgaAntiga.folgaMin === 0);
+  const folgaPend = m.resumoBancoSemana("u", [], [], [{ userId: "u", status: "pendente", horas: 2, inicio: "2026-07-08" }], hoje);
+  t("banco semana: folga pendente não debita", folgaPend.folgaMin === 0);
+  t("autoteste push: sem suporte acusa", m.diagnosticoPush({ suporte: false, permissao: "granted", inscrito: true }).ok === false);
+  t("autoteste push: bloqueado acusa", m.diagnosticoPush({ suporte: true, permissao: "denied", inscrito: false }).ok === false);
+  t("autoteste push: não ativado acusa", m.diagnosticoPush({ suporte: true, permissao: "default", inscrito: false }).ok === false);
+  t("autoteste push: permitido sem inscrição acusa", m.diagnosticoPush({ suporte: true, permissao: "granted", inscrito: false }).ok === false);
+  t("autoteste push: tudo certo passa", m.diagnosticoPush({ suporte: true, permissao: "granted", inscrito: true }).ok === true);
+  const efPath = ARQUIVO.replace(/[^/\\]*$/, "") + "supabase/functions/lembretes-push/index.ts";
+  const ef = readFileSync(efPath, "utf8");
+  const ini = ef.indexOf('etapa === "gestor_esquecida") {');
+  const fim = ef.indexOf("if (!etapa || !ETAPAS[etapa])");
+  const ramo = ini > 0 && fim > ini ? ef.slice(ini, fim) : "";
+  t("aviso gestor: ramo existe na função de lembretes", ramo.length > 0);
+  t("aviso gestor: só avisa, não mexe em marcação (sem 'marcacoes' no ramo)", ramo.length > 0 && !ramo.includes("marcacoes") && !ramo.includes('"PATCH"') && !ramo.includes('"DELETE"'));
+  t("aviso gestor: trava por dia e etapa e manda só a gestores", ramo.includes("push_lembretes_log") && ramo.includes('u.papel === "gestor"'));
+  const mig = readFileSync(ARQUIVO.replace(/[^/\\]*$/, "") + "supabase/migrations/20261130120000_lembrete_gestor_batida.sql", "utf8");
+  t("aviso gestor: cron 18h40 seg-sex (21h40 UTC) na migração", mig.includes("'40 21 * * 1-5'") && mig.includes("gestor_esquecida"));
+  t("aviso gestor: migração não escreve em marcações", !/(insert into|update|delete from)\s+(public\.)?marcacoes/i.test(mig));
+  const src2 = readFileSync(ARQUIVO, "utf8");
+  t("autoteste: tela de diagnóstico mostra o push", src2.includes('t: "Aviso no celular (push)"') && src2.includes("diagnosticoPush({"));
+  t("banco: tela do colaborador mostra o resumo da semana", src2.includes("data-resumo-banco-semana") && src2.includes("resumoBancoSemana(user.id"));
 }
 
 console.log(`\n${"═".repeat(62)}`);
