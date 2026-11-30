@@ -302,6 +302,47 @@ Deno.serve(async (req) => {
     return json({ dia, hora, etapa, reuniao: alvo.dia, avisados: feitos.length, detalhe: feitos });
   }
 
+  /* ---------- aviso ao gestor: saida de hoje nao registrada ----------
+     Chamado pelo cron das 18h40 (seg-sex, horario de Brasilia) com
+     {"etapa":"gestor_esquecida"}. Entra quem tem numero impar de batidas no
+     dia (entrada sem saida). So avisa o gestor: nao grava marcacao, nao muda
+     batida, folha ou valor. Trava: push_lembretes_log (usuario do gestor, dia, etapa). */
+  if (etapa === "gestor_esquecida") {
+    if (dow === 0) return json({ dia, etapa, ignorado: "domingo" });
+    if (aberturaMin(dia, dow) == null) return json({ dia, etapa, ignorado: "dia sem expediente" });
+    const feriado = await rest("feriados_nacionais?select=nome&data=eq." + dia);
+    if (feriado.length) return json({ dia, etapa, ignorado: "feriado: " + feriado[0].nome });
+    const [usuarios, regs, jaAvisados, inscricoes] = await Promise.all([
+      rest("usuarios?select=id,nome,papel&ativo=is.true"),
+      batidasDoDia(dia),
+      rest("push_lembretes_log?select=usuario_id&etapa=eq." + etapa + "&dia=eq." + dia),
+      rest("push_inscricoes?select=*"),
+    ]);
+    const esquecidos = usuarios.filter((u) => (regs[u.id] || 0) % 2 === 1).map((u) => u.nome);
+    if (!esquecidos.length) return json({ dia, etapa, esquecidos: 0, avisados: 0 });
+    const lista = esquecidos.slice(0, 5).join(", ") + (esquecidos.length > 5 ? " e mais " + (esquecidos.length - 5) : "");
+    const titulo = "⚠️ Saída de hoje não registrada";
+    const corpoAviso = esquecidos.length === 1
+      ? lista + " ainda não registrou a saída de hoje. Confira no painel do gestor."
+      : esquecidos.length + " pessoas ainda não registraram a saída de hoje: " + lista + ". Confira no painel do gestor.";
+    const porUsuario = {};
+    for (const i of inscricoes) (porUsuario[i.usuario_id] = porUsuario[i.usuario_id] || []).push(i);
+    const feitos = [];
+    for (const g of usuarios.filter((u) => u.papel === "gestor")) {
+      if (jaAvisados.some((r) => r.usuario_id === g.id)) continue;
+      const insc = porUsuario[g.id] || [];
+      if (!insc.length) continue;
+      const gravou = await rest("push_lembretes_log?on_conflict=usuario_id,dia,etapa", {
+        method: "POST",
+        headers: { Prefer: "return=representation,resolution=ignore-duplicates" },
+        body: JSON.stringify([{ usuario_id: g.id, dia, etapa, aparelhos: insc.length }]),
+      });
+      if (!gravou.length) continue;
+      const enviados = await enviar(insc, { titulo, corpo: corpoAviso, etapa, url: "./" });
+      feitos.push({ aparelhos: insc.length, enviados });
+    }
+    return json({ dia, hora, etapa, esquecidos: esquecidos.length, avisados: feitos.length, detalhe: feitos });
+  }
   if (!etapa || !ETAPAS[etapa]) return json({ dia, hora, ignorado: "fora das faixas de lembrete (9h e 10h em dia de semana, 8h e 9h no sabado, 12h e 13h)" });
   if (dow === 0) return json({ dia, etapa, ignorado: "domingo" });
   if ((etapa === "alm12" || etapa === "alm13" || etapa.startsWith("lan") || etapa.startsWith("sai")) && dow === 6) return json({ dia, etapa, ignorado: "sabado e turno unico" });
