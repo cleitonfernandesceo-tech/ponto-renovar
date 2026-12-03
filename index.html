@@ -6050,6 +6050,47 @@ const Badge = ({
     style: S.tag(bg, fg)
   }, tx);
 };
+
+/* Estado vazio padronizado: ícone opcional, título, descrição e ação opcional.
+   Mantém o visual consistente em todo o app (tamanho, cor, espaçamento). */
+function EmptyState({
+  icone,
+  titulo,
+  descricao,
+  acao
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: "center",
+      padding: "24px 16px",
+      color: C.cinza
+    }
+  }, icone && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 36,
+      marginBottom: 10,
+      opacity: 0.6
+    },
+    "aria-hidden": "true"
+  }, icone), titulo && /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...S.display,
+      fontSize: 15,
+      color: C.branco,
+      marginBottom: 6
+    }
+  }, titulo), descricao && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13,
+      lineHeight: 1.6,
+      margin: 0
+    }
+  }, descricao), acao && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16
+    }
+  }, acao));
+}
 function BiometriaCheck({
   credenciais,
   onAprovado,
@@ -14700,14 +14741,11 @@ function AbaMural({
       color: C.cinza,
       marginTop: 4
     }
-  }, (c.autor || "alguém do time") + (diaCurtoIso(c.criadoEm) ? " · " + diaCurtoIso(c.criadoEm) : "")))) : /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 12.5,
-      color: C.cinza,
-      margin: 0,
-      lineHeight: 1.6
-    }
-  }, "O mural est\xE1 vazio. A primeira conquista pode ser pequena \u2014 o que importa \xE9 come\xE7ar a contar."))), /*#__PURE__*/React.createElement("div", {
+  }, (c.autor || "alguém do time") + (diaCurtoIso(c.criadoEm) ? " · " + diaCurtoIso(c.criadoEm) : "")))) : /*#__PURE__*/React.createElement(EmptyState, {
+    icone: "\uD83C\uDFC6",
+    titulo: "Mural vazio",
+    descricao: "A primeira conquista pode ser pequena \u2014 o que importa \xE9 come\xE7ar a contar."
+  }))), /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.card,
       padding: 16,
@@ -14760,14 +14798,11 @@ function AbaMural({
     },
     onClick: elogiar,
     disabled: !elogio.trim() || salvandoE
-  }, salvandoE ? "Enviando..." : "Enviar elogio"))) : /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 12.5,
-      color: C.cinza,
-      margin: 0,
-      lineHeight: 1.6
-    }
-  }, "Ainda n\xE3o h\xE1 colegas cadastrados para elogiar."), erroE && /*#__PURE__*/React.createElement("p", {
+  }, salvandoE ? "Enviando..." : "Enviar elogio"))) : /*#__PURE__*/React.createElement(EmptyState, {
+    icone: "\uD83D\uDC65",
+    titulo: "Sem colegas",
+    descricao: "Ainda n\xE3o h\xE1 colegas cadastrados para elogiar."
+  }), erroE && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12,
       color: C.vermelho,
@@ -14796,14 +14831,11 @@ function AbaMural({
       color: C.cinza,
       marginTop: 4
     }
-  }, (e.de || "alguém") + " → " + (e.para || "time") + (diaCurtoIso(e.criadoEm) ? " · " + diaCurtoIso(e.criadoEm) : "")))) : /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 12.5,
-      color: C.cinza,
-      margin: 0,
-      lineHeight: 1.6
-    }
-  }, "Nenhum elogio registrado ainda.")), /*#__PURE__*/React.createElement("p", {
+  }, (e.de || "alguém") + " → " + (e.para || "time") + (diaCurtoIso(e.criadoEm) ? " · " + diaCurtoIso(e.criadoEm) : "")))) : /*#__PURE__*/React.createElement(EmptyState, {
+    icone: "\uD83D\uDCAC",
+    titulo: "Nenhum elogio ainda",
+    descricao: "Seja o primeiro a reconhecer algu\xE9m do time."
+  })), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 11.5,
       color: C.cinza,
@@ -14940,14 +14972,11 @@ function AbaMotiva({
       marginTop: 4,
       lineHeight: 1.6
     }
-  }, m.fatores.join(" · ")))) : /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 12.5,
-      color: C.cinza,
-      margin: 0,
-      lineHeight: 1.6
-    }
-  }, "Ningu\xE9m compartilhou ainda.")));
+  }, m.fatores.join(" · ")))) : /*#__PURE__*/React.createElement(EmptyState, {
+    icone: "\uD83D\uDCA1",
+    titulo: "Nada compartilhado ainda",
+    descricao: "Quando algu\xE9m compartilhar seus motivadores, aparecer\xE3o aqui."
+  })));
 }
 function AbaAnjo({
   user,
@@ -15186,14 +15215,11 @@ function PainelNumerosMes({
   }, opcoes.map(c => /*#__PURE__*/React.createElement("option", {
     key: c,
     value: c
-  }, compExtenso(c))))), n.vazio ? /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 13,
-      color: C.cinza,
-      lineHeight: 1.6,
-      margin: 0
-    }
-  }, "Ainda n\xE3o h\xE1 marca\xE7\xE3o de ponto nem combinado registrado em ", compExtenso(comp), ". Melhor abrir a reuni\xE3o assumindo isso do que discutir n\xFAmero que n\xE3o existe.") : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, compExtenso(c))))), n.vazio ? /*#__PURE__*/React.createElement(EmptyState, {
+    icone: "\uD83D\uDCCA",
+    titulo: "Sem dados no m\xEAs",
+    descricao: `Ainda não há marcação de ponto nem combinado registrado em ${compExtenso(comp)}. Melhor abrir a reunião assumindo isso do que discutir número que não existe.`
+  }) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
