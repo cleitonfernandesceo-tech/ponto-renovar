@@ -1641,6 +1641,15 @@ async function sha256Arquivo(fileOuBlob) {
   const hash = await crypto.subtle.digest("SHA-256", buf);
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+// Hash SHA-256 da marcação individual para o comprovante (Portaria 671/2021 art. 79 inc. VIII)
+// Inclui NSR, tipo, timestamp, userId e hash anterior (cadeia) — o hash anterior vem do armazenamento local ou do banco.
+async function hashMarcacao(reg, hashAnterior = "") {
+  // Formato: NSR(9) + tipo(1: E/S) + timestamp(ISO) + userId + hashAnterior
+  const tipoChar = reg.tipo === "entrada" ? "E" : "S";
+  const nsr = String(reg.nsr || 0).padStart(9, "0");
+  const base = nsr + tipoChar + (reg.ts || "") + (reg.userId || "") + hashAnterior;
+  return sha256Hex(base);
+}
 
 async function gerarAFDReal(config, marcacoes, eventos = []) {
   const linhas = [];
@@ -4220,6 +4229,8 @@ function AppInterno() {
   const [lembrete, setLembrete] = useState(null);
   const [notifStatus, setNotifStatus] = useState(typeof Notification !== "undefined" ? Notification.permission : "unsupported");
   const lembretesDisparados = useRef({});
+  // Último hash da marcação para cadeia SHA-256 no comprovante (Portaria 671/2021 art. 79 inc. VIII)
+  const ultimoHashMarcacao = useRef("");
   const [conviteToken] = useState(() => { try { return new URLSearchParams(window.location.search).get("convite"); } catch { return null; } });
   const [tela, setTela] = useState(telaInicial);
   const [maisAberto, setMaisAberto] = useState(false); // menu do colaborador: so 4 itens + "Mais"
@@ -4772,6 +4783,8 @@ function AppInterno() {
       if (demo) {
         const nsr = registros.reduce((m, r) => Math.max(m, r.nsr), 0) + 1;
         reg = { nsr, userId: user.id, tipo, ts: iso(new Date()), lat: geo?.lat, lng: geo?.lng, foto: null, facialOk: v.ok, metodo: v.metodo, geoStatus: geo?.status };
+        reg.hashSha256 = await hashMarcacao(reg, ultimoHashMarcacao.current);
+        ultimoHashMarcacao.current = reg.hashSha256;
       } else {
         // ts NÃO é enviado no caminho ONLINE de propósito: quem carimba a hora é o banco
         // (default now()) — o relógio do aparelho é falsificável.
@@ -4793,6 +4806,8 @@ function AppInterno() {
           enfileirar({ ...payload, ts: tsLocal, offline: true, cliente_uuid: clienteUuid, criadoEm: tsLocal, tentativas: 0, ultimoErro: null });
           setFila(lerFila());
           const regPend = { nsr: null, pendente: true, clienteUuid, userId: user.id, tipo, ts: tsLocal, lat: geo?.lat, lng: geo?.lng, facialOk: v.ok, metodo: v.metodo, offline: true };
+          regPend.hashSha256 = await hashMarcacao(regPend, ultimoHashMarcacao.current);
+          ultimoHashMarcacao.current = regPend.hashSha256;
           setRegistros(rs => [...rs, regPend]);
           setLembrete(null);
           setComprovante(regPend);
@@ -4802,6 +4817,8 @@ function AppInterno() {
           return;
         }
         reg = { ...mapMarc(row), metodo: v.metodo };
+        reg.hashSha256 = await hashMarcacao(reg, ultimoHashMarcacao.current);
+        ultimoHashMarcacao.current = reg.hashSha256;
         // Divergência entre relógio do aparelho e do servidor: registra na auditoria (não bloqueia).
         const desvioSeg = Math.round(Math.abs(new Date(row.ts).getTime() - Date.now()) / 1000);
         if (desvioSeg > 120) {
@@ -6965,7 +6982,8 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
                 Colaborador: {user.nome}{cpfValido(user.cpf) ? ` · CPF ${fmtCPF(user.cpf)}` : ""}<br />
                 Programa (REP-P): {CONFIG_FISCAL.ptrp.nome} {CONFIG_FISCAL.ptrp.versao} · INPI {/^0*$/.test(CONFIG_FISCAL.nrInpi) ? "registro em andamento" : CONFIG_FISCAL.nrInpi}<br />
                 Marcação: <b>{comprovante.tipo.toUpperCase()}</b> em {fmtDataHora(comprovante.ts)}<br />
-                Geo: {comprovante.lat != null ? `${comprovante.lat}, ${comprovante.lng}` : (comprovante.geoStatus === "dispensado_por_falha" ? "sem localização (justificada) ⚠️" : comprovante.geoStatus === "sem_geofence" ? "não exigida" : "indisponível")}{geo?.local ? ` · dentro do raio de "${geo.local}"` : ""} · Identidade: {comprovante.metodo === "webauthn_servidor" ? "biometria validada no servidor ✔" : comprovante.metodo === "webauthn_local" ? "biometria conferida localmente (demo) ✔" : "sem verificação biométrica ⚠️"}
+                Geo: {comprovante.lat != null ? `${comprovante.lat}, ${comprovante.lng}` : (comprovante.geoStatus === "dispensado_por_falha" ? "sem localização (justificada) ⚠️" : comprovante.geoStatus === "sem_geofence" ? "não exigida" : "indisponível")}{geo?.local ? ` · dentro do raio de "${geo.local}"` : ""} · Identidade: {comprovante.metodo === "webauthn_servidor" ? "biometria validada no servidor ✔" : comprovante.metodo === "webauthn_local" ? "biometria conferida localmente (demo) ✔" : "sem verificação biométrica ⚠️"}<br />
+                Hash SHA-256: <b style={{ fontFamily: "monospace", fontSize: 11 }}>{comprovante.hashSha256 ? comprovante.hashSha256.substring(0, 16) + "…" : "—"}</b>{comprovante.hashSha256 && <span title={comprovante.hashSha256} style={{ cursor: "help", marginLeft: 4 }}>ⓘ</span>}
               </div>
 
               <div style={{ display: "flex", gap: 10, marginTop: 12 }} className="no-print">
