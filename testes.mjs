@@ -55,7 +55,7 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   telefoneWhats, telefoneBonito, linkWhats, DDI_PADRAO,
   gravarSessaoLembrada, lerSessaoLembrada, esquecerSessao, LEMBRANCA_DIAS,
   hojeStr, horarioNovo, HORARIO_NOVO_DESDE, codHorarioDe, HORARIOS_CONTRATUAIS, jornadaContratualTxt, jornadaDiaCheioMin,
-  validarJanelaLanche, HORARIO_LANCHE_DESDE, horarioLanche, sha256Arquivo, LANCHE_PRE_DESDE, lanchePreAssinalado,
+  validarJanelaLanche, HORARIO_LANCHE_DESDE, horarioLanche, sha256Arquivo, sha256Hex, hashMarcacao, LANCHE_PRE_DESDE, lanchePreAssinalado,
   COMPRA_MAX_PARCELAS, compMais, primeiraCompDaCompra, mapCompra, validarCompra, parcelasDaCompra,
   compraDescontavel, descontoComprasDoMes, comprasDoMes, textoParcelas,
   VT_LIMITE_PCT, cpfValido, fmtCPF, pisValido, cepValido, fmtCEP, enderecoDoViaCEP, salarioVigenteEm, salarioDoMes,
@@ -209,6 +209,20 @@ const aej = m.gerarAEJReal(m.CONFIG_FISCAL, [{ vinculoId: "1", cpf: "31865924709
 const linhasAej = aej.conteudo.split("\r\n").filter(Boolean);
 t("AEJ: abre com registro 01", linhasAej[0].startsWith("01|"));
 t("AEJ: dois horários contratuais declarados", linhasAej.filter(l => l.startsWith("04|")).length === 2);
+
+// ============================================================
+secao("Hash SHA-256 da marcação (Portaria 671/2021 art. 79 inc. VIII)");
+const reg1 = { nsr: 1, tipo: "entrada", ts: "2026-07-01T08:00:00.000Z", userId: "u1" };
+const h1 = await m.hashMarcacao(reg1, "");
+t("hash da 1ª marcação tem 64 chars hex", h1.length === 64 && /^[0-9a-f]{64}$/.test(h1));
+const reg2 = { nsr: 2, tipo: "saida", ts: "2026-07-01T12:00:00.000Z", userId: "u1" };
+const h2 = await m.hashMarcacao(reg2, h1);
+t("hash da 2ª marcação encadeia com a anterior", h2.length === 64 && h2 !== h1);
+t("mesma marcação + mesmo hash anterior = mesmo hash", (await m.hashMarcacao(reg1, "")) === h1);
+t("mudar NSR muda o hash", (await m.hashMarcacao({ ...reg1, nsr: 999 }, "")) !== h1);
+t("mudar timestamp muda o hash", (await m.hashMarcacao({ ...reg1, ts: "2026-07-01T08:00:01.000Z" }, "")) !== h1);
+t("mudar userId muda o hash", (await m.hashMarcacao({ ...reg1, userId: "u2" }, "")) !== h1);
+t("sha256Hex produz hex válido", (await m.sha256Hex("teste")).length === 64 && /^[0-9a-f]{64}$/.test(await m.sha256Hex("teste")));
 
 // ============================================================
 secao("Casos extremos");
