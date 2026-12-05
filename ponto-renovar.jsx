@@ -3982,6 +3982,19 @@ const Badge = ({ st }) => {
   return <span style={S.tag(bg, fg)}>{tx}</span>;
 };
 
+/* Estado vazio padronizado: ícone opcional, título, descrição e ação opcional.
+   Mantém o visual consistente em todo o app (tamanho, cor, espaçamento). */
+function EmptyState({ icone, titulo, descricao, acao }) {
+  return (
+    <div style={{ textAlign: "center", padding: "24px 16px", color: C.cinza }}>
+      {icone && <div style={{ fontSize: 36, marginBottom: 10, opacity: 0.6 }} aria-hidden="true">{icone}</div>}
+      {titulo && <div style={{ ...S.display, fontSize: 15, color: C.branco, marginBottom: 6 }}>{titulo}</div>}
+      {descricao && <p style={{ fontSize: 13, lineHeight: 1.6, margin: 0 }}>{descricao}</p>}
+      {acao && <div style={{ marginTop: 16 }}>{acao}</div>}
+    </div>
+  );
+}
+
 function BiometriaCheck({ credenciais, onAprovado, onSemVerificacao, onIrConfigurar, token, demo }) {
   const [estado, setEstado] = useState("pronto"); // pronto | verificando | erro
   const [erro, setErro] = useState(null);
@@ -8175,7 +8188,7 @@ function AbaMural({ user, usuarios, conquistas, elogios, onConquista, onElogio, 
               </div>
               <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 4 }}>{(c.autor || "alguém do time") + (diaCurtoIso(c.criadoEm) ? " · " + diaCurtoIso(c.criadoEm) : "")}</div>
             </div>
-          )) : <p style={{ fontSize: 12.5, color: C.cinza, margin: 0, lineHeight: 1.6 }}>O mural está vazio. A primeira conquista pode ser pequena — o que importa é começar a contar.</p>}
+          )) : <EmptyState icone="🏆" titulo="Mural vazio" descricao="A primeira conquista pode ser pequena — o que importa é começar a contar." />}
         </div>
       </div>
 
@@ -8197,7 +8210,7 @@ function AbaMural({ user, usuarios, conquistas, elogios, onConquista, onElogio, 
               <button style={{ ...S.btn, padding: "8px 18px", fontSize: 13 }} onClick={elogiar} disabled={!elogio.trim() || salvandoE}>{salvandoE ? "Enviando..." : "Enviar elogio"}</button>
             </div>
           </div>
-        ) : <p style={{ fontSize: 12.5, color: C.cinza, margin: 0, lineHeight: 1.6 }}>Ainda não há colegas cadastrados para elogiar.</p>}
+        ) : <EmptyState icone="👥" titulo="Sem colegas" descricao="Ainda não há colegas cadastrados para elogiar." />}
         {erroE && <p style={{ fontSize: 12, color: C.vermelho, margin: "8px 0 0", lineHeight: 1.5 }}>{erroE}</p>}
         <div style={{ marginTop: 16 }}>
           {(elogios || []).length ? (elogios || []).map((e) => (
@@ -8205,7 +8218,7 @@ function AbaMural({ user, usuarios, conquistas, elogios, onConquista, onElogio, 
               <div style={{ fontSize: 13.5, color: C.branco, lineHeight: 1.5 }}>{e.texto}</div>
               <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 4 }}>{(e.de || "alguém") + " → " + (e.para || "time") + (diaCurtoIso(e.criadoEm) ? " · " + diaCurtoIso(e.criadoEm) : "")}</div>
             </div>
-          )) : <p style={{ fontSize: 12.5, color: C.cinza, margin: 0, lineHeight: 1.6 }}>Nenhum elogio registrado ainda.</p>}
+          )) : <EmptyState icone="💬" titulo="Nenhum elogio ainda" descricao="Seja o primeiro a reconhecer alguém do time." />}
         </div>
         <p style={{ fontSize: 11.5, color: C.cinza, margin: "14px 0 0", lineHeight: 1.6, borderTop: "1px solid " + C.borda, paddingTop: 12 }}>
           Elogio e conquista não valem ponto no prêmio nem na gamificação, de propósito: reconhecimento que vira nota deixa de ser reconhecimento e vira meta.
@@ -8262,7 +8275,7 @@ function AbaMotiva({ user, motivadores, motivaNoBanco, onSalvar }) {
               <div style={{ fontSize: 13, color: C.branco }}>{m.nome || "colaborador"}</div>
               <div style={{ fontSize: 12.5, color: C.cinza, marginTop: 4, lineHeight: 1.6 }}>{m.fatores.join(" · ")}</div>
             </div>
-          )) : <p style={{ fontSize: 12.5, color: C.cinza, margin: 0, lineHeight: 1.6 }}>Ninguém compartilhou ainda.</p>}
+          )) : <EmptyState icone="💡" titulo="Nada compartilhado ainda" descricao="Quando alguém compartilhar seus motivadores, aparecerão aqui." />}
         </div>
       )}
     </div>
@@ -8365,9 +8378,7 @@ function PainelNumerosMes({ user, usuarios, registros, faltas, acoes }) {
         </select>
       </div>
       {n.vazio ? (
-        <p style={{ fontSize: 13, color: C.cinza, lineHeight: 1.6, margin: 0 }}>
-          Ainda não há marcação de ponto nem combinado registrado em {compExtenso(comp)}. Melhor abrir a reunião assumindo isso do que discutir número que não existe.
-        </p>
+        <EmptyState icone="📊" titulo="Sem dados no mês" descricao={`Ainda não há marcação de ponto nem combinado registrado em ${compExtenso(comp)}. Melhor abrir a reunião assumindo isso do que discutir número que não existe.`} />
       ) : (
         <div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
