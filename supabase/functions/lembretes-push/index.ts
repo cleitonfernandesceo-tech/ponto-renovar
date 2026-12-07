@@ -313,7 +313,7 @@ Deno.serve(async (req) => {
     const feriado = await rest("feriados_nacionais?select=nome&data=eq." + dia);
     if (feriado.length) return json({ dia, etapa, ignorado: "feriado: " + feriado[0].nome });
     const [usuarios, regs, jaAvisados, inscricoes] = await Promise.all([
-      rest("usuarios?select=id,nome,papel&ativo=is.true"),
+      rest("usuarios?select=id,nome,tipo&ativo=is.true"),
       batidasDoDia(dia),
       rest("push_lembretes_log?select=usuario_id&etapa=eq." + etapa + "&dia=eq." + dia),
       rest("push_inscricoes?select=*"),
@@ -328,7 +328,7 @@ Deno.serve(async (req) => {
     const porUsuario = {};
     for (const i of inscricoes) (porUsuario[i.usuario_id] = porUsuario[i.usuario_id] || []).push(i);
     const feitos = [];
-    for (const g of usuarios.filter((u) => u.papel === "gestor")) {
+    for (const g of usuarios.filter((u) => u.tipo === "gestor")) {
       if (jaAvisados.some((r) => r.usuario_id === g.id)) continue;
       const insc = porUsuario[g.id] || [];
       if (!insc.length) continue;
