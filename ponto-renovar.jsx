@@ -1642,6 +1642,19 @@ async function sha256Arquivo(fileOuBlob) {
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// Hash SHA-256 encadeado da marcação individual (Portaria 671/2021 art. 79 inc. VIII)
+// Usa os mesmos campos do AFD tipo 7, mas para a marcação individual exibida ao trabalhador
+async function hashMarcacao(marcacao, hashAnterior = "") {
+  const nsr = marcacao.nsr ? String(marcacao.nsr).padStart(9, "0") : "000000000";
+  const tsMarcacao = fmtDH(new Date(marcacao.ts));
+  const cpf = soDigitos(marcacao.cpf || "0").padStart(12, "0");
+  const tsGravacao = marcacao.tsGravacao ? fmtDH(new Date(marcacao.tsGravacao)) : tsMarcacao;
+  const coletor = "02";
+  const offline = marcacao.offline ? "1" : "0";
+  const campos = nsr + "7" + tsMarcacao + cpf + tsGravacao + coletor + offline;
+  return sha256Hex(campos + hashAnterior);
+}
+
 async function gerarAFDReal(config, marcacoes, eventos = []) {
   const linhas = [];
   const datas = marcacoes.map((m) => new Date(m.tsMarcacao));
@@ -4808,7 +4821,19 @@ function AppInterno() {
           const regPend = { nsr: null, pendente: true, clienteUuid, userId: user.id, tipo, ts: tsLocal, lat: geo?.lat, lng: geo?.lng, facialOk: v.ok, metodo: v.metodo, offline: true };
           setRegistros(rs => [...rs, regPend]);
           setLembrete(null);
-          setComprovante(regPend);
+          // Calcular hash SHA-256 encadeado para o comprovante offline (Portaria 671/2021 art. 79 inc. VIII)
+          const regPendComHash = await (async () => {
+            const anteriores = registros.filter(r => r.nsr != null && r.nsr < 999999999).sort((a, b) => (a.nsr || 0) - (b.nsr || 0));
+            let hashAnterior = "";
+            for (const ant of anteriores) {
+              const antComCpf = { ...ant, cpf: user.cpf || "0" };
+              hashAnterior = await hashMarcacao(antComCpf, hashAnterior);
+            }
+            const regPendComCpf = { ...regPend, cpf: user.cpf || "0" };
+            const hash = await hashMarcacao(regPendComCpf, hashAnterior);
+            return { ...regPend, hashMarcacao: hash };
+          })();
+          setComprovante(regPendComHash);
           setFluxoPonto("comprovante");
           log("batida", `Batida ${tipo} registrada SEM REDE (na fila, será enviada automaticamente) · ${tsLocal}`);
           setSalvando(false);
@@ -4843,7 +4868,20 @@ function AppInterno() {
       }
       sincronizarDerivados(user.id, novos, faltas);
       setLembrete(null); // a batida resolve o lembrete pendente
-      setComprovante(reg);
+      // Calcular hash SHA-256 encadeado para o comprovante (Portaria 671/2021 art. 79 inc. VIII)
+      const regComHash = await (async () => {
+        // Encontra a marcação anterior (maior NSR menor que o atual)
+        const anteriores = registros.filter(r => r.nsr != null && r.nsr < reg.nsr).sort((a, b) => a.nsr - b.nsr);
+        let hashAnterior = "";
+        for (const ant of anteriores) {
+          const antComCpf = { ...ant, cpf: user.cpf || "0" };
+          hashAnterior = await hashMarcacao(antComCpf, hashAnterior);
+        }
+        const regComCpf = { ...reg, cpf: user.cpf || "0" };
+        const hash = await hashMarcacao(regComCpf, hashAnterior);
+        return { ...reg, hashMarcacao: hash };
+      })();
+      setComprovante(regComHash);
       setFluxoPonto("comprovante");
     } catch (e) {
       avisar(mensagemAmigavel(e, "ao registrar a batida"));
@@ -6986,13 +7024,16 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
                 </div>
               )}
               <div style={{ fontSize: 13, marginTop: 8, lineHeight: 1.7 }}>
-                NSR: <b>{String(comprovante.nsr).padStart(9, "0")}</b><br />
+                NSR: <b>{String(comprovante.nsr || 0).padStart(9, "0")}</b><br />
                 {EMPRESA.nome} · CNPJ {EMPRESA.cnpj}<br />
                 Local: {EMPRESA.endereco}<br />
                 Colaborador: {user.nome}{cpfValido(user.cpf) ? ` · CPF ${fmtCPF(user.cpf)}` : ""}<br />
                 Programa (REP-P): {CONFIG_FISCAL.ptrp.nome} {CONFIG_FISCAL.ptrp.versao} · INPI {/^0*$/.test(CONFIG_FISCAL.nrInpi) ? "registro em andamento" : CONFIG_FISCAL.nrInpi}<br />
                 Marcação: <b>{comprovante.tipo.toUpperCase()}</b> em {fmtDataHora(comprovante.ts)}<br />
-                Geo: {comprovante.lat != null ? `${comprovante.lat}, ${comprovante.lng}` : (comprovante.geoStatus === "dispensado_por_falha" ? "sem localização (justificada) ⚠️" : comprovante.geoStatus === "sem_geofence" ? "não exigida" : "indisponível")}{geo?.local ? ` · dentro do raio de "${geo.local}"` : ""} · Identidade: {comprovante.metodo === "webauthn_servidor" ? "biometria validada no servidor ✔" : comprovante.metodo === "webauthn_local" ? "biometria conferida localmente (demo) ✔" : "sem verificação biométrica ⚠️"}
+                Geo: {comprovante.lat != null ? `${comprovante.lat}, ${comprovante.lng}` : (comprovante.geoStatus === "dispensado_por_falha" ? "sem localização (justificada) ⚠️" : comprovante.geoStatus === "sem_geofence" ? "não exigida" : "indisponível")}{geo?.local ? ` · dentro do raio de "${geo.local}"` : ""} · Identidade: {comprovante.metodo === "webauthn_servidor" ? "biometria validada no servidor ✔" : comprovante.metodo === "webauthn_local" ? "biometria conferida localmente (demo) ✔" : "sem verificação biométrica ⚠️"}<br />
+                Hash SHA-256: <span style={{ fontFamily: "monospace", fontSize: 11 }} title={comprovante.hashMarcacao || "—"}>
+                  {comprovante.hashMarcacao ? comprovante.hashMarcacao.substring(0, 16) + "…" : "—"}
+                </span>
               </div>
 
               <div style={{ display: "flex", gap: 10, marginTop: 12 }} className="no-print">

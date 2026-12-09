@@ -55,7 +55,7 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   telefoneWhats, telefoneBonito, linkWhats, DDI_PADRAO,
   gravarSessaoLembrada, lerSessaoLembrada, esquecerSessao, LEMBRANCA_DIAS,
   hojeStr, horarioNovo, HORARIO_NOVO_DESDE, codHorarioDe, HORARIOS_CONTRATUAIS, jornadaContratualTxt, jornadaDiaCheioMin,
-  validarJanelaLanche, HORARIO_LANCHE_DESDE, horarioLanche, sha256Arquivo, LANCHE_PRE_DESDE, lanchePreAssinalado,
+  validarJanelaLanche, HORARIO_LANCHE_DESDE, horarioLanche, sha256Arquivo, sha256Hex, hashMarcacao, LANCHE_PRE_DESDE, lanchePreAssinalado,
   COMPRA_MAX_PARCELAS, compMais, primeiraCompDaCompra, mapCompra, validarCompra, parcelasDaCompra,
   compraDescontavel, descontoComprasDoMes, comprasDoMes, textoParcelas,
   VT_LIMITE_PCT, cpfValido, fmtCPF, pisValido, cepValido, fmtCEP, enderecoDoViaCEP, salarioVigenteEm, salarioDoMes,
@@ -1350,6 +1350,22 @@ t("o app traz o campo 'Enviar contracheque assinado'", src.includes("Enviar cont
 t("o app traz o link 'Conferir assinatura' apontando para https://validar.iti.gov.br",
   src.includes("https://validar.iti.gov.br") && src.includes("Conferir assinatura"));
 t("função sha256Arquivo calcula hash SHA-256 de arquivo/blob", typeof m.sha256Arquivo === "function");
+t("função sha256Hex calcula hash SHA-256 de string", typeof m.sha256Hex === "function");
+t("função hashMarcacao calcula hash SHA-256 encadeado da marcação", typeof m.hashMarcacao === "function");
+
+secao("Hash SHA-256 da marcação individual (Portaria 671/2021 art. 79 inc. VIII)");
+const m1 = { nsr: 1, ts: "2026-07-01T08:00:00", tsGravacao: "2026-07-01T08:00:00", cpf: "52998224725", offline: false };
+const m2 = { nsr: 2, ts: "2026-07-01T12:00:00", tsGravacao: "2026-07-01T12:00:00", cpf: "52998224725", offline: false };
+const h1 = await m.hashMarcacao(m1, "");
+t("hash da primeira marcação tem 64 chars hex", h1.length === 64 && /^[0-9a-f]{64}$/.test(h1));
+const h2 = await m.hashMarcacao(m2, h1);
+t("hash da segunda marcação encadeia com a primeira", h2.length === 64 && /^[0-9a-f]{64}$/.test(h2) && h2 !== h1);
+t("hash é determinístico", (await m.hashMarcacao(m1, "")) === h1);
+t("hash muda se NSR muda", (await m.hashMarcacao({ ...m1, nsr: 99 }, "")) !== h1);
+t("hash muda se timestamp muda", (await m.hashMarcacao({ ...m1, ts: "2026-07-01T09:00:00", tsGravacao: "2026-07-01T09:00:00" }, "")) !== h1);
+t("hash muda se CPF muda", (await m.hashMarcacao({ ...m1, cpf: "12345678901" }, "")) !== h1);
+t("hash muda se hashAnterior muda", (await m.hashMarcacao(m1, "diferente")) !== h1);
+
 t("o painel do gestor exibe o resumo de quem assinou e quem falta assinar",
   src.includes("Assinaturas do contracheque (gov.br)") && src.includes("pendente(s)"));
 t("o painel do gestor traz a coluna de assinatura gov.br na folha",
