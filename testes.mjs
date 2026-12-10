@@ -1412,6 +1412,18 @@ secao("Jornada de 42h desde 16/12/2026 (fim da escala 6x1, pedido do dono 06/11/
   t("prazo S-2200: dia anterior, fim de semana antecipa para sexta", m.prazoESocial("S-2200", "2026-11-16") === "2026-11-13");
   t("prazo S-2206: dia 15 do mês seguinte", m.prazoESocial("S-2206", "2026-11-20") === "2026-12-15");
   t("prazo S-2299: 10 dias corridos", m.prazoESocial("S-2299", "2026-11-20") === "2026-11-30");
+  // Bordas de VT (Lei 7.418/85, art. 4º: desconto de até 6% do salário básico) e prazos eSocial
+  t("VT: limite legal é 6%", m.VT_LIMITE_PCT === 0.06);
+  t("VT: dias acima de 31 viram 31 e negativos viram 0", m.custoVT([{ valor: 10 }], 40).dias === 31 && m.custoVT([{ valor: 10 }], -3).custoMensal === 0);
+  t("VT: sem linhas não gera custo", m.custoVT([], 22).custoMensal === 0 && m.custoVT(null, 22).linhas === 0);
+  const dv3 = m.dividirVT({ salarioBase: 1518, custoMensal: 200 });
+  t("VT salário mínimo: 6% de 1518 = 91,08 e empresa paga 108,92", dv3.descontoColaborador === 91.08 && dv3.custoEmpresa === 108.92);
+  const dv4 = m.dividirVT({ salarioBase: 0, custoMensal: 150 });
+  t("VT sem salário: colaborador não paga nada, empresa paga tudo", dv4.descontoColaborador === 0 && dv4.custoEmpresa === 150);
+  t("VT: desconto + empresa sempre fecha o custo", [[1518, 200], [3000, 231], [2000, 80]].every(([s, c]) => { const d = m.dividirVT({ salarioBase: s, custoMensal: c }); return Math.abs(d.descontoColaborador + d.custoEmpresa - c) < 0.005; }));
+  t("prazo S-2206 em dezembro vira janeiro do ano seguinte", m.prazoESocial("S-2206", "2026-12-10") === "2027-01-15");
+  t("prazo S-2299 caindo no sábado antecipa para sexta", m.prazoESocial("S-2299", "2026-11-25") === "2026-12-04");
+  t("prazo de evento desconhecido é nulo", m.prazoESocial("S-9999", "2026-11-20") === null);
   t("desligado: pela ficha ou por inativo", m.estaDesligado({}, { desligadoEm: "2026-11-01" }) && m.estaDesligado({ ativo: false }, null) && !m.estaDesligado({ ativo: true }, {}));
   const falta = m.faltaNoCadastro({ cpf: "" }, {}, []);
   t("lista o que falta no cadastro", falta.includes("CPF") && falta.includes("endereço completo") && falta.includes("contato de emergência"));
