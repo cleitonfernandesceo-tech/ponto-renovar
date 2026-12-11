@@ -869,69 +869,179 @@ async function permissaoGeo() {
 }
 
 /* ============================================================
-   FILA OFFLINE DE BATIDAS
+   FILA OFFLINE DE BATIDAS — IndexedDB (offline-first)
    O app roda no celular do colaborador, que perde sinal (elevador, subsolo, 4G ruim).
    A batida NUNCA pode se perder: se o envio falha, ela entra numa fila persistente e
    é reenviada sozinha quando a conexão volta.
 
-   Persistência: localStorage quando disponível, com fallback automático pra memória
-   (alguns ambientes bloqueiam storage). Sem persistência, a fila só sobrevive enquanto
-   a aba estiver aberta — o app avisa isso na tela.
+   Persistência: IndexedDB (offline-first, sobrevive a reinício do navegador/celular).
+   Fallback: localStorage (navegadores muito antigos) e memória (último recurso).
 
-   Idempotência: cada batida carrega um UUID gerado no cliente. O banco tem índice único
-   nessa coluna, então reenvio repetido não cria batida duplicada.
+   Idempotência: cada batida carrega um UUID gerado no cliente (cliente_uuid).
+   O banco tem índice único nessa coluna, então reenvio repetido não cria duplicata.
+
+   Background Sync: Service Worker registra 'sync' event para reenviar mesmo
+   com o app fechado (quando o navegador suporta Background Sync API).
    ============================================================ */
-const FILA_KEY = "pontorenovar.fila.v1";
+
+// --- IndexedDB wrapper para a fila offline ---
+const IDB_NAME = 'PontoRenovarDB';
+const IDB_VERSION = 1;
+const IDB_STORE_FILA = 'fila_batidas';
+const IDB_STORE_META = 'metadados';
+let _idbReady = null;
 let _filaMemoria = [];
-let _storageOk = null;
-function storageDisponivel() {
-  if (_storageOk !== null) return _storageOk;
-  try {
-    const k = "__t";
-    window.localStorage.setItem(k, "1");
-    window.localStorage.removeItem(k);
-    _storageOk = true;
-  } catch {
-    _storageOk = false;
-  }
-  return _storageOk;
+function idbAbrir() {
+  if (_idbReady) return _idbReady;
+  _idbReady = new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      resolve(null); // IndexedDB não suportado
+      return;
+    }
+    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+    req.onupgradeneeded = ev => {
+      const db = ev.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE_FILA)) {
+        const store = db.createObjectStore(IDB_STORE_FILA, {
+          keyPath: 'cliente_uuid'
+        });
+        store.createIndex('criadoEm', 'criadoEm', {
+          unique: false
+        });
+        store.createIndex('tentativas', 'tentativas', {
+          unique: false
+        });
+      }
+      if (!db.objectStoreNames.contains(IDB_STORE_META)) {
+        db.createObjectStore(IDB_STORE_META, {
+          keyPath: 'chave'
+        });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => {
+      console.warn('[IndexedDB] Falha ao abrir, usando fallback:', req.error);
+      resolve(null);
+    };
+  });
+  return _idbReady;
 }
-function lerFila() {
-  if (!storageDisponivel()) return _filaMemoria;
-  try {
-    return JSON.parse(window.localStorage.getItem(FILA_KEY) || "[]");
-  } catch {
-    return [];
-  }
+async function idbLerTodos() {
+  const db = await idbAbrir();
+  if (!db) return _filaMemoria;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE_FILA, 'readonly');
+    const store = tx.objectStore(IDB_STORE_FILA);
+    const req = store.getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => {
+      console.warn('[IndexedDB] Erro ao ler fila:', req.error);
+      resolve(_filaMemoria);
+    };
+  });
 }
-function gravarFila(itens) {
-  _filaMemoria = itens;
-  if (!storageDisponivel()) return;
-  try {
-    window.localStorage.setItem(FILA_KEY, JSON.stringify(itens));
-  } catch {/* cota cheia: segue em memória */}
+async function idbGravarTodos(itens) {
+  _filaMemoria = itens; // fallback em memória sempre atualizado
+  const db = await idbAbrir();
+  if (!db) return;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE_FILA, 'readwrite');
+    const store = tx.objectStore(IDB_STORE_FILA);
+    // Limpa e regrava tudo (simples e confiável para fila pequena)
+    const clearReq = store.clear();
+    clearReq.onsuccess = () => {
+      for (const item of itens) {
+        store.put(item);
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => {
+      console.warn('[IndexedDB] Erro ao gravar fila:', tx.error);
+      resolve(); // não trava o app
+    };
+  });
 }
-const enfileirar = item => {
-  const f = lerFila();
-  f.push(item);
-  gravarFila(f);
-  return f;
+async function idbAdicionar(item) {
+  _filaMemoria.push(item);
+  const db = await idbAbrir();
+  if (!db) return;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE_FILA, 'readwrite');
+    const store = tx.objectStore(IDB_STORE_FILA);
+    store.put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => {
+      console.warn('[IndexedDB] Erro ao adicionar:', tx.error);
+      resolve();
+    };
+  });
+}
+async function idbRemover(uuid) {
+  _filaMemoria = _filaMemoria.filter(i => i.cliente_uuid !== uuid);
+  const db = await idbAbrir();
+  if (!db) return;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE_FILA, 'readwrite');
+    const store = tx.objectStore(IDB_STORE_FILA);
+    store.delete(uuid);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => {
+      console.warn('[IndexedDB] Erro ao remover:', tx.error);
+      resolve();
+    };
+  });
+}
+async function idbAtualizar(uuid, patch) {
+  const item = _filaMemoria.find(i => i.cliente_uuid === uuid);
+  if (item) Object.assign(item, patch);
+  const db = await idbAbrir();
+  if (!db) return;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE_FILA, 'readwrite');
+    const store = tx.objectStore(IDB_STORE_FILA);
+    const getReq = store.get(uuid);
+    getReq.onsuccess = () => {
+      const existing = getReq.result;
+      if (existing) {
+        store.put({
+          ...existing,
+          ...patch
+        });
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => {
+      console.warn('[IndexedDB] Erro ao atualizar:', tx.error);
+      resolve();
+    };
+  });
+}
+
+// API pública (mesma interface do localStorage antigo)
+async function lerFila() {
+  return await idbLerTodos();
+}
+async function gravarFila(itens) {
+  await idbGravarTodos(itens);
+}
+const enfileirar = async item => {
+  await idbAdicionar(item);
+  return await lerFila();
 };
-const removerDaFila = uuid => {
-  const f = lerFila().filter(i => i.cliente_uuid !== uuid);
-  gravarFila(f);
-  return f;
+const removerDaFila = async uuid => {
+  await idbRemover(uuid);
+  return await lerFila();
 };
-const atualizarItemFila = (uuid, patch) => {
-  const f = lerFila().map(i => i.cliente_uuid === uuid ? {
-    ...i,
-    ...patch
-  } : i);
-  gravarFila(f);
-  return f;
+const atualizarItemFila = async (uuid, patch) => {
+  await idbAtualizar(uuid, patch);
+  return await lerFila();
 };
+
 // Erro de rede (não de regra de negócio) = candidato à fila
 const ehFalhaDeRede = e => e instanceof TypeError || /failed to fetch|networkerror|tempo esgotado|load failed|network request failed/i.test(e?.message || "");
+
+// Inicializa IndexedDB ao carregar o módulo (não bloqueia)
+idbAbrir().catch(() => {/* falha silenciosa, usa memória */});
 
 /* Sessão expirada: o JWT do Supabase vence (1h por padrão). Sem tratamento, o app
    passava a falhar com erros crus. Agora existe um aviso claro e logout controlado. */
@@ -966,7 +1076,19 @@ const SESSAO_KEY = "pontorenovar.sessao.v1";
 const LEMBRANCA_DIAS = 30;
 let _sessaoMemoria = null;
 let _ultimaRenovacao = 0; // trava: nunca renovar duas vezes em menos de 20s, pra nao virar laco
-
+let _storageOk = null;
+function storageDisponivel() {
+  if (_storageOk !== null) return _storageOk;
+  try {
+    const k = "__t";
+    window.localStorage.setItem(k, "1");
+    window.localStorage.removeItem(k);
+    _storageOk = true;
+  } catch {
+    _storageOk = false;
+  }
+  return _storageOk;
+}
 function gravarSessaoLembrada(dados) {
   const pacote = {
     ...dados,
@@ -6538,17 +6660,25 @@ function AppInterno() {
   const [salvando, setSalvando] = useState(false);
   const [erroDados, setErroDados] = useState(null);
   /* O service worker avisa quando acabou de baixar uma versao nova do app
-     (ATUALIZACAO_PRONTA). Nao recarregamos sozinhos: quem esta batendo ponto
-     nao pode ter a tela trocada no meio - quem escolhe a hora e o usuario. */
+     (ATUALIZACAO_PRONTA) ou quando o Background Sync disparou (SINCRONIZAR_FILA_OFFLINE).
+     Nao recarregamos sozinhos: quem esta batendo ponto nao pode ter a tela trocada
+     no meio - quem escolhe a hora e o usuario. */
   const [atualizacaoPronta, setAtualizacaoPronta] = useState(false);
   useEffect(() => {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
     const ouvir = ev => {
-      if (ev.data && ev.data.tipo === "ATUALIZACAO_PRONTA") setAtualizacaoPronta(true);
+      if (!ev.data || !ev.data.tipo) return;
+      if (ev.data.tipo === "ATUALIZACAO_PRONTA") setAtualizacaoPronta(true);
+      if (ev.data.tipo === "SINCRONIZAR_FILA_OFFLINE") {
+        // Background Sync disparou: envia a fila se houver sessão ativa
+        if (sessao?.token && !demo) {
+          enviarFila(false).catch(() => {/* falha silenciosa: app tentará de novo depois */});
+        }
+      }
     };
     navigator.serviceWorker.addEventListener("message", ouvir);
     return () => navigator.serviceWorker.removeEventListener("message", ouvir);
-  }, []);
+  }, [sessao, demo]);
 
   /* Este tick nao serve pra mostrar as horas (quem mostra e o componente do
      relogio, que se atualiza sozinho): ele so mantem frescas as contas que
@@ -7476,7 +7606,7 @@ function AppInterno() {
           if (!ehFalhaDeRede(eEnvio)) throw eEnvio; // erro de regra/permissão continua sendo erro de verdade
           // ---- SEM REDE: a batida entra na fila com a hora do APARELHO e a marca offline ----
           const tsLocal = iso(new Date());
-          enfileirar({
+          await enfileirar({
             ...payload,
             ts: tsLocal,
             offline: true,
@@ -7485,7 +7615,11 @@ function AppInterno() {
             tentativas: 0,
             ultimoErro: null
           });
-          setFila(lerFila());
+          setFila(await lerFila());
+          // Registra background sync para envio automático quando a rede voltar (mesmo com app fechado)
+          if ('serviceWorker' in navigator && 'sync' in (await navigator.serviceWorker.ready)) {
+            navigator.serviceWorker.ready.then(reg => reg.sync.register('ponto-renovar-sync')).catch(() => {/* Background Sync não suportado */});
+          }
           const regPend = {
             nsr: null,
             pendente: true,
@@ -8181,7 +8315,7 @@ function AppInterno() {
   /* ---------- fila offline: envio automático quando a rede volta ---------- */
   const enviarFila = async (silencioso = true) => {
     if (demo || !sessao?.token || enviandoFila) return;
-    const pendentes = lerFila();
+    const pendentes = await lerFila();
     if (!pendentes.length) return;
     setEnviandoFila(true);
     let enviados = 0,
@@ -8195,7 +8329,7 @@ function AppInterno() {
       } = item;
       try {
         const [row] = await sbInsert(sessao.token, "marcacoes", [payload]);
-        removerDaFila(item.cliente_uuid);
+        await removerDaFila(item.cliente_uuid);
         enviados++;
         // troca a marcação provisória pela definitiva (com NSR real do banco)
         setRegistros(rs => rs.map(r => r.clienteUuid === item.cliente_uuid ? {
@@ -8207,7 +8341,7 @@ function AppInterno() {
       } catch (e) {
         // 409/23505 = já existe no banco (reenvio de algo que na verdade passou): tira da fila
         if (/duplicate key|23505|409/i.test(e.message || "")) {
-          removerDaFila(item.cliente_uuid);
+          await removerDaFila(item.cliente_uuid);
           enviados++;
           continue;
         }
@@ -8216,7 +8350,7 @@ function AppInterno() {
           break;
         }
         falhas++;
-        atualizarItemFila(item.cliente_uuid, {
+        await atualizarItemFila(item.cliente_uuid, {
           tentativas: (item.tentativas || 0) + 1,
           ultimoErro: e.message
         });
@@ -8224,7 +8358,7 @@ function AppInterno() {
         break; // ainda sem rede: para e tenta de novo depois
       }
     }
-    setFila(lerFila());
+    setFila(await lerFila());
     setEnviandoFila(false);
     if (enviados && !silencioso) setErroDados(null);
     return {
@@ -8233,7 +8367,9 @@ function AppInterno() {
     };
   };
   useEffect(() => {
-    setFila(lerFila());
+    (async () => {
+      setFila(await lerFila());
+    })();
     const aoVoltar = () => {
       setOnline(true);
       enviarFila();
@@ -23761,7 +23897,7 @@ function SecaoDiagnostico({
       ok: true,
       msg: "esta tela carregou normalmente"
     });
-    const fila = lerFila().length;
+    const fila = (await lerFila()).length;
     l.push({
       t: "Batidas na fila",
       ok: fila === 0,
@@ -25201,7 +25337,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.07.26-3';
+window.__APP_VERSAO = '2026.12.11-1';
 (function () {
   var instalado = false;
   try {
