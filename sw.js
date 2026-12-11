@@ -15,9 +15,15 @@
    tempo de espera do carregamento em rede de loja/celular. Quando a copia nova
    fica pronta, o service worker avisa as abas abertas (ATUALIZACAO_PRONTA) e
    quem decide o momento de recarregar e o app - nunca no meio de uma batida.
+
+   BACKGROUND SYNC (offline-first): quando o navegador suporta, registra-se
+   uma sincronização em segundo plano (tag 'ponto-renovar-sync') que dispara
+   mesmo com o app fechado, assim que a conexão volta. O app principal faz o
+   envio real via postMessage para manter a lógica de negócio (Supabase, JWT,
+   idempotência) num só lugar.
    ========================================================================= */
 
-const VERSAO = '2026.07.26-3';
+const VERSAO = '2026.12.11-1';
 const CACHE = 'ponto-renovar-' + VERSAO;
 const CASCO = [
   './', './index.html', './manifest.json',
@@ -94,6 +100,56 @@ self.addEventListener('push', (ev) => {
     badge: './icon-192.png',
     data: { url: (d && d.url) || './' }
   }));
+});
+
+/* Background Sync (offline-first): quando o app detecta falha de rede ao
+   enviar batidas, pede pro SW registrar uma sincronização (tag
+   'ponto-renovar-sync'). O navegador dispara o evento 'sync' assim que a
+   conexão volta, mesmo com o app fechado. O SW avisa as abas abertas (ou
+   abre uma) para que o app principal execute o envio real — assim a lógica
+   de Supabase, JWT, idempotência e auditoria fica num só lugar. */
+const SYNC_TAG = 'ponto-renovar-sync';
+
+self.addEventListener('sync', (ev) => {
+  if (ev.tag !== SYNC_TAG) return;
+  ev.waitUntil((async () => {
+    try {
+      const abas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      let appAberto = false;
+      for (const aba of abas) {
+        if (aba.url.indexOf(self.registration.scope) === 0) {
+          try {
+            aba.postMessage({ tipo: 'SINCRONIZAR_FILA_OFFLINE' });
+            appAberto = true;
+          } catch (e) { /* aba fechando */ }
+        }
+      }
+      // Se não há aba aberta, tenta abrir o app (melhor esforço)
+      if (!appAberto) {
+        try { await self.clients.openWindow('./'); } catch (e) { /* não pode abrir */ }
+      }
+    } catch (e) {
+      console.warn('[SW] Background sync falhou:', e);
+    }
+  })());
+});
+
+/* Mensagens do app principal: registra/desregistra background sync */
+self.addEventListener('message', (ev) => {
+  if (ev.data === 'ATUALIZAR_AGORA') self.skipWaiting();
+  if (ev.data === 'VERSAO' && ev.source) ev.source.postMessage({ tipo: 'VERSAO', versao: VERSAO });
+  if (ev.data === 'REGISTRAR_SYNC_OFFLINE') {
+    // Registra background sync para quando a rede voltar
+    if (self.registration && 'sync' in self.registration) {
+      self.registration.sync.register(SYNC_TAG).catch(() => {
+        // Background Sync não suportado ou falhou: app usa listeners online/offline
+      });
+    }
+  }
+  if (ev.data === 'CANCELAR_SYNC_OFFLINE') {
+    // Não há API para cancelar sync registrado; ignoramos na próxima execução
+    // se a fila já estiver vazia (verificado no app).
+  }
 });
 
 function guardar(cache, req, resp) {
