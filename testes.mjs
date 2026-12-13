@@ -61,7 +61,8 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   VT_LIMITE_PCT, cpfValido, fmtCPF, pisValido, cepValido, fmtCEP, enderecoDoViaCEP, salarioVigenteEm, salarioDoMes,
   validarAlteracaoSalario, custoVT, dividirVT, dependentesIRRF, prazoESocial, mapCadastro, estaDesligado,
   faltaNoCadastro, resumoESocial, MOTIVOS_DESLIGAMENTO, asoDoColaborador,
-  termoREPP, pdfTermoREPP, pacoteContador, pdfPacoteContador, fmtCNPJ };`;
+  termoREPP, pdfTermoREPP, pacoteContador, pdfPacoteContador, fmtCNPJ,
+  LEI_JORNADA, leiJornadaEm, avisosLeiJornada, divisorHorasDe };`;
 const entrada = join(dir, "motores.jsx");
 writeFileSync(entrada, src.slice(ini, fim) + exports);
 const saida = join(dir, "motores.mjs");
@@ -1375,7 +1376,7 @@ secao("Jornada de 42h desde 16/12/2026 (fim da escala 6x1, pedido do dono 06/11/
   t("quarta 16/12 já é a jornada nova (8h30) e o sábado 19/12 não tem expediente", m.expedienteDoDia(new Date("2026-12-16T10:00:00")).entradaMin === 510 && m.expedienteDoDia(new Date("2026-12-19T10:00:00")).jornadaMin === 0);
   t("atraso conta a partir das 7h30 na segunda (7h45 = 5 min além da tolerância)", m.minutosAtrasoDia(new Date("2026-12-21T07:45:00")) === 5);
   t("atraso conta a partir das 8h30 na quarta (8h35 dentro da tolerância)", m.minutosAtrasoDia(new Date("2026-12-23T08:35:00")) === 0);
-  t("divisor de horas 210 a partir de jan/2027 e 220 em dez/2026", src.includes('> JORNADA_42H_DESDE.slice(0, 7) ? 210 : TABELAS_2026.divisorHoras') && src.includes("(sal / divisorHorasDe(comp))"));
+  t("divisor de horas 210 a partir de jan/2027 e 220 em dez/2026", m.divisorHorasDe("2026-12") === 220 && m.divisorHorasDe("2027-01") === 210 && src.includes("(sal / divisorHorasDe(comp))"));
   t("tela explica a jornada nova", src.includes("Sem expediente aos sábados — 42h por semana."));
   t("servidor: segunda nova abre às 7h30 (aviso 7h35 e 8h35)", srv.etapaDaHora("2026-12-21", 1, 7, 35) === "ent8" && srv.etapaDaHora("2026-12-21", 1, 8, 35) === "ent9" && srv.etapaDaHora("2026-12-21", 1, 7, 5) === undefined);
   t("servidor: quarta nova abre às 8h30 (aviso 8h35 e 9h35)", srv.etapaDaHora("2026-12-23", 3, 8, 35) === "ent8" && srv.etapaDaHora("2026-12-23", 3, 9, 35) === "ent9" && srv.etapaDaHora("2026-12-23", 3, 8, 5) === undefined);
@@ -1526,6 +1527,34 @@ secao("Banco semanal, aviso ao gestor e autoteste do push (t3011)");
   const src2 = readFileSync(ARQUIVO, "utf8");
   t("autoteste: tela de diagnóstico mostra o push", src2.includes('t: "Aviso no celular (push)"') && src2.includes("diagnosticoPush({"));
   t("banco: tela do colaborador mostra o resumo da semana", src2.includes("data-resumo-banco-semana") && src2.includes("resumoBancoSemana(user.id"));
+}
+
+// ---------- limites da lei com data de vigência (EC 141/2026) ----------
+secao("Lei da jornada com vigência (EC 141/2026)");
+{
+  t("lei: 44h e 1 dia de repouso até 15/12/2026", m.leiJornadaEm("2026-12-15").semanalMax === 44 && m.leiJornadaEm("2026-12-15").repousoDias === 1);
+  t("lei: 42h e 2 dias de repouso de 16/12/2026 a 15/12/2027", m.leiJornadaEm("2026-12-16").semanalMax === 42 && m.leiJornadaEm("2027-12-15").semanalMax === 42 && m.leiJornadaEm("2026-12-16").repousoDias === 2);
+  t("lei: 40h a partir de 16/12/2027", m.leiJornadaEm("2027-12-16").semanalMax === 40 && m.leiJornadaEm("2030-01-01").semanalMax === 40);
+  t("lei: tabela em ordem de data", m.LEI_JORNADA.every((l, i, a) => i === 0 || a[i - 1].desde < l.desde));
+  t("divisor: 220 em nov e dez/2026, 210 em 2027, 200 a partir de jan/2028",
+    m.divisorHorasDe("2026-11") === 220 && m.divisorHorasDe("2026-12-01") === 220 && m.divisorHorasDe("2027-06") === 210 && m.divisorHorasDe("2027-12") === 210 && m.divisorHorasDe("2028-01") === 200);
+  const av13 = m.avisosLeiJornada("2026-12-13");
+  t("vigia: hoje (13/12/2026) avisa só a lei de 16/12, pelo dia de 9h acima de 8h", av13.length === 1 && av13[0].desde === "2026-12-16" && !av13[0].jaVale && av13[0].problemas.length === 1 && av13[0].problemas[0].includes("9h00"), JSON.stringify(av13));
+  const av27 = m.avisosLeiJornada("2027-09-01");
+  t("vigia: em 09/2027 avisa que o horário de 42h passa das 40h de 16/12/2027", av27.some((a) => a.desde === "2027-12-16" && a.problemas.some((p) => p.includes("42h00") && p.includes("40h"))), JSON.stringify(av27));
+  t("vigia: lei de 40h longe demais (antes de ago/2027) ainda não avisa", !m.avisosLeiJornada("2027-01-10").some((a) => a.desde === "2027-12-16"));
+  t("vigia: não muda o horário nem os feriados", m.expedienteDoDia(new Date("2026-12-08T10:00:00")).jornadaMin === 0 && m.expedienteDoDia(new Date("2026-12-21T10:00:00")).jornadaMin === 540);
+  t("vigia: só lê (não grava nada)", !/sbInsert|sbUpdate|fetch\(/.test(src.slice(src.indexOf("function avisosLeiJornada"), src.indexOf("// Distância em metros"))));
+  const diaDez = (d) => [
+    { userId: "u", tipo: "entrada", ts: `2026-12-${String(d).padStart(2, "0")}T08:30:00`, nsr: d * 10 + 1 },
+    { userId: "u", tipo: "saida", ts: `2026-12-${String(d).padStart(2, "0")}T12:00:00`, nsr: d * 10 + 2 },
+    { userId: "u", tipo: "entrada", ts: `2026-12-${String(d).padStart(2, "0")}T13:00:00`, nsr: d * 10 + 3 },
+    { userId: "u", tipo: "saida", ts: `2026-12-${String(d).padStart(2, "0")}T16:00:00`, nsr: d * 10 + 4 }];
+  const repousoSemana = (dias) => m.alertasConformidade("u", dias.flatMap(diaDez)).filter((a) => a.tipo === "repouso" && a.texto.includes("dia de descanso"));
+  t("radar: semana de 21/12/2026 com 6 dias de trabalho acusa os 2 dias de repouso", repousoSemana([21, 22, 23, 24, 26]).length === 0 && repousoSemana([21, 22, 23, 24, 26, 19]).length === 0 && repousoSemana([21, 22, 23, 24, 25, 26]).length === 1);
+  t("radar: semana de 07/12/2026 (lei antiga) com 6 dias não acusa repouso de 2 dias", repousoSemana([7, 9, 10, 11, 12, 14]).length === 0 && repousoSemana([1, 2, 3, 4, 5]).length === 0);
+  t("cadastro: limite da jornada vem da lei em vigor (não mais 44 fixo)", !src.includes("<= 44)) throw new Error") && src.includes("leiJornadaEm(hojeStr()).semanalMax"));
+  t("tela: regras da jornada mostram o horário de 16/12/2026", src.includes("Desde 16/12/2026 (fim da escala 6x1, EC 141/2026): segunda e terça 7:30 às 18:00"));
 }
 
 // ---------- abertura animada (13/12/2026, pedido do Cleiton) ----------
