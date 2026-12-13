@@ -1528,6 +1528,16 @@ secao("Banco semanal, aviso ao gestor e autoteste do push (t3011)");
   t("banco: tela do colaborador mostra o resumo da semana", src2.includes("data-resumo-banco-semana") && src2.includes("resumoBancoSemana(user.id"));
 }
 
+// ---------- abertura animada (13/12/2026, pedido do Cleiton) ----------
+secao("Abertura animada");
+{
+  const { checarAbertura } = await import("./tools/checarAbertura.mjs");
+  for (const c of checarAbertura(new URL("./abertura-do-app.js", import.meta.url))) t("abertura: " + c.nome, c.ok, c.ok ? "" : c.detalhe);
+  const html = readFileSync("index.html", "utf8");
+  t("abertura: carrega no inicio do <body>", html.indexOf('<script src="abertura-do-app.js"></script>') > html.indexOf("<body>"));
+  t("abertura: o service worker guarda o arquivo (abre sem internet)", readFileSync("sw.js", "utf8").includes("'./abertura-do-app.js'"));
+}
+
 console.log(`\n${"═".repeat(62)}`);
 console.log(falhas.length === 0
   ? `✅ TUDO CERTO — ${ok} testes passaram. Pode publicar.`
