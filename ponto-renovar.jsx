@@ -54,6 +54,24 @@ const JORNADA_42H_DESDE = "2026-12-16";
 const horarioNovo = (dataIso) => String(dataIso) >= HORARIO_NOVO_DESDE;
 const horarioLanche = (dataIso) => String(dataIso) >= HORARIO_LANCHE_DESDE;
 const jornada42h = (dataIso) => String(dataIso) >= JORNADA_42H_DESDE;
+/* ---- Limites da LEI, com data de vigência (separados do horário da empresa) ----
+   Quando a lei mudar, acrescente uma linha aqui (a mais nova por último). Nada mais no app
+   precisa mudar para o limite valer: o cadastro, o divisor do salário-hora, o radar de
+   conformidade e o aviso ao gestor leem desta tabela. O HORÁRIO da Renovar continua em
+   expedienteDoDia (decisão do dono); esta tabela só diz o que a lei permite em cada data.
+   Fontes oficiais: EC 141/2026 (DOU 16/10/2026) art. 6º e 10; divisores 210/200 no anúncio do
+   decreto que regulamenta a EC (MTE, 19/11/2026); 8h diárias na Portaria MTE 2.041/2026. */
+const LEI_JORNADA = [
+  { desde: "1988-10-05", semanalMax: 44, diariaMax: 8, repousoDias: 1, divisor: 220, base: "CF art. 7º XIII e XV (texto original)" },
+  { desde: "2026-12-16", semanalMax: 42, diariaMax: 8, repousoDias: 2, divisor: 210, base: "EC 141/2026, art. 6º I e art. 10 I" },
+  { desde: "2027-12-16", semanalMax: 40, diariaMax: 8, repousoDias: 2, divisor: 200, base: "EC 141/2026, art. 6º II" },
+];
+const leiJornadaEm = (dataIso) => {
+  const d = String(dataIso || "").slice(0, 10);
+  let atual = LEI_JORNADA[0];
+  for (const l of LEI_JORNADA) if (l.desde <= d) atual = l;
+  return atual;
+};
 // 5) A partir de 13/11/2026 (pedido do dono, 12/11/2026, NÃO DESFAZER): o lanche de 30 min de seg-sex
 //    passa a ser PRÉ-ASSINALADO das 17h00 às 17h30 (CLT art. 74 §2º e Portaria 671/2021 permitem
 //    pré-assinalar o intervalo). O colaborador NÃO precisa bater a pausa nem o retorno; o app avisa às
@@ -861,12 +879,21 @@ function alertasConformidade(userId, registros) {
     anterior = meiaNoite;
     if (seq === CONF.seguidos + 1) add("repouso", seq + "º dia seguido de trabalho, sem repouso semanal", "CLT art. 67: 1 dia de descanso a cada 7");
     const sem = chaveSemana(dt);
-    semanas[sem] = semanas[sem] || { min: 0, prev: 0 };
+    semanas[sem] = semanas[sem] || { min: 0, prev: 0, diasComTrabalho: 0 };
     semanas[sem].min += min;
     semanas[sem].prev += exp.jornadaMin;
+    if (min > 0) semanas[sem].diasComTrabalho++;
   });
   Object.keys(semanas).forEach((ini) => {
     const s = semanas[ini];
+    // Repouso semanal: a lei do dia em que a semana termina diz quantos dias de descanso são devidos (2 desde 16/12/2026).
+    const fimSem = new Date(ini + "T00:00:00"); fimSem.setDate(fimSem.getDate() + 6);
+    const lei = leiJornadaEm(dataISO(fimSem));
+    if (lei.repousoDias >= 2 && ini >= LEI_JORNADA.find((l) => l.repousoDias >= 2).desde && 7 - s.diasComTrabalho < lei.repousoDias) alertas.push({
+      userId, data: ini, dia: "semana de " + fmtData(ini), tipo: "repouso",
+      texto: s.diasComTrabalho + " dias com trabalho: sobrou " + (7 - s.diasComTrabalho) + " dia de descanso, a lei pede " + lei.repousoDias,
+      base: lei.base + ": 2 dias de repouso por semana (regime diferente só por acordo ou convenção coletiva)",
+    });
     if (s.min - s.prev > CONF.extrasSemana) alertas.push({
       userId, data: ini, dia: "semana de " + fmtData(ini), tipo: "semana",
       texto: hmm(s.min - s.prev) + " além do contratual na semana (" + hmm(s.min) + " trabalhados)",
@@ -874,6 +901,39 @@ function alertasConformidade(userId, registros) {
     });
   });
   return alertas.sort((a, b) => (a.data < b.data ? -1 : 1));
+}
+/* Vigia da lei sobre o HORÁRIO programado: para cada limite da tabela LEI_JORNADA que já vale ou começa em
+   até `antecedenciaDias`, soma a semana programada (expedienteDoDia, sem feriados) a partir da data do limite e
+   avisa se passa do máximo semanal, do máximo diário ou se sobra menos descanso do que a lei pede.
+   Só avisa: não muda horário nenhum. A troca do horário é decisão do dono, com o contador. */
+function avisosLeiJornada(hojeIso, antecedenciaDias = 120) {
+  const hoje = String(hojeIso || "").slice(0, 10);
+  const limite = new Date(hoje + "T00:00:00"); limite.setDate(limite.getDate() + antecedenciaDias);
+  const ate = dataISO(limite);
+  const salvaFeriados = FERIADOS_NOMES; FERIADOS_NOMES = {};
+  const avisos = [];
+  try {
+    LEI_JORNADA.forEach((lei, i) => {
+      const proxima = LEI_JORNADA[i + 1];
+      if (lei.desde > ate) return;                          // começa muito longe ainda
+      if (proxima && proxima.desde <= hoje) return;          // já foi substituída
+      const ini = lei.desde > hoje ? lei.desde : hoje;
+      // primeira segunda-feira a partir do início, para medir uma semana cheia
+      const d0 = new Date(ini + "T00:00:00"); while (d0.getDay() !== 1) d0.setDate(d0.getDate() + 1);
+      let semanaMin = 0, maiorDiaMin = 0, diasComExpediente = 0;
+      for (let k = 0; k < 7; k++) {
+        const dia = new Date(d0); dia.setDate(d0.getDate() + k);
+        const j = expedienteDoDia(dia).jornadaMin;
+        semanaMin += j; maiorDiaMin = Math.max(maiorDiaMin, j); if (j > 0) diasComExpediente++;
+      }
+      const problemas = [];
+      if (semanaMin > lei.semanalMax * 60) problemas.push("o horário programado soma " + hmm(semanaMin) + " por semana e a lei permite " + lei.semanalMax + "h");
+      if (maiorDiaMin > lei.diariaMax * 60) problemas.push("há dia com " + hmm(maiorDiaMin) + " de trabalho e o limite normal é " + lei.diariaMax + "h por dia (acima disso só com acordo ou convenção coletiva, ou pagando como extra)");
+      if (7 - diasComExpediente < lei.repousoDias) problemas.push("sobram " + (7 - diasComExpediente) + " dia(s) de descanso e a lei pede " + lei.repousoDias);
+      if (problemas.length) avisos.push({ desde: lei.desde, jaVale: lei.desde <= hoje, base: lei.base, problemas });
+    });
+  } finally { FERIADOS_NOMES = salvaFeriados; }
+  return avisos;
 }
 // Distância em metros entre dois pontos (fórmula de Haversine)
 function haversineM(lat1, lon1, lat2, lon2) {
@@ -913,9 +973,10 @@ const TABELAS_2026 = {
   fgtsPatronal: 0.08, // encargo do empregador (não desconta do colaborador; só vai na guia)
   divisorHoras: 220,  // salário-hora = salário/220 (CLT, jornada 44h semanais)
 };
-// 16/12/2026 (fim da 6x1): 42h semanais → divisor 210. Dezembro/2026 fica com 220 (a maior parte do mês ainda foi de
-// 44h e o divisor maior deixa o desconto de atraso menor, mais favorável ao colaborador).
-const divisorHorasDe = (comp) => (String(comp || "").slice(0, 7) > JORNADA_42H_DESDE.slice(0, 7) ? 210 : TABELAS_2026.divisorHoras);
+// Divisor do salário-hora pela lei vigente no dia 1º da competência (tabela LEI_JORNADA): 220 até nov/2026,
+// 210 de jan/2027 a dez/2027 (42h) e 200 a partir de jan/2028 (40h). O mês da mudança (dez) fica com o
+// divisor maior: a maior parte do mês foi da jornada antiga e o desconto de atraso fica menor, mais favorável ao colaborador.
+const divisorHorasDe = (comp) => (/^\d{4}-\d{2}/.test(String(comp || "")) ? leiJornadaEm(String(comp).slice(0, 7) + "-01").divisor : TABELAS_2026.divisorHoras);
 const r2 = (v) => Math.round((+v + Number.EPSILON) * 100) / 100;
 const brl = (v) => (+v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -5520,7 +5581,10 @@ function AppInterno() {
     if (patch.uf && !/^[A-Za-z]{2}$/.test(patch.uf)) throw new Error("Estado inválido (use a sigla, ex.: MG).");
     if (patch.cbo && soDigitos(patch.cbo).length !== 6) throw new Error("O CBO tem 6 números.");
     if (patch.nascimento && !dataValida(patch.nascimento)) throw new Error("Data de nascimento inválida.");
-    if (patch.jornadaHoras !== undefined && patch.jornadaHoras !== "" && !(+patch.jornadaHoras > 0 && +patch.jornadaHoras <= 44)) throw new Error("Jornada semanal deve ficar entre 1 e 44 horas.");
+    if (patch.jornadaHoras !== undefined && patch.jornadaHoras !== "") {
+      const maxLei = leiJornadaEm(hojeStr()).semanalMax;
+      if (!(+patch.jornadaHoras > 0 && +patch.jornadaHoras <= maxLei)) throw new Error("Jornada semanal deve ficar entre 1 e " + maxLei + " horas (limite da lei em vigor hoje).");
+    }
     if (patch.pixTipo === "cpf" && patch.pixChave && !cpfValido(patch.pixChave)) throw new Error("A chave Pix (CPF) não é um CPF válido.");
     const linha = { usuario_id: userId, atualizado_em: iso(new Date()) };
     for (const [k, v] of Object.entries(patch)) {
@@ -7158,7 +7222,7 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
           return (
             <div style={{ fontSize: 12, color: C.cinza, marginTop: 10 }}>
               {marcas.length > 0 && <p style={{ margin: "0 0 6px" }}>Legenda: {marcas.map(m => m.s + " = " + m.d).join(" · ")}</p>}
-              <Detalhes titulo="Regras da jornada"><p style={{ margin: 0 }}>Expediente desde 02/10/2026: seg-sex 9:00 às 18:00 (8h produtivas + 1h de intervalo intrajornada, CLT art. 71) · sábado 8:00 às 12:00 · domingos e feriados nacionais fechado. Até 01/10/2026 valia seg-sex 8:00 às 18:00 (9h) e sábado 8:00 às 13:00. Com um único par entrada/saída no dia, a 1h de intervalo é descontada da presença. Horas além da jornada do dia entram no banco de horas (acordo individual escrito, CLT art. 59 §5º) ou são pagas como extra com adicional mínimo de 50%.</p></Detalhes>
+              <Detalhes titulo="Regras da jornada"><p style={{ margin: 0 }}>Horário de hoje: {expedienteDoDia(new Date()).rotulo}. Desde 16/12/2026 (fim da escala 6x1, EC 141/2026): segunda e terça 7:30 às 18:00, quarta a sexta 8:30 às 18:00, sem expediente aos sábados (42h por semana). De 02/11 a 15/12/2026: seg-sex 8:30 às 18:00 e sábado 8:00 às 12:00. De 02/10 a 01/11/2026: seg-sex 9:00 às 18:00 e sábado 8:00 às 12:00. Até 01/10/2026: seg-sex 8:00 às 18:00 e sábado 8:00 às 13:00. Domingos e feriados: fechado. Com um único par entrada/saída no dia, a 1h de intervalo é descontada da presença. Horas além da jornada do dia entram no banco de horas (acordo individual escrito, CLT art. 59 §5º) ou são pagas como extra com adicional mínimo de 50%.</p></Detalhes>
             </div>
           );
         })()}
@@ -8739,7 +8803,7 @@ function TelaBanco({ user, registros, faltas, folgas, onSolicitar }) {
         </div>
         {pendentesMin > 0 && <p style={{ fontSize: 12, color: C.cinza, marginTop: 8 }}>Você já tem {hmm(pendentesMin)} em solicitações pendentes — elas contam contra o disponível pra novas solicitações.</p>}
         {msg && <p style={{ fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 }}>{msg.txt}</p>}
-        <p style={{ fontSize: 11, color: C.cinza, marginTop: 8 }}>As horas só são debitadas depois da aprovação do gestor. 1 folga = 8h (seg-sex) ou 4h (sábado), no horário em vigor desde 02/10/2026. Base legal: CLT art. 59 §§ 5º-6º (acordo individual escrito).</p>
+        <p style={{ fontSize: 11, color: C.cinza, marginTop: 8 }}>As horas só são debitadas depois da aprovação do gestor. 1 folga = as horas do dia escolhido: {jornada42h(hojeStr()) ? "9h na segunda e na terça, 8h de quarta a sexta (sem expediente aos sábados desde 16/12/2026)" : "8h de segunda a sexta ou 4h no sábado (a partir de 16/12/2026: 9h na segunda e na terça, 8h de quarta a sexta)"}. Base legal: CLT art. 59 §§ 5º-6º (acordo individual escrito).</p>
       </div>
       {minhas.map(f => (
         <div key={f.id} style={{ ...S.card, marginTop: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
@@ -9234,7 +9298,7 @@ function FichaColaborador({ u, cad, deps, hist, vtLinhasDoUser, regsESocial, exa
         <p style={{ fontSize: 13, color: C.cinza, margin: "10px 0 0" }}>Admissão: <b>{fmtData((u.admissao || "").slice(0, 10)) || "—"}</b> · Cargo/função: <b>{u.cargo || "—"}</b> (mude em "Editar" na lista da equipe).</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
           <CampoFicha rot="CBO (6 números)" largura={150}><input style={inputFicha} inputMode="numeric" maxLength={6} value={d.cbo || ""} onChange={(e) => set({ cbo: soDigitos(e.target.value) })} /></CampoFicha>
-          <CampoFicha rot="Jornada (horas por semana)" largura={190}><input type="number" min="1" max="44" step="0.5" style={inputFicha} value={d.jornadaHoras ?? ""} onChange={alt("jornadaHoras")} /></CampoFicha>
+          <CampoFicha rot="Jornada (horas por semana)" largura={190}><input type="number" min="1" max={leiJornadaEm(hojeStr()).semanalMax} step="0.5" style={inputFicha} value={d.jornadaHoras ?? ""} onChange={alt("jornadaHoras")} /></CampoFicha>
           <CampoFicha rot="Descrição da jornada" largura={300}><input style={inputFicha} value={d.jornadaTexto || ""} onChange={alt("jornadaTexto")} placeholder="Ex.: seg a sex, 8h30 às 18h" /></CampoFicha>
         </div>
         <BotaoSalvar />
@@ -10659,8 +10723,15 @@ function SecaoConformidade({ usuarios, registros }) {
     .map((u) => ({ u, itens: alertasConformidade(u.id, registros).filter((a) => mesmaComp(a.data, comp)) }))
     .filter((x) => x.itens.length > 0);
   const total = porUsuario.reduce((s, x) => s + x.itens.length, 0);
+  const avisosLei = avisosLeiJornada(hojeStr());
   return (
     <div style={{ ...S.card, marginTop: 14 }}>
+      {avisosLei.map((a) => (
+        <div key={a.desde} role="alert" style={{ border: "1px solid " + C.amarelo, borderRadius: 12, padding: "10px 12px", marginBottom: 12, fontSize: 12.5, lineHeight: 1.6 }}>
+          <b style={{ color: C.amarelo }}>{a.jaVale ? "Lei em vigor desde " : "Lei muda em "}{fmtData(a.desde)}</b> ({a.base}): {a.problemas.join("; ")}.
+          <span style={{ color: C.cinza }}> O app não troca o horário sozinho: defina o novo horário com o contador e peça a atualização do app.</span>
+        </div>
+      ))}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <div style={{ ...S.display, fontSize: 15, color: C.branco }}>⚠ Conformidade da jornada</div>
         <select style={{ ...S.input, width: "auto", padding: "6px 10px", fontSize: 13 }} value={comp} onChange={(e) => setComp(e.target.value)}>
