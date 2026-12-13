@@ -1,6 +1,6 @@
 /* =========================================================================
-   PONTO RENOVAR - vigia semanal das leis e da convenção
-   Roda toda segunda pelo GitHub Actions (.github/workflows/vigia-leis.yml).
+   PONTO RENOVAR - vigia mensal das leis e da convenção
+   Roda todo dia 1 do mês, às 9h, pelo GitHub Actions (.github/workflows/vigia-leis.yml).
    Lê as fontes oficiais, guarda o que viu (branch "vigia-estado") e, quando
    aparece algo novo, abre um aviso (issue) no GitHub para o gestor.
    NUNCA muda a tabela do app sozinho: a mudança vira um PR em rascunho e só
@@ -74,7 +74,7 @@ export function compara(estado, lidas) {
 export function textoDoAviso(achados, hoje) {
   const novos = achados.filter((a) => a.novos);
   const erros = achados.filter((a) => a.erro);
-  const linhas = ["O vigia semanal do Ponto Renovar achou novidade nas fontes da lei ou da convenção em " + hoje + ".", ""];
+  const linhas = ["O vigia mensal do Ponto Renovar achou novidade nas fontes da lei ou da convenção em " + hoje + ".", ""];
   for (const a of novos) {
     linhas.push("### " + a.fonte.nome, "Fonte: " + a.fonte.url, "");
     for (const n of a.novos.slice(0, 15)) linhas.push("- " + n);
