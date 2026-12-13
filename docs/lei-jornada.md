@@ -35,3 +35,12 @@ Divisores 210 e 200: anúncio do decreto que regulamenta a EC (MTE, 19/11/2026).
 Grade da loja a partir de 16/12/2026: segunda a sexta, 8h30 às 18h24 (8h24 de trabalho, 1h de almoço e lanche das 17h às 17h30), sem sábado. Soma 42h por semana.
 
 `limiteDiarioMinEm(data)` usa o maior entre o limite da lei e o da convenção em vigor naquele dia. O aviso do painel só soma uma semana inteira dentro da mesma lei.
+
+## Vigia semanal (tools/vigia-leis.mjs)
+
+Toda segunda às 9h (Brasília) o GitHub Actions (`.github/workflows/vigia-leis.yml`) lê:
+- o quadro de emendas constitucionais do Planalto;
+- o quadro de leis complementares do Planalto (a lei das micro e pequenas empresas sobre a 6x1 ainda é projeto);
+- a página do Sindicato dos Comerciários de BH, procurando PDFs de convenção e aditivos.
+
+O que ele viu fica na branch `vigia-estado`. Se aparecer item novo ligado a jornada, descanso ou convenção, ele abre um aviso (issue com o rótulo `vigia-leis`), e o GitHub manda e-mail ao dono. Ele não muda o app: a atualização de `LEI_JORNADA` ou `CONVENCAO_COLETIVA` vem em um PR em rascunho e só vai ao ar com o "pode" do dono.
