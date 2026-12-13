@@ -39,8 +39,9 @@ Grade da loja a partir de 16/12/2026: segunda a sexta, 8h30 às 18h24 (8h24 de t
 ## Vigia semanal (tools/vigia-leis.mjs)
 
 Toda segunda às 9h (Brasília) o GitHub Actions (`.github/workflows/vigia-leis.yml`) lê:
-- o quadro de emendas constitucionais do Planalto;
-- o quadro de leis complementares do Planalto (a lei das micro e pequenas empresas sobre a 6x1 ainda é projeto);
-- a página do Sindicato dos Comerciários de BH, procurando PDFs de convenção e aditivos.
+- os dados abertos da Câmara dos Deputados, buscando projetos sobre a escala 6x1 e a jornada de trabalho (inclui a lei das micro e pequenas empresas, que ainda é projeto);
+- a página de convenções de Belo Horizonte do Sindicato dos Comerciários, procurando PDFs de convenção e aditivos.
+
+O site do Planalto recusa leitura vinda dos servidores do GitHub (fora do Brasil), por isso a Câmara entra no lugar.
 
 O que ele viu fica na branch `vigia-estado`. Se aparecer item novo ligado a jornada, descanso ou convenção, ele abre um aviso (issue com o rótulo `vigia-leis`), e o GitHub manda e-mail ao dono. Ele não muda o app: a atualização de `LEI_JORNADA` ou `CONVENCAO_COLETIVA` vem em um PR em rascunho e só vai ao ar com o "pode" do dono.
