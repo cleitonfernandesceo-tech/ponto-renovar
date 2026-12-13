@@ -36,9 +36,9 @@ Grade da loja a partir de 16/12/2026: segunda a sexta, 8h30 às 18h24 (8h24 de t
 
 `limiteDiarioMinEm(data)` usa o maior entre o limite da lei e o da convenção em vigor naquele dia. O aviso do painel só soma uma semana inteira dentro da mesma lei.
 
-## Vigia semanal (tools/vigia-leis.mjs)
+## Vigia mensal (tools/vigia-leis.mjs)
 
-Toda segunda às 9h (Brasília) o GitHub Actions (`.github/workflows/vigia-leis.yml`) lê:
+Todo dia 1 do mês às 9h (Brasília; mudou de semanal para mensal a pedido do dono em 13/12/2026) o GitHub Actions (`.github/workflows/vigia-leis.yml`) lê:
 - os dados abertos da Câmara dos Deputados, buscando projetos sobre a jornada de trabalho (inclui a lei das micro e pequenas empresas, que ainda é projeto);
 - as páginas das convenções Fecomércio e Sindilojas no site do Sindicato dos Comerciários de BH, procurando PDFs de convenção e aditivos.
 

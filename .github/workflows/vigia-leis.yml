@@ -1,12 +1,12 @@
-# Vigia semanal das leis e da convenção do comércio de BH.
-# Toda segunda às 9h (Brasília) lê as fontes oficiais, guarda o que viu na branch
+# Vigia mensal das leis e da convenção do comércio de BH.
+# Todo dia 1 do mês às 9h (Brasília) lê as fontes oficiais, guarda o que viu na branch
 # "vigia-estado" e, se aparecer algo novo, abre um aviso (issue) para o gestor.
 # Não muda o app: a atualização das tabelas vem em PR rascunho e só vai ao ar com o "pode" do dono.
 name: vigia-leis
 
 on:
   schedule:
-    - cron: '0 12 * * 1'
+    - cron: '0 12 1 * *'
   workflow_dispatch:
 
 permissions:
