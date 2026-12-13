@@ -44,10 +44,11 @@ const JORNADA_MIN = 9 * 60; // dia cheio do horário ANTIGO (até 01/10/2026); h
 // 3) A partir de 02/11/2026 (pedido do dono, 30/10/2026, NÃO DESFAZER):
 //    seg-sex: 8h30 às 18h, 1h almoço e 30min lanche da tarde entre 15h e 17h (total 8h trabalhadas)
 //    sábado: 8h às 12h (4h), sem almoço e sem lanche
-// 4) A partir de 16/12/2026 (pedido do dono, 06/11/2026, NÃO DESFAZER; fim da escala 6x1, EC 141/2026):
+// 4) A partir de 16/12/2026 (fim da escala 6x1, EC 141/2026; grade escolhida pelo dono em 13/12/2026, NÃO DESFAZER):
 //    42h semanais, sem expediente de funcionário aos sábados.
-//    segunda e terça: 7h30 às 18h, 1h almoço + 30min lanche (9h trabalhadas)
-//    quarta a sexta: 8h30 às 18h, 1h almoço + 30min lanche (8h trabalhadas)   → 2×9 + 3×8 = 42h
+//    segunda a sexta: 8h30 às 18h24, 1h almoço + 30min lanche pré-assinalado (8h24 trabalhadas) → 5 × 8h24 = 42h.
+//    8h24 cabe no limite diário de 8h25 da convenção do comércio de BH (CONVENCAO_COLETIVA).
+//    (Em 06/11/2026 ele tinha pedido seg/ter 7h30–18h com 9h; a convenção não permite 9h, então saiu em 13/12/2026.)
 const HORARIO_NOVO_DESDE = "2026-10-02";
 const HORARIO_LANCHE_DESDE = "2026-11-02";
 const JORNADA_42H_DESDE = "2026-12-16";
@@ -66,6 +67,27 @@ const LEI_JORNADA = [
   { desde: "2026-12-16", semanalMax: 42, diariaMax: 8, repousoDias: 2, divisor: 210, base: "EC 141/2026, art. 6º I e art. 10 I" },
   { desde: "2027-12-16", semanalMax: 40, diariaMax: 8, repousoDias: 2, divisor: 200, base: "EC 141/2026, art. 6º II" },
 ];
+/* ---- Convenção coletiva do comércio de BH (sindicato dos comerciários x patronal) ----
+   Regras da convenção que mexem no ponto, com data de vigência. Valem por cima da lei só onde a lei deixa
+   (ex.: a EC 141 art. 7º deixa a convenção ampliar o dia para distribuir as 42h).
+   8h25 por dia: informado pelo dono em 13/12/2026 a partir da convenção publicada pelo sindicato dos
+   comerciários (comerciariosbh.org.br). O vigia semanal (tools/vigia-leis.mjs) acompanha a página e avisa
+   quando sair convenção ou termo aditivo novo. */
+const CONVENCAO_COLETIVA = [
+  { desde: "2026-12-16", diariaMaxMin: 8 * 60 + 25, fonte: "Convenção do comércio de BH (SECBHR), limite diário na transição da EC 141/2026" },
+];
+const convencaoEm = (dataIso) => {
+  const d = String(dataIso || "").slice(0, 10);
+  let atual = null;
+  for (const c of CONVENCAO_COLETIVA) if (c.desde <= d) atual = c;
+  return atual;
+};
+// Limite diário de jornada normal no dia: o da lei, ampliado pela convenção quando ela permite.
+const limiteDiarioMinEm = (dataIso) => {
+  const lei = leiJornadaEm(dataIso).diariaMax * 60;
+  const cct = convencaoEm(dataIso);
+  return cct ? Math.max(lei, cct.diariaMaxMin) : lei;
+};
 const leiJornadaEm = (dataIso) => {
   const d = String(dataIso || "").slice(0, 10);
   let atual = LEI_JORNADA[0];
@@ -93,15 +115,14 @@ function expedienteDoDia(dt) {
   const novoOut = horarioNovo(dIso);
   if (jornada42h(dIso)) {
     if (dow === 6) return { jornadaMin: 0, entradaMin: null, saidaMin: null, intervaloMin: 0, almocoMin: 0, lancheMin: 0, rotulo: "sábado — sem expediente (5x2 desde 16/12/2026)" };
-    const cedo = dow === 1 || dow === 2; // segunda e terça entram às 7h30
     return {
-      jornadaMin: (cedo ? 9 : 8) * 60,
-      entradaMin: cedo ? 7 * 60 + 30 : 8 * 60 + 30,
-      saidaMin: 18 * 60,
+      jornadaMin: 8 * 60 + 24,
+      entradaMin: 8 * 60 + 30,
+      saidaMin: 18 * 60 + 24,
       intervaloMin: 90,
       almocoMin: 60,
       lancheMin: 30,
-      rotulo: cedo ? "7:30–18:00 (9h + 1h almoço + 30min lanche)" : "8:30–18:00 (8h + 1h almoço + 30min lanche)"
+      rotulo: "8:30–18:24 (8h24 + 1h almoço + 30min lanche)"
     };
   }
   if (dow === 6) return novoOut
@@ -154,10 +175,10 @@ function validarJanelaLanche(dt = new Date()) {
 // Minutos após o horário de entrada do dia (negativo = chegou antes). Dia fechado não tem entrada: devolve 0.
 const minutosAposEntrada = (dt) => { const e = expedienteDoDia(dt).entradaMin; return e == null ? 0 : dt.getHours() * 60 + dt.getMinutes() - e; };
 // Jornada de um dia cheio de semana (conversão de folga: 1 dia = 8h hoje, 9h no horário antigo)
-// Desde 16/12/2026: segunda e terça valem 9h, quarta a sexta 8h (sábado e domingo não são dia de folga a converter: vale 8h).
+// Desde 16/12/2026: todo dia de semana vale 8h24 (42h em 5 dias).
 const jornadaDiaCheioMin = (dt) => {
   const d = dt || new Date();
-  if (jornada42h(dataISO(d))) { const dow = d.getDay(); return (dow === 1 || dow === 2 ? 9 : 8) * 60; }
+  if (jornada42h(dataISO(d))) return 8 * 60 + 24;
   return (horarioNovo(dataISO(d)) ? 8 : 9) * 60;
 };
 // Dia sem expediente nunca gera atraso
@@ -187,15 +208,15 @@ const HORARIOS_CONTRATUAIS = [
   { cod: "H0918", durMin: 480, pares: [["0900", "1200"], ["1300", "1800"]] }, // seg-sex desde 02/10/2026: 8h de jornada, intervalo 12-13
   { cod: "H0812", durMin: 240, pares: [["0800", "1200"]] },                    // sábado desde 02/10/2026: turno único de 4h
   { cod: "H083018", durMin: 480, pares: [["0830", "1200"], ["1300", "1600"], ["1630", "1800"]] }, // seg-sex desde 02/11/2026: 8h, almoço 12-13 e lanche 16-16:30
-  { cod: "H073018", durMin: 540, pares: [["0730", "1200"], ["1300", "1600"], ["1630", "1800"]] }, // seg e ter desde 16/12/2026: 9h, almoço 12-13 e lanche 16-16:30
+  { cod: "H08301824", durMin: 504, pares: [["0830", "1200"], ["1300", "1600"], ["1630", "1824"]] }, // seg-sex desde 16/12/2026: 8h24, almoço 12-13 e lanche 16-16:30
   { cod: "H083018P", durMin: 480, pares: [["0830", "1200"], ["1300", "1700"], ["1730", "1800"]] }, // seg-sex desde 13/11/2026: lanche pré-assinalado 17-17:30
-  { cod: "H073018P", durMin: 540, pares: [["0730", "1200"], ["1300", "1700"], ["1730", "1800"]] }, // seg e ter desde 16/12/2026: lanche pré-assinalado 17-17:30
+  { cod: "H08301824P", durMin: 504, pares: [["0830", "1200"], ["1300", "1700"], ["1730", "1824"]] }, // seg-sex desde 16/12/2026: lanche pré-assinalado 17-17:30
 ];
 const codHorarioDe = (dt) => {
   const d = new Date(dt), sab = d.getDay() === 6;
   const dIso = dataISO(d);
   const pre = lanchePreAssinalado(dIso) ? "P" : "";
-  if (jornada42h(dIso)) { const dow = d.getDay(); return (dow === 1 || dow === 2 ? "H073018" : "H083018") + pre; }
+  if (jornada42h(dIso)) return "H08301824" + pre;
   if (pre && !sab) return "H083018P";
   if (horarioLanche(dIso)) return sab ? "H0812" : "H083018";
   if (horarioNovo(dIso)) return sab ? "H0812" : "H0918";
@@ -206,8 +227,8 @@ const jornadaContratualTxt = (comp) => {
   const c = String(comp || "").slice(0, 7);
   if (c && c < HORARIO_NOVO_DESDE.slice(0, 7)) return "9h/dia seg-sex + sabado 5h";
   if (c === HORARIO_NOVO_DESDE.slice(0, 7)) return "8h/dia seg-sex + sabado 4h (desde 02/10; antes 9h e 5h)";
-  if (c === JORNADA_42H_DESDE.slice(0, 7)) return "42h: seg-ter 9h, qua-sex 8h, sem sabado (desde 16/12; antes 8h/dia + sabado 4h)";
-  if (c > JORNADA_42H_DESDE.slice(0, 7)) return "42h: seg-ter 9h (7h30-18h), qua-sex 8h (8h30-18h), sem sabado";
+  if (c === JORNADA_42H_DESDE.slice(0, 7)) return "42h: seg-sex 8h24, sem sabado (desde 16/12; antes 8h/dia + sabado 4h)";
+  if (c > JORNADA_42H_DESDE.slice(0, 7)) return "42h: seg-sex 8h24 (8h30-18h24), sem sabado";
   return "8h/dia seg-sex + sabado 4h";
 };
 
@@ -920,16 +941,23 @@ function avisosLeiJornada(hojeIso, antecedenciaDias = 120) {
       const ini = lei.desde > hoje ? lei.desde : hoje;
       // primeira segunda-feira a partir do início, para medir uma semana cheia
       const d0 = new Date(ini + "T00:00:00"); while (d0.getDay() !== 1) d0.setDate(d0.getDate() + 1);
-      let semanaMin = 0, maiorDiaMin = 0, diasComExpediente = 0;
+      // Só contam os dias que caem nesta lei; uma semana que atravessa a troca de lei não é somada.
+      let semanaMin = 0, diasComExpediente = 0, diasDaLei = 0, excessoDia = null;
       for (let k = 0; k < 7; k++) {
         const dia = new Date(d0); dia.setDate(d0.getDate() + k);
+        const iso = dataISO(dia);
+        if (leiJornadaEm(iso).desde !== lei.desde) continue;
+        diasDaLei++;
         const j = expedienteDoDia(dia).jornadaMin;
-        semanaMin += j; maiorDiaMin = Math.max(maiorDiaMin, j); if (j > 0) diasComExpediente++;
+        semanaMin += j; if (j > 0) diasComExpediente++;
+        const limDia = limiteDiarioMinEm(iso);
+        if (j > limDia && (!excessoDia || j > excessoDia.j)) excessoDia = { j, limDia, cct: !!convencaoEm(iso) };
       }
+      const semanaCheia = diasDaLei === 7;
       const problemas = [];
-      if (semanaMin > lei.semanalMax * 60) problemas.push("o horário programado soma " + hmm(semanaMin) + " por semana e a lei permite " + lei.semanalMax + "h");
-      if (maiorDiaMin > lei.diariaMax * 60) problemas.push("há dia com " + hmm(maiorDiaMin) + " de trabalho e o limite normal é " + lei.diariaMax + "h por dia (acima disso só com acordo ou convenção coletiva, ou pagando como extra)");
-      if (7 - diasComExpediente < lei.repousoDias) problemas.push("sobram " + (7 - diasComExpediente) + " dia(s) de descanso e a lei pede " + lei.repousoDias);
+      if (semanaCheia && semanaMin > lei.semanalMax * 60) problemas.push("o horário programado soma " + hmm(semanaMin) + " por semana e a lei permite " + lei.semanalMax + "h");
+      if (excessoDia) problemas.push("há dia com " + hmm(excessoDia.j) + " de trabalho e o limite é " + hmm(excessoDia.limDia) + " por dia" + (excessoDia.cct ? " pela convenção" : "") + " (acima disso só pagando como extra)");
+      if (semanaCheia && 7 - diasComExpediente < lei.repousoDias) problemas.push("sobram " + (7 - diasComExpediente) + " dia(s) de descanso e a lei pede " + lei.repousoDias);
       if (problemas.length) avisos.push({ desde: lei.desde, jaVale: lei.desde <= hoje, base: lei.base, problemas });
     });
   } finally { FERIADOS_NOMES = salvaFeriados; }
@@ -1388,6 +1416,7 @@ const minutosDia = (regs) => {
   for (let i = 0; i < Math.min(ent.length, sai.length); i++) total += Math.max(0, (sai[i] - ent[i]) / 60000);
   return Math.round(total);
 };
+const fmtMin = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const hmm = (min) => `${min < 0 ? "-" : ""}${Math.floor(Math.abs(min) / 60)}h${String(Math.abs(min) % 60).padStart(2, "0")}`;
 
 function agruparPorDia(registros, userId) {
@@ -1958,7 +1987,7 @@ function pdfEspelhoPonto(u, dias, comp, aceite) {
     const desc = exp.intervaloMin > 0
       ? (pares <= 1 ? exp.intervaloMin : (pares === 2 && exp.lancheMin ? exp.lancheMin : 0))
       : 0;
-    const rot = exp.jornadaMin === 0 ? (exp.rotulo.indexOf("feriado") === 0 ? "FERIADO" : (dt.getDay() === 6 ? "SABADO SEM EXPEDIENTE" : "DOMINGO")) : jornada42h(dataISO(dt)) ? (exp.entradaMin === 450 ? "SEG-TER 7:30-18h" : "QUA-SEX 8:30-18h") : (exp.jornadaMin <= 300 ? (horarioNovo(dataISO(dt)) ? "SABADO 8-12h" : "SABADO 8-13h") : (horarioLanche(dataISO(dt)) ? "SEG-SEX 8:30-18h" : (horarioNovo(dataISO(dt)) ? "SEG-SEX 9-18h" : "SEG-SEX 8-18h")));
+    const rot = exp.jornadaMin === 0 ? (exp.rotulo.indexOf("feriado") === 0 ? "FERIADO" : (dt.getDay() === 6 ? "SABADO SEM EXPEDIENTE" : "DOMINGO")) : jornada42h(dataISO(dt)) ? "SEG-SEX 8:30-18:24" : (exp.jornadaMin <= 300 ? (horarioNovo(dataISO(dt)) ? "SABADO 8-12h" : "SABADO 8-13h") : (horarioLanche(dataISO(dt)) ? "SEG-SEX 8:30-18h" : (horarioNovo(dataISO(dt)) ? "SEG-SEX 9-18h" : "SEG-SEX 8-18h")));
     const marcas = regs.map((r) => fmtHora(r.ts)
       + (r.ajustada ? "*" : r.automatica ? "A" : "")
       + (r.metodo === "sem_verificacao" ? "!" : "")
@@ -6871,11 +6900,11 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
       "Registrar Retorno do Almoço",
       "Registrar Início do Lanche da Tarde",
       "Registrar Retorno do Lanche da Tarde",
-      "Registrar Saída Final (18:00)"
+      "Registrar Saída Final (" + fmtMin(expHoje.saidaMin ?? 18 * 60) + ")"
     ];
     rotuloBatida = rotulosSequenciais[doDia.length] || `Registrar ${proxTipo}`;
     // Pausa da tarde pré-assinalada (17h–17h30): depois do retorno do almoço a próxima batida é a saída final.
-    if (lanchePreHoje && doDia.length === 3) rotuloBatida = "Registrar Saída Final (18:00)";
+    if (lanchePreHoje && doDia.length === 3) rotuloBatida = "Registrar Saída Final (" + fmtMin(expHoje.saidaMin ?? 18 * 60) + ")";
   } else if (expHoje.entradaMin != null && expHoje.jornadaMin <= 240) {
     if (doDia.length === 0) rotuloBatida = "Registrar Entrada (08:00)";
     else if (doDia.length === 1) rotuloBatida = "Registrar Saída (12:00)";
@@ -6902,11 +6931,11 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
       <div style={{ ...S.card, marginTop: 12, padding: 12, borderLeft: "4px solid " + C.amarelo, textAlign: "left" }}>
         <div style={{ fontSize: 13, color: C.amarelo, fontWeight: 700 }}>⏰ Jornada de trabalho</div>
         <p style={{ fontSize: 12, color: C.branco, margin: "4px 0 0", lineHeight: 1.5 }}>
-          {lanchePreHoje && "☕ Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às 18h (aviso às 17h50). "}
+          {lanchePreHoje && "☕ Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às " + (jornada42h(dataISO(new Date())) ? "18h24 (aviso às 18h14)" : "18h (aviso às 17h50)") + ". "}
           {jornada42h(dataISO(new Date()))
-            ? "Segunda e terça das 7h30 às 18h00 (9h trabalhadas); quarta a sexta das 8h30 às 18h00 (8h trabalhadas). Todos os dias com 1h de almoço e 30min de lanche da tarde entre 15h e 17h. Sem expediente aos sábados — 42h por semana."
+            ? "Segunda a sexta das 8h30 às 18h24 (8h24 trabalhadas), com 1h de almoço e 30min de lanche da tarde das 17h às 17h30. Sem expediente aos sábados — 42h por semana."
             : horarioLanche(dataISO(new Date()))
-            ? "A partir de 16/12/2026 (fim da escala 6x1): segunda e terça das 7h30 às 18h, quarta a sexta das 8h30 às 18h e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)."
+            ? "A partir de 16/12/2026 (fim da escala 6x1): segunda a sexta das 8h30 às 18h24 e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)."
             : "A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche). Até 01/11 vigora: seg-sex 9h às 18h; sáb 8h às 12h."}
         </p>
       </div>
@@ -7222,7 +7251,7 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
           return (
             <div style={{ fontSize: 12, color: C.cinza, marginTop: 10 }}>
               {marcas.length > 0 && <p style={{ margin: "0 0 6px" }}>Legenda: {marcas.map(m => m.s + " = " + m.d).join(" · ")}</p>}
-              <Detalhes titulo="Regras da jornada"><p style={{ margin: 0 }}>Horário de hoje: {expedienteDoDia(new Date()).rotulo}. Desde 16/12/2026 (fim da escala 6x1, EC 141/2026): segunda e terça 7:30 às 18:00, quarta a sexta 8:30 às 18:00, sem expediente aos sábados (42h por semana). De 02/11 a 15/12/2026: seg-sex 8:30 às 18:00 e sábado 8:00 às 12:00. De 02/10 a 01/11/2026: seg-sex 9:00 às 18:00 e sábado 8:00 às 12:00. Até 01/10/2026: seg-sex 8:00 às 18:00 e sábado 8:00 às 13:00. Domingos e feriados: fechado. Com um único par entrada/saída no dia, a 1h de intervalo é descontada da presença. Horas além da jornada do dia entram no banco de horas (acordo individual escrito, CLT art. 59 §5º) ou são pagas como extra com adicional mínimo de 50%.</p></Detalhes>
+              <Detalhes titulo="Regras da jornada"><p style={{ margin: 0 }}>Horário de hoje: {expedienteDoDia(new Date()).rotulo}. Desde 16/12/2026 (fim da escala 6x1, EC 141/2026): segunda a sexta 8:30 às 18:24, sem expediente aos sábados (42h por semana). De 02/11 a 15/12/2026: seg-sex 8:30 às 18:00 e sábado 8:00 às 12:00. De 02/10 a 01/11/2026: seg-sex 9:00 às 18:00 e sábado 8:00 às 12:00. Até 01/10/2026: seg-sex 8:00 às 18:00 e sábado 8:00 às 13:00. Domingos e feriados: fechado. Com um único par entrada/saída no dia, a 1h de intervalo é descontada da presença. Horas além da jornada do dia entram no banco de horas (acordo individual escrito, CLT art. 59 §5º) ou são pagas como extra com adicional mínimo de 50%.</p></Detalhes>
             </div>
           );
         })()}
@@ -8803,7 +8832,7 @@ function TelaBanco({ user, registros, faltas, folgas, onSolicitar }) {
         </div>
         {pendentesMin > 0 && <p style={{ fontSize: 12, color: C.cinza, marginTop: 8 }}>Você já tem {hmm(pendentesMin)} em solicitações pendentes — elas contam contra o disponível pra novas solicitações.</p>}
         {msg && <p style={{ fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 }}>{msg.txt}</p>}
-        <p style={{ fontSize: 11, color: C.cinza, marginTop: 8 }}>As horas só são debitadas depois da aprovação do gestor. 1 folga = as horas do dia escolhido: {jornada42h(hojeStr()) ? "9h na segunda e na terça, 8h de quarta a sexta (sem expediente aos sábados desde 16/12/2026)" : "8h de segunda a sexta ou 4h no sábado (a partir de 16/12/2026: 9h na segunda e na terça, 8h de quarta a sexta)"}. Base legal: CLT art. 59 §§ 5º-6º (acordo individual escrito).</p>
+        <p style={{ fontSize: 11, color: C.cinza, marginTop: 8 }}>As horas só são debitadas depois da aprovação do gestor. 1 folga = as horas do dia escolhido: {jornada42h(hojeStr()) ? "8h24 de segunda a sexta (sem expediente aos sábados desde 16/12/2026)" : "8h de segunda a sexta ou 4h no sábado (a partir de 16/12/2026: 8h24 de segunda a sexta)"}. Base legal: CLT art. 59 §§ 5º-6º (acordo individual escrito).</p>
       </div>
       {minhas.map(f => (
         <div key={f.id} style={{ ...S.card, marginTop: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
@@ -10729,7 +10758,7 @@ function SecaoConformidade({ usuarios, registros }) {
       {avisosLei.map((a) => (
         <div key={a.desde} role="alert" style={{ border: "1px solid " + C.amarelo, borderRadius: 12, padding: "10px 12px", marginBottom: 12, fontSize: 12.5, lineHeight: 1.6 }}>
           <b style={{ color: C.amarelo }}>{a.jaVale ? "Lei em vigor desde " : "Lei muda em "}{fmtData(a.desde)}</b> ({a.base}): {a.problemas.join("; ")}.
-          <span style={{ color: C.cinza }}> O app não troca o horário sozinho: defina o novo horário com o contador e peça a atualização do app.</span>
+          <span style={{ color: C.cinza }}> O app não troca o horário sozinho: escolha o novo horário e peça a atualização do app.</span>
         </div>
       ))}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -12081,7 +12110,7 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
       })()}
       <Detalhes titulo="⚠️ Limites e transparência do sistema">
         <ul style={{ fontSize: 12.5, color: C.branco, margin: "8px 0 0", paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><b>Desde 16/12/2026 (fim da escala 6x1, EC 141/2026): 42h semanais</b> — segunda e terça 7h30–18h (9h), quarta a sexta 8h30–18h (8h), sem expediente aos sábados. A segunda e a terça de 9h compensam o sábado; o acordo de compensação precisa estar assinado no regulamento.</li>
+          <li><b>Desde 16/12/2026 (fim da escala 6x1, EC 141/2026): 42h semanais</b> — segunda a sexta 8h30–18h24 (8h24 por dia), sem expediente aos sábados. As 8h24 cabem no limite diário de 8h25 da convenção do comércio de BH.</li>
           <li><b>Jornada de 8h/dia</b> (9h às 18h com 1h de intervalo) + sábado de 4h = 44h semanais desde 02/10/2026, dentro do limite da Constituição (art. 7º XIII). Até 01/10/2026 eram 9h/dia + sábado de 5h = 50h semanais; as horas acima de 44h naquele período dependem de acordo de compensação/banco de horas ou pagamento como extraordinárias. Confirme o enquadramento com o advogado trabalhista.</li>
           <li><b>Lembretes de batida</b> viram aviso do celular quando você autoriza (no iPhone é preciso adicionar o app à tela de início) e chegam mesmo com o app fechado, porque o aviso é enviado pelo servidor.</li>
           <li><b>Saída automática (18h em dia de semana, 12h no sábado desde 02/10/2026; antes 13h)</b> depende de uma rotina automática agendada no servidor. Confirme com quem cuida do sistema se a rotina das 23h está ligada.</li>
