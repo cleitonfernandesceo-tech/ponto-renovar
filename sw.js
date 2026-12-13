@@ -22,6 +22,7 @@ const CACHE = 'ponto-renovar-' + VERSAO;
 const CASCO = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png',
+  './abertura-do-app.js', // abertura animada (13/12/2026): abre igual sem internet
   // React vem do unpkg: sem isso o app nao abre offline na primeira vez
   'https://unpkg.com/react@18/umd/react.production.min.js',
   'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js'

@@ -252,6 +252,9 @@ try { if (window.top !== window.self) { window.top.location = window.self.locati
 </script>
 </head>
 <body>
+<!-- Abertura animada com o relogio da marca (13/12/2026, pedido do Cleiton): uma vez por sessao,
+     um toque pula. Fica antes do app para aparecer enquanto ele carrega. -->
+<script src="abertura-do-app.js"></script>
 <div id="root"></div>
 <script>
 /* Rede corporativa bloqueando o CDN, unpkg fora do ar ou script barrado: sem isto,
