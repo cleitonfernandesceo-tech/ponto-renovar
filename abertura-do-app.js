@@ -50,7 +50,7 @@
     "animation:ab-entra 1.1s cubic-bezier(.2,.8,.2,1) both}" +
     ".ab-traco{stroke-dasharray:1;stroke-dashoffset:1;animation:ab-traca var(--d,.8s) cubic-bezier(.6,0,.2,1) var(--t,0s) forwards}" +
     ".ab-surge{opacity:0;animation:ab-aparece var(--d,.6s) ease var(--t,0s) forwards}" +
-    ".ab-nome{margin-top:22px;font-weight:700;font-size:22px;letter-spacing:.32em;padding-left:.32em;white-space:nowrap;opacity:0;" +
+    ".ab-nome{margin-top:22px;font-weight:700;font-size:clamp(14px,5.2vw,22px);letter-spacing:.32em;padding-left:.32em;white-space:nowrap;opacity:0;" +
     "background:" + A.corNome + ";-webkit-background-clip:text;background-clip:text;color:transparent;" +
     "animation:ab-nome 1s cubic-bezier(.2,.8,.2,1) 1.05s forwards}" +
     ".ab-lema{margin-top:10px;font-size:14px;color:" + A.corLema + ";opacity:0;animation:ab-aparece .8s ease 1.5s forwards}" +
