@@ -30,6 +30,9 @@ jobs:
       - name: Testes dos motores de calculo
         run: node testes.mjs
 
+      - name: Testes do vigia das leis
+        run: node tools/vigia-leis.mjs x --teste
+
       - name: index.html em sincronia com o ponto-renovar.jsx
         run: node build.mjs --check
 

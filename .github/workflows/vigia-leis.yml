@@ -1,0 +1,61 @@
+# Vigia semanal das leis e da convenção do comércio de BH.
+# Toda segunda às 9h (Brasília) lê as fontes oficiais, guarda o que viu na branch
+# "vigia-estado" e, se aparecer algo novo, abre um aviso (issue) para o gestor.
+# Não muda o app: a atualização das tabelas vem em PR rascunho e só vai ao ar com o "pode" do dono.
+name: vigia-leis
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Ler o que o vigia viu da ultima vez
+        run: git show origin/vigia-estado:estado.json > /tmp/estado.json 2>/dev/null || echo '{}' > /tmp/estado.json
+
+      - name: Ler as fontes oficiais
+        run: node tools/vigia-leis.mjs /tmp/estado.json
+
+      - name: Avisar o gestor se houver novidade
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f vigia-aviso.md ]; then echo "nada novo"; exit 0; fi
+          aberto=$(gh api "repos/${{ github.repository }}/issues?state=open&labels=vigia-leis" --jq '.[0].number // empty')
+          if [ -n "$aberto" ]; then
+            gh api "repos/${{ github.repository }}/issues/$aberto/comments" -F body=@vigia-aviso.md
+          else
+            gh api "repos/${{ github.repository }}/labels" -f name=vigia-leis -f color=d93f0b >/dev/null 2>&1 || true
+            gh api "repos/${{ github.repository }}/issues" -f title="Vigia das leis: novidade na lei ou na convenção" -F body=@vigia-aviso.md -f "labels[]=vigia-leis"
+          fi
+
+      - name: Guardar o que o vigia viu
+        run: |
+          git config user.name "vigia-leis"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git rev-parse -q --verify origin/vigia-estado >/dev/null; then
+            git checkout -q -B vigia-estado origin/vigia-estado
+          else
+            git checkout -q --orphan vigia-estado
+            git rm -rq --cached . && git clean -fdq
+          fi
+          cp /tmp/estado.json estado.json
+          git add estado.json
+          git commit -q -m "vigia: estado de $(date -u +%F)" || { echo "sem mudanca"; exit 0; }
+          git push -q origin vigia-estado
