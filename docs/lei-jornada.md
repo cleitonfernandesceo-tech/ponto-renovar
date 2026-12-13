@@ -39,8 +39,8 @@ Grade da loja a partir de 16/12/2026: segunda a sexta, 8h30 às 18h24 (8h24 de t
 ## Vigia semanal (tools/vigia-leis.mjs)
 
 Toda segunda às 9h (Brasília) o GitHub Actions (`.github/workflows/vigia-leis.yml`) lê:
-- os dados abertos da Câmara dos Deputados, buscando projetos sobre a escala 6x1 e a jornada de trabalho (inclui a lei das micro e pequenas empresas, que ainda é projeto);
-- a página de convenções de Belo Horizonte do Sindicato dos Comerciários, procurando PDFs de convenção e aditivos.
+- os dados abertos da Câmara dos Deputados, buscando projetos sobre a jornada de trabalho (inclui a lei das micro e pequenas empresas, que ainda é projeto);
+- as páginas das convenções Fecomércio e Sindilojas no site do Sindicato dos Comerciários de BH, procurando PDFs de convenção e aditivos.
 
 O site do Planalto recusa leitura vinda dos servidores do GitHub (fora do Brasil), por isso a Câmara entra no lugar.
 

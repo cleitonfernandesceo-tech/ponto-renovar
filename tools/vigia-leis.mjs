@@ -12,12 +12,13 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 export const FONTES = [
   /* O Planalto recusa leitura vinda dos servidores do GitHub (fora do Brasil). A Câmara tem dados
      abertos que respondem de qualquer lugar e mostram os projetos sobre a jornada (PEC, PLP, PL). */
-  { id: "camara-6x1", nome: "Projetos sobre a escala 6x1 na Câmara",
-    url: "https://dadosabertos.camara.leg.br/api/v2/proposicoes?keywords=6x1&ordem=DESC&ordenarPor=id&itens=30", tipo: "camara" },
   { id: "camara-jornada", nome: "Projetos sobre a jornada de trabalho na Câmara",
     url: "https://dadosabertos.camara.leg.br/api/v2/proposicoes?keywords=jornada%20de%20trabalho&ordem=DESC&ordenarPor=id&itens=30", tipo: "camara" },
-  { id: "sindicato", nome: "Convenções do Sindicato dos Comerciários (Belo Horizonte)",
-    url: "https://comerciariosbh.org.br/belo-horizonte/", tipo: "pdfs" },
+  /* A loja é comércio de BH: valem as convenções com a Fecomércio e com o Sindilojas. */
+  { id: "sindicato-fecomercio", nome: "Convenção Fecomércio x Comerciários de BH",
+    url: "https://comerciariosbh.org.br/bh-fecomercio-mg/", tipo: "pdfs" },
+  { id: "sindicato-sindilojas", nome: "Convenção Sindilojas x Comerciários de BH",
+    url: "https://comerciariosbh.org.br/bh-sindilojas-bh/", tipo: "pdfs" },
 ];
 
 /* Só interessa o que mexe em jornada, descanso ou na escala de quem trabalha. */
@@ -122,14 +123,14 @@ function autoTeste() {
   const cam1 = JSON.stringify({ dados: [{ siglaTipo: "PLP", numero: 25, ano: 2026, ementa: "Regula a jornada nas microempresas" }] });
   const cam2 = JSON.stringify({ dados: [{ siglaTipo: "PL", numero: 9, ano: 2027, ementa: "Altera a CLT" }, JSON.parse(cam1).dados[0]] });
   t("lê a lista da Câmara", camaraDe(cam1)[0] === "PLP 25/2026: Regula a jornada nas microempresas" && camaraDe("lixo").length === 0);
-  const l1 = { "camara-6x1": { html: cam1 }, "camara-jornada": { html: cam1 }, sindicato: { html: sind1 } };
+  const l1 = { "camara-jornada": { html: cam1 }, "sindicato-fecomercio": { html: sind1 }, "sindicato-sindilojas": { html: "" } };
   const r1 = compara({}, l1);
   t("primeira leitura não avisa", r1.achados.length === 0);
-  const r2 = compara(r1.novo, { "camara-6x1": { html: cam2 }, "camara-jornada": { html: cam1 }, sindicato: { html: sind2 } });
+  const r2 = compara(r1.novo, { "camara-jornada": { html: cam2 }, "sindicato-fecomercio": { html: sind2 }, "sindicato-sindilojas": { html: "" } });
   t("avisa projeto novo e aditivo novo", r2.achados.length === 2 && r2.achados.every((a) => a.novos.length === 1));
   t("aviso explica o próximo passo e o pode", textoDoAviso(r2.achados, "2027-01-04").includes("\"pode\" do dono"));
-  const r3 = compara(r1.novo, { "camara-6x1": { erro: "HTTP 503" }, "camara-jornada": { html: cam1 }, sindicato: { html: sind1 } });
-  t("fonte fora do ar vira erro e mantém o estado", r3.achados[0].erro === "HTTP 503" && r3.novo["camara-6x1"].length === 1);
+  const r3 = compara(r1.novo, { "camara-jornada": { erro: "HTTP 503" }, "sindicato-fecomercio": { html: sind1 }, "sindicato-sindilojas": { html: "" } });
+  t("fonte fora do ar vira erro e mantém o estado", r3.achados[0].erro === "HTTP 503" && r3.novo["camara-jornada"].length === 1);
   t("lista de lei em HTML continua funcionando", itensDe(emc2).length === 2);
   console.log(falhas ? falhas + " falha(s)" : "vigia: " + ok + " testes ok");
   if (falhas) process.exit(1);
