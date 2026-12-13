@@ -25,3 +25,13 @@ Divisores 210 e 200: anúncio do decreto que regulamenta a EC (MTE, 19/11/2026).
 1. Acrescentar a linha na tabela `LEI_JORNADA` (data e base legal).
 2. Rodar `node testes.mjs` e `node build.mjs`.
 3. Abrir PR em rascunho; só vai ao ar com o "pode" do dono.
+
+## Convenção do comércio de BH (CONVENCAO_COLETIVA)
+
+| Desde | Limite por dia | Fonte |
+|---|---|---|
+| 16/12/2026 | 8h25 | Informado pelo dono em 13/12/2026: a convenção do comércio de BH (SECBHR) permite até 8h25 por dia para distribuir as 42h. O PDF da convenção fica em um site que este servidor não consegue abrir; conferir o texto com o contador. |
+
+Grade da loja a partir de 16/12/2026: segunda a sexta, 8h30 às 18h24 (8h24 de trabalho, 1h de almoço e lanche das 17h às 17h30), sem sábado. Soma 42h por semana.
+
+`limiteDiarioMinEm(data)` usa o maior entre o limite da lei e o da convenção em vigor naquele dia. O aviso do painel só soma uma semana inteira dentro da mesma lei.
