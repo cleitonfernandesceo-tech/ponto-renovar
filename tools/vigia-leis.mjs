@@ -57,10 +57,10 @@ export const novidades = (antes, agora) => agora.filter((x) => !antes.includes(x
 
 export function compara(estado, lidas) {
   const achados = [];
-  const novo = { ...estado };
+  const novo = {}; // só as fontes atuais; fonte fora do ar mantém o que já tinha
   for (const f of FONTES) {
     const r = lidas[f.id];
-    if (!r || r.erro) { achados.push({ fonte: f, erro: r ? r.erro : "não lida" }); continue; }
+    if (!r || r.erro) { achados.push({ fonte: f, erro: r ? r.erro : "não lida" }); if (estado[f.id]) novo[f.id] = estado[f.id]; continue; }
     const itens = f.tipo === "pdfs" ? pdfsDe(r.html, f.url) : f.tipo === "camara" ? camaraDe(r.html) : itensDe(r.html);
     const antes = estado[f.id];
     novo[f.id] = itens;
