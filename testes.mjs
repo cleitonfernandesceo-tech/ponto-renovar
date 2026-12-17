@@ -61,7 +61,8 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   VT_LIMITE_PCT, cpfValido, fmtCPF, pisValido, cepValido, fmtCEP, enderecoDoViaCEP, salarioVigenteEm, salarioDoMes,
   validarAlteracaoSalario, custoVT, dividirVT, dependentesIRRF, prazoESocial, mapCadastro, estaDesligado,
   faltaNoCadastro, resumoESocial, MOTIVOS_DESLIGAMENTO, asoDoColaborador,
-  termoREPP, pdfTermoREPP, pacoteContador, pdfPacoteContador, fmtCNPJ };`;
+  termoREPP, pdfTermoREPP, pacoteContador, pdfPacoteContador, fmtCNPJ,
+  LEI_JORNADA, leiJornadaEm, avisosLeiJornada, divisorHorasDe, CONVENCAO_COLETIVA, convencaoEm, limiteDiarioMinEm };`;
 const entrada = join(dir, "motores.jsx");
 writeFileSync(entrada, src.slice(ini, fim) + exports);
 const saida = join(dir, "motores.mjs");
@@ -1362,9 +1363,9 @@ secao("Jornada de 42h desde 16/12/2026 (fim da escala 6x1, pedido do dono 06/11/
   const qua = m.expedienteDoDia(new Date("2026-12-16T10:00:00"));
   const sex = m.expedienteDoDia(new Date("2026-12-18T10:00:00"));
   const sab = m.expedienteDoDia(new Date("2026-12-19T10:00:00"));
-  t("segunda: 7h30 às 18h, 9h trabalhadas", seg.entradaMin === 450 && seg.saidaMin === 1080 && seg.jornadaMin === 540 && seg.intervaloMin === 90);
-  t("terça: 7h30 às 18h, 9h trabalhadas", ter.entradaMin === 450 && ter.jornadaMin === 540);
-  t("quarta a sexta: 8h30 às 18h, 8h trabalhadas", qua.entradaMin === 510 && qua.jornadaMin === 480 && sex.entradaMin === 510 && sex.jornadaMin === 480);
+  t("segunda: 8h30 às 18h24, 8h24 trabalhadas", seg.entradaMin === 510 && seg.saidaMin === 1104 && seg.jornadaMin === 504 && seg.intervaloMin === 90);
+  t("terça: 8h30 às 18h24, 8h24 trabalhadas", ter.entradaMin === 510 && ter.jornadaMin === 504);
+  t("quarta a sexta: 8h30 às 18h24, 8h24 trabalhadas", qua.entradaMin === 510 && qua.jornadaMin === 504 && sex.saidaMin === 1104 && sex.jornadaMin === 504);
   t("sábado sem expediente", sab.jornadaMin === 0 && sab.entradaMin === null);
   const semana = ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"].map((d) => m.expedienteDoDia(new Date(d + "T10:00:00")).jornadaMin);
   t("semana cheia sem feriado = 42h", [450, 510, 510, 510, 510].length && ["2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17"].map((d) => m.expedienteDoDia(new Date(d + "T10:00:00")).jornadaMin).reduce((a, b) => a + b, 0) === 42 * 60);
@@ -1373,14 +1374,19 @@ secao("Jornada de 42h desde 16/12/2026 (fim da escala 6x1, pedido do dono 06/11/
   t("até 15/12 continua a jornada antiga (sábado 8h-12h, sexta 8h30)", sab12.jornadaMin === 240 && sex12.entradaMin === 510, JSON.stringify([sab12.jornadaMin, sex12.entradaMin]));
   t("segunda 15/12 ainda é a jornada antiga (8h30, 8h)", m.expedienteDoDia(new Date("2026-12-15T10:00:00")).entradaMin === 510 && m.expedienteDoDia(new Date("2026-12-15T10:00:00")).jornadaMin === 480);
   t("quarta 16/12 já é a jornada nova (8h30) e o sábado 19/12 não tem expediente", m.expedienteDoDia(new Date("2026-12-16T10:00:00")).entradaMin === 510 && m.expedienteDoDia(new Date("2026-12-19T10:00:00")).jornadaMin === 0);
-  t("atraso conta a partir das 7h30 na segunda (7h45 = 5 min além da tolerância)", m.minutosAtrasoDia(new Date("2026-12-21T07:45:00")) === 5);
+  t("atraso conta a partir das 8h30 na segunda (8h45 = 5 min além da tolerância)", m.minutosAtrasoDia(new Date("2026-12-21T08:45:00")) === 5);
   t("atraso conta a partir das 8h30 na quarta (8h35 dentro da tolerância)", m.minutosAtrasoDia(new Date("2026-12-23T08:35:00")) === 0);
-  t("divisor de horas 210 a partir de jan/2027 e 220 em dez/2026", src.includes('> JORNADA_42H_DESDE.slice(0, 7) ? 210 : TABELAS_2026.divisorHoras') && src.includes("(sal / divisorHorasDe(comp))"));
+  t("divisor de horas 210 a partir de jan/2027 e 220 em dez/2026", m.divisorHorasDe("2026-12") === 220 && m.divisorHorasDe("2027-01") === 210 && src.includes("(sal / divisorHorasDe(comp))"));
   t("tela explica a jornada nova", src.includes("Sem expediente aos sábados — 42h por semana."));
-  t("servidor: segunda nova abre às 7h30 (aviso 7h35 e 8h35)", srv.etapaDaHora("2026-12-21", 1, 7, 35) === "ent8" && srv.etapaDaHora("2026-12-21", 1, 8, 35) === "ent9" && srv.etapaDaHora("2026-12-21", 1, 7, 5) === undefined);
+  t("servidor: segunda nova abre às 8h30 (aviso 8h35 e 9h35)", srv.etapaDaHora("2026-12-21", 1, 8, 35) === "ent8" && srv.etapaDaHora("2026-12-21", 1, 9, 35) === "ent9" && srv.etapaDaHora("2026-12-21", 1, 7, 35) === undefined);
   t("servidor: quarta nova abre às 8h30 (aviso 8h35 e 9h35)", srv.etapaDaHora("2026-12-23", 3, 8, 35) === "ent8" && srv.etapaDaHora("2026-12-23", 3, 9, 35) === "ent9" && srv.etapaDaHora("2026-12-23", 3, 8, 5) === undefined);
   t("servidor: sábado novo não avisa entrada", srv.etapaDaHora("2026-12-19", 6, 8, 5) === undefined);
   t("servidor: dia sem expediente não manda lembrete", fnPush.includes('ignorado: "dia sem expediente"'));
+  t("convenção: limite diário 8h25 a partir de 16/12/2026, 8h antes", m.limiteDiarioMinEm("2026-12-16") === 505 && m.limiteDiarioMinEm("2026-12-15") === 480 && !!m.convencaoEm("2026-12-21") && !m.convencaoEm("2026-12-01"));
+  t("convenção: a grade nova (8h24) cabe no limite diário", m.expedienteDoDia(new Date("2026-12-21T10:00:00")).jornadaMin <= m.limiteDiarioMinEm("2026-12-21"));
+  t("servidor: lembrete de saída 18h14 e 18h30 a partir de 16/12", srv.etapaDaHora("2026-12-21", 1, 18, 14) === "sai1814" && srv.etapaDaHora("2026-12-21", 1, 18, 30) === "sai1830" && srv.etapaDaHora("2026-12-21", 1, 18, 6) === undefined);
+  t("servidor: antes de 16/12 continuam 17h50 e 18h06", srv.etapaDaHora("2026-12-14", 1, 17, 50) === "sai1750" && srv.etapaDaHora("2026-12-14", 1, 18, 6) === "sai1806");
+  t("banco: migração agenda os avisos de 18h14 e 18h30", readFileSync("supabase/migrations/20261213220000_saida_1824_avisos.sql", "utf8").includes("lembretes-saida-1814") && readFileSync("supabase/migrations/20261213220000_saida_1824_avisos.sql", "utf8").includes("'30 21 * * 1-5'"));
 }
 
 
@@ -1440,7 +1446,7 @@ secao("Pausa da tarde pré-assinalada 17h-17h30 e avisos de saída (desde 13/11/
   t("marco da pausa pré-assinalada é 13/11/2026", m.LANCHE_PRE_DESDE === "2026-11-13" && !m.lanchePreAssinalado("2026-11-12") && m.lanchePreAssinalado("2026-11-13"));
   t("antes do marco segue lanche 16-16:30 (H083018)", m.codHorarioDe("2026-11-12T10:00:00") === "H083018");
   t("sexta 13/11: horário contratual com pausa 17-17:30 (H083018P)", m.codHorarioDe("2026-11-13T10:00:00") === "H083018P");
-  t("segunda 21/12 (42h): H073018P; quarta 23/12: H083018P", m.codHorarioDe("2026-12-21T10:00:00") === "H073018P" && m.codHorarioDe("2026-12-23T10:00:00") === "H083018P");
+  t("segunda 21/12 e quarta 23/12 (42h): H08301824P", m.codHorarioDe("2026-12-21T10:00:00") === "H08301824P" && m.codHorarioDe("2026-12-23T10:00:00") === "H08301824P");
   t("sábado 14/11 segue H0812 (sem pausa)", m.codHorarioDe("2026-11-14T10:00:00") === "H0812");
   const hP = m.HORARIOS_CONTRATUAIS.find(h => h.cod === "H083018P");
   t("H083018P: pares 8:30-12, 13-17, 17:30-18 (8h)", hP && hP.durMin === 480 && hP.pares[1][1] === "1700" && hP.pares[2][0] === "1730");
@@ -1526,6 +1532,44 @@ secao("Banco semanal, aviso ao gestor e autoteste do push (t3011)");
   const src2 = readFileSync(ARQUIVO, "utf8");
   t("autoteste: tela de diagnóstico mostra o push", src2.includes('t: "Aviso no celular (push)"') && src2.includes("diagnosticoPush({"));
   t("banco: tela do colaborador mostra o resumo da semana", src2.includes("data-resumo-banco-semana") && src2.includes("resumoBancoSemana(user.id"));
+}
+
+// ---------- limites da lei com data de vigência (EC 141/2026) ----------
+secao("Lei da jornada com vigência (EC 141/2026)");
+{
+  t("lei: 44h e 1 dia de repouso até 15/12/2026", m.leiJornadaEm("2026-12-15").semanalMax === 44 && m.leiJornadaEm("2026-12-15").repousoDias === 1);
+  t("lei: 42h e 2 dias de repouso de 16/12/2026 a 15/12/2027", m.leiJornadaEm("2026-12-16").semanalMax === 42 && m.leiJornadaEm("2027-12-15").semanalMax === 42 && m.leiJornadaEm("2026-12-16").repousoDias === 2);
+  t("lei: 40h a partir de 16/12/2027", m.leiJornadaEm("2027-12-16").semanalMax === 40 && m.leiJornadaEm("2030-01-01").semanalMax === 40);
+  t("lei: tabela em ordem de data", m.LEI_JORNADA.every((l, i, a) => i === 0 || a[i - 1].desde < l.desde));
+  t("divisor: 220 em nov e dez/2026, 210 em 2027, 200 a partir de jan/2028",
+    m.divisorHorasDe("2026-11") === 220 && m.divisorHorasDe("2026-12-01") === 220 && m.divisorHorasDe("2027-06") === 210 && m.divisorHorasDe("2027-12") === 210 && m.divisorHorasDe("2028-01") === 200);
+  const av13 = m.avisosLeiJornada("2026-12-13");
+  t("vigia: hoje (13/12/2026) não avisa nada, pois 8h24 cabe nas 8h25 da convenção", av13.length === 0, JSON.stringify(av13));
+  const av27 = m.avisosLeiJornada("2027-09-01");
+  t("vigia: em 09/2027 avisa que o horário de 42h passa das 40h de 16/12/2027", av27.some((a) => a.desde === "2027-12-16" && a.problemas.some((p) => p.includes("42h00") && p.includes("40h"))), JSON.stringify(av27));
+  t("vigia: lei de 40h longe demais (antes de ago/2027) ainda não avisa", !m.avisosLeiJornada("2027-01-10").some((a) => a.desde === "2027-12-16"));
+  t("vigia: não muda o horário nem os feriados", m.expedienteDoDia(new Date("2026-12-08T10:00:00")).jornadaMin === 0 && m.expedienteDoDia(new Date("2026-12-21T10:00:00")).jornadaMin === 504);
+  t("vigia: só lê (não grava nada)", !/sbInsert|sbUpdate|fetch\(/.test(src.slice(src.indexOf("function avisosLeiJornada"), src.indexOf("// Distância em metros"))));
+  const diaDez = (d) => [
+    { userId: "u", tipo: "entrada", ts: `2026-12-${String(d).padStart(2, "0")}T08:30:00`, nsr: d * 10 + 1 },
+    { userId: "u", tipo: "saida", ts: `2026-12-${String(d).padStart(2, "0")}T12:00:00`, nsr: d * 10 + 2 },
+    { userId: "u", tipo: "entrada", ts: `2026-12-${String(d).padStart(2, "0")}T13:00:00`, nsr: d * 10 + 3 },
+    { userId: "u", tipo: "saida", ts: `2026-12-${String(d).padStart(2, "0")}T16:00:00`, nsr: d * 10 + 4 }];
+  const repousoSemana = (dias) => m.alertasConformidade("u", dias.flatMap(diaDez)).filter((a) => a.tipo === "repouso" && a.texto.includes("dia de descanso"));
+  t("radar: semana de 21/12/2026 com 6 dias de trabalho acusa os 2 dias de repouso", repousoSemana([21, 22, 23, 24, 26]).length === 0 && repousoSemana([21, 22, 23, 24, 26, 19]).length === 0 && repousoSemana([21, 22, 23, 24, 25, 26]).length === 1);
+  t("radar: semana de 07/12/2026 (lei antiga) com 6 dias não acusa repouso de 2 dias", repousoSemana([7, 9, 10, 11, 12, 14]).length === 0 && repousoSemana([1, 2, 3, 4, 5]).length === 0);
+  t("cadastro: limite da jornada vem da lei em vigor (não mais 44 fixo)", !src.includes("<= 44)) throw new Error") && src.includes("leiJornadaEm(hojeStr()).semanalMax"));
+  t("tela: regras da jornada mostram o horário de 16/12/2026", src.includes("Desde 16/12/2026 (fim da escala 6x1, EC 141/2026): segunda a sexta 8:30 às 18:24"));
+}
+
+// ---------- abertura animada (13/12/2026, pedido do Cleiton) ----------
+secao("Abertura animada");
+{
+  const { checarAbertura } = await import("./tools/checarAbertura.mjs");
+  for (const c of checarAbertura(new URL("./abertura-do-app.js", import.meta.url))) t("abertura: " + c.nome, c.ok, c.ok ? "" : c.detalhe);
+  const html = readFileSync("index.html", "utf8");
+  t("abertura: carrega no inicio do <body>", html.indexOf('<script src="abertura-do-app.js"></script>') > html.indexOf("<body>"));
+  t("abertura: o service worker guarda o arquivo (abre sem internet)", readFileSync("sw.js", "utf8").includes("'./abertura-do-app.js'"));
 }
 
 console.log(`\n${"═".repeat(62)}`);

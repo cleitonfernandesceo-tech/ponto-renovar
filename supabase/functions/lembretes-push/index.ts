@@ -40,8 +40,8 @@ const CORS = {
    "ent8" = primeiro aviso da entrada, "ent9" = segundo aviso (entrada ainda nao registrada).
    A hora da entrada mudou em 02/10/2026: dia de semana abre as 9h, sabado as 8h. */
 const HORARIO_NOVO_DESDE = "2026-10-02";
-/* 02/11/2026: dia de semana abre as 8h30. 16/12/2026 (fim da 6x1, pedido do dono, NAO DESFAZER):
-   segunda e terca abrem as 7h30, quarta a sexta as 8h30 e sabado nao tem expediente. */
+/* 02/11/2026: dia de semana abre as 8h30. 16/12/2026 (fim da 6x1, grade escolhida pelo dono em 13/12/2026,
+   NAO DESFAZER): segunda a sexta 8h30 as 18h24 (8h24, dentro das 8h25 da convencao) e sabado sem expediente. */
 const HORARIO_LANCHE_DESDE = "2026-11-02";
 const JORNADA_42H_DESDE = "2026-12-16";
 /* 13/11/2026 (pedido do dono): pausa da tarde PRE-ASSINALADA 17h-17h30 de seg-sex. Avisos:
@@ -52,7 +52,7 @@ const LANCHE_PRE_DESDE = "2026-11-13";
 /* Minuto do dia em que o expediente abre (null = sem expediente). */
 const aberturaMin = (dia, dow) => {
   if (dow === 0) return null;
-  if (dia >= JORNADA_42H_DESDE) return dow === 6 ? null : (dow <= 2 ? 450 : 510);
+  if (dia >= JORNADA_42H_DESDE) return dow === 6 ? null : 510;
   if (dia >= HORARIO_LANCHE_DESDE) return dow === 6 ? 480 : 510;
   if (dia >= HORARIO_NOVO_DESDE) return dow >= 1 && dow <= 5 ? 540 : 480;
   return 480;
@@ -68,6 +68,9 @@ const ETAPAS = {
   lan1720: { titulo: "☕ Retorno as 17h30", corpo: () => "Sua pausa termina as 17h30 — hora de voltar. Nao precisa bater o retorno.", batidas: 3 },
   sai1750: { titulo: "🏁 Saida as 18h", corpo: () => "Seu expediente termina as 18h00. Lembre de registrar a saida no app.", impar: true },
   sai1806: { titulo: "🏁 Saida ainda nao registrada", corpo: () => "Ja passa das 18h e sua saida de hoje nao foi registrada. Registre agora no app.", impar: true },
+  /* Desde 16/12/2026 a saida e as 18h24: avisos as 18h14 e 18h30 (jobs lembretes-saida-1814 e -1830). */
+  sai1814: { titulo: "🏁 Saida as 18h24", corpo: () => "Seu expediente termina as 18h24. Lembre de registrar a saida no app.", impar: true },
+  sai1830: { titulo: "🏁 Saida ainda nao registrada", corpo: () => "Ja passa das 18h24 e sua saida de hoje nao foi registrada. Registre agora no app.", impar: true },
 };
 /* Qual aviso corresponde a esta hora. O cron passa aos :05 e :35; o 1o aviso sai na meia hora
    depois da abertura e o 2o uma hora depois (a trava do push_lembretes_log impede repetir). */
@@ -84,6 +87,11 @@ const etapaDaHora = (dia, dow, hora, minuto = 0) => {
     const agora = hora * 60 + minuto;
     if (agora >= 16 * 60 + 45 && agora < 17 * 60) return "lan1650";
     if (agora >= 17 * 60 + 15 && agora < 17 * 60 + 30) return "lan1720";
+    if (dia >= JORNADA_42H_DESDE) {
+      if (agora >= 18 * 60 + 10 && agora < 18 * 60 + 20) return "sai1814";
+      if (agora >= 18 * 60 + 25 && agora < 18 * 60 + 40) return "sai1830";
+      return undefined;
+    }
     if (agora >= 17 * 60 + 45 && agora < 18 * 60) return "sai1750";
     if (agora >= 18 * 60 + 5 && agora < 18 * 60 + 20) return "sai1806";
   }
