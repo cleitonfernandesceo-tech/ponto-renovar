@@ -277,7 +277,7 @@ t('index.html traz a camada visual global (foco, toque, area segura, animacao)',
   htmlPub.includes(':focus-visible') && htmlPub.includes('env(safe-area-inset-top)') &&
   htmlPub.includes('prefers-reduced-motion') && htmlPub.includes('scrollbar-width:thin'));
 t('paleta e estilos base com os tokens novos, iguais nos dois arquivos',
-  src.includes('grafite: "#152840"') && htmlPub.includes('grafite: "#152840"') &&
+  src.includes('grafite: "#0f2f33"') && htmlPub.includes('grafite: "#0f2f33"') &&
   src.includes('boxShadow: C.sombra') && htmlPub.includes('boxShadow: C.sombra') &&
   src.includes('sombraForte') && htmlPub.includes('sombraForte'));
 

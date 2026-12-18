@@ -3660,7 +3660,7 @@ function MedidorPremio({ m }) {
         <span>{m.label}</span>
         <b style={{ color: cor }}>{m.valor}{m.unidade} / {m.limite}{m.unidade}</b>
       </div>
-      <div style={{ background: "#1E3450", borderRadius: 999, height: 10, marginTop: 6, overflow: "hidden" }}>
+      <div style={{ background: "#0f2f33", borderRadius: 999, height: 10, marginTop: 6, overflow: "hidden" }}>
         <div style={{ width: `${pct * 100}%`, background: cor, height: "100%", transition: "width .4s" }} />
       </div>
       <div style={{ fontSize: 11, color: m.estourou ? C.vermelho : C.cinza, marginTop: 4 }}>
@@ -4037,14 +4037,15 @@ function pdfPacoteContador(pc, empresa = EMPRESA) {
    que "grafite" deixou de ser marrom (era um tom terroso, provavel engano de
    digitacao) e virou o azul-ardosia do tema; e entraram tokens de borda,
    sombra e vidro pra nao ficar cor solta espalhada pelo arquivo. */
-const C = { preto: "#0D1B2A", carvao: "#10233B", grafite: "#152840", amarelo: "#FF7A1A", vermelho: "#F87171", verde: "#35C26E", cinza: "#8FA3BF", branco: "#F5F7FA", azul: "#4C9AFF", dourado: "#F5C36B", borda: "#1E3450", bordaForte: "#2A4568", vidro: "rgba(255,255,255,0.04)", sombra: "0 10px 28px rgba(0,0,0,0.30)", sombraForte: "0 18px 44px rgba(0,0,0,0.45)",
+/* PADRAO-CINEMA-1812: cores pedidas pelo dono em 18/12/2026, nao desfazer sem perguntar */
+const C = { preto: "#04181a", carvao: "#0a2427", grafite: "#0f2f33", amarelo: "#ff5a1f", vermelho: "#F87171", verde: "#35C26E", cinza: "#bfe3e3", branco: "#e8f4f4", azul: "#4C9AFF", dourado: "#F5C36B", borda: "#0f2f33", bordaForte: "#2f5558", vidro: "rgba(255,255,255,0.04)", sombra: "0 10px 28px rgba(0,0,0,0.30)", sombraForte: "0 18px 44px rgba(0,0,0,0.45)",
   /* Camada de relevo. Um lugar so pra definir "3D": luz no topo (como se a luz
      viesse de cima), corte escuro no pe, e duas sombras de distancia diferente
      — perto pra dar contato e longe pra dar altura. Mudar aqui muda o app todo. */
   luzTopo: "inset 0 1px 0 rgba(255,255,255,0.10)",
   sombra3d: "inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.30), 0 2px 4px rgba(0,0,0,0.20), 0 14px 30px -10px rgba(0,0,0,0.52)",
   sombra3dForte: "inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -2px 0 rgba(0,0,0,0.34), 0 4px 10px rgba(0,0,0,0.26), 0 28px 60px -16px rgba(0,0,0,0.64)",
-  brilhoLaranja: "0 0 0 1px rgba(255,122,26,0.28), 0 12px 34px -8px rgba(255,122,26,0.45)",
+  brilhoLaranja: "0 0 0 1px rgba(255,90,31,0.28), 0 12px 34px -8px rgba(255,90,31,0.45)",
   vidroForte: "rgba(255,255,255,0.075)",
   agua: "#38BDF8" };
 /* Estilos base. Mexer aqui muda o app todo de uma vez: cartao, botao e campo
@@ -4053,10 +4054,10 @@ const S = {
   /* isolation:isolate faz deste div um contexto proprio de empilhamento. Sem isso
      o brilho animado (#root>div::before, z-index -1 na folha de estilo global)
      ficaria ATRAS deste fundo opaco e ninguem veria nada. */
-  app: { minHeight: "100vh", isolation: "isolate", background: "radial-gradient(1100px 520px at 50% -8%, rgba(255,122,26,0.13), transparent 60%), radial-gradient(900px 460px at 8% 4%, rgba(76,154,255,0.09), transparent 62%), radial-gradient(820px 520px at 96% 90%, rgba(56,189,248,0.07), transparent 64%), linear-gradient(180deg, #0F2136, " + C.preto + " 55%, #0A1522), " + C.preto, color: C.branco, fontFamily: "-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif" },
+  app: { minHeight: "100vh", isolation: "isolate", background: "radial-gradient(1100px 520px at 50% -8%, rgba(255,90,31,0.13), transparent 60%), radial-gradient(900px 460px at 8% 4%, rgba(76,154,255,0.09), transparent 62%), radial-gradient(820px 520px at 96% 90%, rgba(56,189,248,0.07), transparent 64%), linear-gradient(180deg, #0a2427, " + C.preto + " 55%, #04181a), " + C.preto, color: C.branco, fontFamily: "-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif" },
   display: { fontFamily: "'Oswald','Arial Narrow',-apple-system,'Segoe UI',system-ui,sans-serif", textTransform: "uppercase", letterSpacing: "0.02em", fontWeight: 700 },
   card: { background: "linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.010) 44%, rgba(0,0,0,0.10)), " + C.carvao, border: "1px solid " + C.borda, borderRadius: 18, padding: 20, boxShadow: C.sombra3d },
-  btn: { background: "linear-gradient(180deg, #FFA85E, #FF8A2B 46%, #E9620A)", color: "#141007", fontWeight: 800, border: "none", borderRadius: 14, padding: "12px 20px", cursor: "pointer", fontSize: 15, textShadow: "0 1px 0 rgba(255,255,255,0.22)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.20), 0 8px 20px rgba(255,122,26,0.26), 0 18px 36px -14px rgba(255,122,26,0.38)" },
+  btn: { background: "linear-gradient(180deg, #ff7a3c, #ff5a1f 46%, #e04a10)", color: "#1a0700", fontWeight: 800, border: "none", borderRadius: 14, padding: "12px 20px", cursor: "pointer", fontSize: 15, textShadow: "0 1px 0 rgba(255,255,255,0.22)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.20), 0 8px 20px rgba(255,90,31,0.26), 0 18px 36px -14px rgba(255,90,31,0.38)" },
   btnGhost: { background: "linear-gradient(180deg, " + C.vidroForte + ", rgba(255,255,255,0.015))", color: C.branco, border: "1px solid " + C.bordaForte, borderRadius: 14, padding: "10px 16px", cursor: "pointer", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07), 0 8px 18px -10px rgba(0,0,0,0.60)" },
   input: { background: C.grafite, border: "1px solid " + C.bordaForte, borderRadius: 14, padding: "12px 14px", color: C.branco, width: "100%", fontSize: 15, boxShadow: "inset 0 2px 6px rgba(0,0,0,0.28)" },
   tag: (bg, fg) => ({ background: bg, color: fg || "#111", borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 700, letterSpacing: "0.03em", display: "inline-block" }),
@@ -6315,10 +6316,10 @@ function AppInterno() {
         }
         /* foco visível para navegação por teclado (acessibilidade) */
         button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
-          outline: 3px solid ${C.amarelo}; outline-offset: 2px; border-radius: 6px;
+          outline: 3px solid #ffb38a; outline-offset: 2px; border-radius: 6px;
         }`}</style>
       <div className="layout" style={{ display: "flex", minHeight: "100vh" }}>
-        <aside className="no-print sidebar" style={{ width: 230, background: C.carvao, borderRight: "1px solid #1E3450", padding: 18, flexShrink: 0 }}>
+        <aside className="no-print sidebar" style={{ width: 230, background: C.carvao, borderRight: "1px solid rgba(191,227,227,.18)", padding: 18, flexShrink: 0 }}>
           <div className="topo-logo" style={{ ...S.display, fontSize: 22, color: C.amarelo, lineHeight: 1 }}>PONTO<br /><span style={{ color: C.branco }}>RENOVAR</span></div>
           <div className="topo-empresa" style={{ fontSize: 11, color: C.cinza, marginTop: 6 }}>{EMPRESA.nome}</div>
           <div className="topo-status" style={{ marginTop: 8 }}>
@@ -6328,14 +6329,14 @@ function AppInterno() {
           </div>
           <div className="menu" role="navigation" aria-label="Menu principal" style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 6 }}>
             {menu.map(([k, label]) => { const ativo = k === "pedidos" ? emPedidos : tela === k; return (
-              <button key={k} onClick={() => setTela(k)} style={{ ...S.btnGhost, textAlign: "left", background: ativo ? C.grafite : "transparent", borderColor: ativo ? C.amarelo : "#2A4568" }}>{label}</button>
+              <button key={k} onClick={() => setTela(k)} style={{ ...S.btnGhost, textAlign: "left", background: ativo ? C.grafite : "transparent", borderColor: ativo ? C.amarelo : "#2f5558" }}>{label}</button>
             ); })}
-            <button aria-expanded={maisAberto || emMais} onClick={() => setMaisAberto((v) => !v)} style={{ ...S.btnGhost, textAlign: "left", background: "transparent", borderColor: "#2A4568", color: C.cinza }}>{(maisAberto || emMais) ? "▾ Mais" : "▸ Mais"}</button>
+            <button aria-expanded={maisAberto || emMais} onClick={() => setMaisAberto((v) => !v)} style={{ ...S.btnGhost, textAlign: "left", background: "transparent", borderColor: "#2f5558", color: C.cinza }}>{(maisAberto || emMais) ? "▾ Mais" : "▸ Mais"}</button>
             {(maisAberto || emMais) && MAIS_TELAS.map(([k, label]) => (
-              <button key={k} onClick={() => setTela(k)} style={{ ...S.btnGhost, textAlign: "left", fontSize: 13, background: tela === k ? C.grafite : "transparent", borderColor: tela === k ? C.amarelo : "#2A4568" }}>{label}</button>
+              <button key={k} onClick={() => setTela(k)} style={{ ...S.btnGhost, textAlign: "left", fontSize: 13, background: tela === k ? C.grafite : "transparent", borderColor: tela === k ? C.amarelo : "#2f5558" }}>{label}</button>
             ))}
           </div>
-          <div className="perfil" style={{ marginTop: 26, borderTop: "1px solid #1E3450", paddingTop: 14 }}>
+          <div className="perfil" style={{ marginTop: 26, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 14 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ width: 36, height: 36, borderRadius: "50%", background: C.amarelo, color: "#111", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>{user.avatar}</div>
               <div>
@@ -6344,7 +6345,7 @@ function AppInterno() {
               </div>
             </div>
             <button style={{ ...S.btnGhost, marginTop: 12, width: "100%", fontSize: 13 }} aria-label="Sair da conta" onClick={sair}>Sair</button>
-            <div className="rodape-empresa" style={{ marginTop: 14, fontSize: 11, color: C.cinza, lineHeight: 1.6, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+            <div className="rodape-empresa" style={{ marginTop: 14, fontSize: 11, color: C.cinza, lineHeight: 1.6, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
               <b style={{ color: C.branco }}>{EMPRESA.nome}</b><br />
               CNPJ {EMPRESA.cnpj}<br />
               {EMPRESA.endereco}<br />
@@ -6398,7 +6399,7 @@ function AppInterno() {
                 )}
               </div>
               {fila.length > 0 && (
-                <div style={{ marginTop: 8, borderTop: "1px solid #1E3450", paddingTop: 8 }}>
+                <div style={{ marginTop: 8, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 8 }}>
                   {fila.slice(0, 4).map(i => (
                     <div key={i.cliente_uuid} style={{ fontSize: 12, color: C.cinza, padding: "3px 0" }}>
                       ⏳ {i.tipo === "entrada" ? "Entrada" : "Saída"} · {fmtData(i.ts)} às {fmtHora(i.ts)}{i.tentativas ? ` · ${i.tentativas} tentativa(s)` : ""}
@@ -6470,7 +6471,7 @@ function BannerSaidasAuto({ pendencias, onConfirmar, onCorrigir }) {
       <div style={{ ...S.display, fontSize: 14, color: C.amarelo }}>⚠️ Saída preenchida automaticamente — confirme ou corrija</div>
       <p style={{ fontSize: 12, color: C.cinza, margin: "6px 0 0" }}>Você não registrou a saída nesses dias e o sistema preencheu o horário oficial de fechamento. Confirmar (ou corrigir com justificativa) evita disputa sobre um horário que foi apenas estimado.</p>
       {pendencias.map(p => (
-        <div key={p.id} style={{ borderTop: "1px solid #1E3450", padding: "9px 0" }}>
+        <div key={p.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)", padding: "9px 0" }}>
           {corrigindo?.id === p.id ? (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <span style={{ fontSize: 13 }}><b>{fmtData(p.data + "T12:00:00")}</b> — saía real:</span>
@@ -6643,7 +6644,7 @@ function Login({ onSupabase, onDemo, onReset }) {
         </div>
         {erro && <p role="alert" style={{ color: C.vermelho, fontSize: 13, marginTop: 12, lineHeight: 1.5 }}>{erro}</p>}
         <p style={{ fontSize: 11, color: C.cinza, marginTop: 14 }}>🔒 Acesso protegido: autenticação no servidor e permissões por usuário.</p>
-        <div style={{ marginTop: 14, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+        <div style={{ marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
           {!mostrarDemo ? (
             <button style={{ background: "none", border: "none", color: C.cinza, fontSize: 12, cursor: "pointer", textDecoration: "underline", minHeight: 44, padding: "10px 4px" }} onClick={() => setMostrarDemo(true)}>
               Conhecer o sistema com dados fictícios (demonstração)
@@ -6661,7 +6662,7 @@ function Login({ onSupabase, onDemo, onReset }) {
             </div>
           )}
         </div>
-        <div style={{ fontSize: 11, color: C.cinza, marginTop: 12, lineHeight: 1.6, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+        <div style={{ fontSize: 11, color: C.cinza, marginTop: 12, lineHeight: 1.6, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
           <b style={{ color: C.branco }}>{EMPRESA.nome}</b> · CNPJ {EMPRESA.cnpj}<br />
           {EMPRESA.endereco} · CEP {EMPRESA.cep}<br />
           {EMPRESA.ramo}
@@ -6796,7 +6797,7 @@ function CartaoBemEstar({ userId }) {
 function CartaoBoasVindas({ nome }) {
   const pn = primeiroNome(nome);
   return (
-    <div className="pr-relevo" style={{ marginTop: 16, borderRadius: 16, padding: 16, background: "linear-gradient(180deg, rgba(255,122,26,0.18), rgba(255,122,26,0.04))", border: "1px solid rgba(255,122,26,0.35)", boxShadow: C.brilhoLaranja }}>
+    <div className="pr-relevo" style={{ marginTop: 16, borderRadius: 16, padding: 16, background: "linear-gradient(180deg, rgba(255,90,31,0.18), rgba(255,90,31,0.04))", border: "1px solid rgba(255,90,31,0.35)", boxShadow: C.brilhoLaranja }}>
       <div style={{ ...S.display, fontSize: 15, color: C.amarelo }}>🎉 Bem-vindo(a){pn ? ", " + pn : ""}!</div>
       <p style={{ fontSize: 13, color: C.branco, margin: "6px 0 0", lineHeight: 1.65 }}>{fraseDoDia(FRASES_BOAS_VINDAS, nome, new Date())}</p>
     </div>
@@ -6979,7 +6980,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
             )}
           </div>
           {dispensando && (
-            <div style={{ marginTop: 12, borderTop: "1px solid #1E3450", paddingTop: 12 }}>
+            <div style={{ marginTop: 12, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 12 }}>
               <p style={{ fontSize: 12.5, color: C.branco, lineHeight: 1.6 }}>
                 Sua jornada não pode ficar sem registro por falha de GPS. Explique rapidamente o motivo — a batida será registrada
                 <b> sem localização e sinalizada pro gestor</b>, com sua justificativa na trilha de auditoria.
@@ -7022,8 +7023,8 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
                   transform: batidaRecente ? "scale(0.98)" : "none",
                   transition: "transform 0.08s ease, opacity 0.12s ease, box-shadow 0.12s ease",
                   boxShadow: batidaRecente
-                    ? "inset 0 2px 6px rgba(0,0,0,0.25), 0 4px 12px rgba(255,122,26,0.18)"
-                    : "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.20), 0 8px 20px rgba(255,122,26,0.26), 0 18px 36px -14px rgba(255,122,26,0.38)"
+                    ? "inset 0 2px 6px rgba(0,0,0,0.25), 0 4px 12px rgba(255,90,31,0.18)"
+                    : "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.20), 0 8px 20px rgba(255,90,31,0.26), 0 18px 36px -14px rgba(255,90,31,0.38)"
                 }}
                 disabled={!!batidaRecente}
                 onClick={acionarBatidaPrincipal}
@@ -7194,7 +7195,7 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
                 : 0;
               const saldo = min - desc - exp.jornadaMin;
               return (
-                <tr key={dia} style={{ borderTop: "1px solid #1E3450" }}>
+                <tr key={dia} style={{ borderTop: "1px solid rgba(191,227,227,.18)" }}>
                   <td style={{ padding: 8, fontWeight: 700 }}>{dia} <span style={{ fontSize: 11, color: C.cinza, fontWeight: 400 }}>{exp.rotulo}</span></td>
                   <td>{regs.map(r => fmtHora(r.ts) + (r.ajustada ? "*" : r.automatica ? "ᴬ" : "") + (r.metodo === "sem_verificacao" ? "⚠" : "") + (r.pendente ? "⏳" : r.offline ? "ᶠ" : "") + (r.geoStatus === "dispensado_por_falha" ? "📍" : "")).join(" · ")}</td>
                   <td>{hmm(Math.max(0, min - desc))}</td>
@@ -7203,7 +7204,7 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
                     {(() => {
                       const doDia = ajustes.filter((a) => a.dia === dataISO(new Date(regs[0].ts)));
                       const pend = doDia.find((a) => a.status === "pendente");
-                      if (pend) return <span style={{ ...S.tag(C.amarelo, "#0B1526"), fontSize: 11 }} title={pend.motivo}>em análise</span>;
+                      if (pend) return <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 11 }} title={pend.motivo}>em análise</span>;
                       const recusado = doDia.find((a) => a.status === "recusado");
                       return (
                         <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
@@ -7228,10 +7229,10 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
           />
         )}
         {ajustes.length > 0 && (
-          <div className="no-print" style={{ marginTop: 14, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+          <div className="no-print" style={{ marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
             <div style={{ fontSize: 12, color: C.cinza, marginBottom: 6 }}>Seus pedidos de correção</div>
             {ajustes.slice(0, 8).map((a) => (
-              <div key={a.id} style={{ fontSize: 12, color: "#B3C2DA", padding: "5px 0", borderTop: "1px solid #16283F", lineHeight: 1.6 }}>
+              <div key={a.id} style={{ fontSize: 12, color: "#bfe3e3", padding: "5px 0", borderTop: "1px solid #0a2427", lineHeight: 1.6 }}>
                 {fmtData(a.dia + "T12:00:00")} · {resumoAjuste(a)} · <b style={{ color: a.status === "aprovado" ? C.verde : a.status === "recusado" ? C.vermelho : C.amarelo }}>{a.status}</b>
                 {a.resposta ? " — " + a.resposta : ""}
               </div>
@@ -7431,7 +7432,7 @@ function TelaJustificar({ user, justificativas, onEnviar }) {
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <b style={{ fontSize: 14 }}>{fmtDataHora(j.data)}</b><Badge st={j.status} />
           </div>
-          <p style={{ fontSize: 14, color: "#C7D2E4", margin: "8px 0 0" }}>{j.texto}</p>
+          <p style={{ fontSize: 14, color: "#bfe3e3", margin: "8px 0 0" }}>{j.texto}</p>
           {j.anexo && <div style={{ fontSize: 12, color: C.cinza, marginTop: 6 }}>📎 {j.anexo.nome}</div>}
         </div>
       ))}
@@ -8684,13 +8685,13 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
           {ranking.map((r, i) => {
             const eu = r.id === user.id;
             return (
-              <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: "1px solid #1E3450", padding: "9px 0", background: eu ? "#12233B" : "transparent", borderRadius: eu ? 8 : 0, paddingLeft: eu ? 8 : 0, paddingRight: eu ? 8 : 0 }}>
+              <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: "1px solid rgba(191,227,227,.18)", padding: "9px 0", background: eu ? "#0a2427" : "transparent", borderRadius: eu ? 8 : 0, paddingLeft: eu ? 8 : 0, paddingRight: eu ? 8 : 0 }}>
                 <div style={{ ...S.display, fontSize: 18, width: 34, color: i === 0 ? C.amarelo : C.cinza }}>{i === 0 ? "🏆" : `${i + 1}º`}</div>
                 <div style={{ fontSize: 22 }}>{r.nv.atual.icone}</div>
                 <div style={{ flex: 1 }}>
                   <b style={{ fontSize: 14 }}>{r.nome}{eu ? " (você)" : ""}</b>
                   <div style={{ fontSize: 11, color: C.cinza }}>{r.nv.atual.nome}{r.streak >= 3 ? ` · 🔥 ${r.streak} dias` : ""}</div>
-                  <div style={{ background: "#1E3450", borderRadius: 999, height: 5, marginTop: 4, maxWidth: 260, overflow: "hidden" }}>
+                  <div style={{ background: "#0f2f33", borderRadius: 999, height: 5, marginTop: 4, maxWidth: 260, overflow: "hidden" }}>
                     <div style={{ width: `${Math.min(100, r.nv.progresso * 100)}%`, background: r.nv.atual.cor, height: "100%" }} />
                   </div>
                 </div>
@@ -8706,7 +8707,7 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
           <div style={{ fontSize: 46 }}>{nv.atual.icone}</div>
           <div style={{ flex: 1, minWidth: 220 }}>
             <div style={{ ...S.display, fontSize: 20 }}>Nível <span style={{ color: nv.atual.cor }}>{nv.atual.nome}</span></div>
-            <div style={{ background: "#1E3450", borderRadius: 999, height: 12, marginTop: 8, overflow: "hidden" }}>
+            <div style={{ background: "#0f2f33", borderRadius: 999, height: 12, marginTop: 8, overflow: "hidden" }}>
               <div style={{ width: `${Math.min(100, nv.progresso * 100)}%`, background: `linear-gradient(90deg, ${nv.atual.cor}, ${nv.proximo ? nv.proximo.cor : nv.atual.cor})`, height: "100%", transition: "width .5s" }} />
             </div>
             <div style={{ fontSize: 12, color: C.cinza, marginTop: 6 }}>
@@ -8740,8 +8741,8 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
       <div style={{ ...S.card, marginTop: 14 }}>
         <div style={{ ...S.display, fontSize: 15, color: C.amarelo }}>Extrato de pontos</div>
         {g.linhas.map((l, i) => (
-          <div key={i} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #1E3450", padding: "9px 0", fontSize: 14 }}>
-            <span style={{ color: "#C7D2E4" }}>{l.label}</span>
+          <div key={i} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid rgba(191,227,227,.18)", padding: "9px 0", fontSize: 14 }}>
+            <span style={{ color: "#bfe3e3" }}>{l.label}</span>
             <b style={{ color: l.pts > 0 ? (l.projetado ? C.amarelo : C.verde) : C.cinza }}>{l.pts > 0 ? `+${l.pts}` : "—"}</b>
           </div>
         ))}
@@ -8764,7 +8765,7 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
         {badges.some(b => !b.conquistada) && <>
           <div style={{ ...S.display, fontSize: 13, color: C.cinza, marginTop: 16 }}>Próximas conquistas</div>
           {badges.filter(b => !b.conquistada).sort((a, b) => b.pct - a.pct).map(b => (
-            <div key={b.id} style={{ display: "flex", gap: 12, alignItems: "center", borderTop: "1px solid #1E3450", padding: "10px 0" }}>
+            <div key={b.id} style={{ display: "flex", gap: 12, alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "10px 0" }}>
               <div style={{ fontSize: 26, filter: "grayscale(1)", opacity: 0.6 }}>{b.icone}</div>
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
@@ -8772,7 +8773,7 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
                   <span style={{ color: C.cinza }}>{b.alvo > 1 ? `${Math.min(b.valor, b.alvo)}/${b.alvo}` : `${Math.round(b.pct * 100)}%`}</span>
                 </div>
                 <div style={{ fontSize: 11, color: C.cinza }}>{b.desc}</div>
-                <div style={{ background: "#1E3450", borderRadius: 999, height: 6, marginTop: 5, overflow: "hidden" }}>
+                <div style={{ background: "#0f2f33", borderRadius: 999, height: 6, marginTop: 5, overflow: "hidden" }}>
                   <div style={{ width: `${b.pct * 100}%`, background: b.pct >= 0.7 ? C.amarelo : "#555", height: "100%" }} />
                 </div>
               </div>
@@ -8864,7 +8865,7 @@ function TelaPremio({ user, registros, faltas }) {
       </div>
       <Detalhes titulo="Regras de elegibilidade">
         {REGRAS_PREMIO.map((r, i) => (
-          <div key={r.id} style={{ borderTop: i === 0 ? "none" : "1px solid #1E3450", padding: i === 0 ? "0 0 9px" : "9px 0" }}>
+          <div key={r.id} style={{ borderTop: i === 0 ? "none" : "1px solid rgba(191,227,227,.18)", padding: i === 0 ? "0 0 9px" : "9px 0" }}>
             <b style={{ fontSize: 13, color: C.branco }}>{r.corte ? "🎯" : "➕"} {r.titulo}</b>
             <p style={{ margin: "3px 0 0" }}>{r.desc}</p>
           </div>
@@ -8895,7 +8896,7 @@ function TelaFeedback({ user, registros, faltas }) {
       {feedbacks.map((f, i) => (
         <div key={i} style={{ ...S.card, marginTop: 14, borderLeft: `4px solid ${f.tipo === "elogio" ? C.verde : f.tipo === "alerta" ? C.vermelho : C.amarelo}` }}>
           <div style={{ ...S.display, fontSize: 16 }}>{f.titulo}</div>
-          <p style={{ fontSize: 14, color: "#C7D2E4", marginTop: 6 }}>{f.msg}</p>
+          <p style={{ fontSize: 14, color: "#bfe3e3", marginTop: 6 }}>{f.msg}</p>
         </div>
       ))}
     </div>
@@ -9025,7 +9026,7 @@ function SecaoImagens({ usuarios, consImagem = [] }) {
             {equipe.map((u) => {
               const c = cons(u.id);
               return (
-                <tr key={u.id} style={{ borderTop: "1px solid #1E3450" }}>
+                <tr key={u.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)" }}>
                   <td style={{ padding: 6, fontWeight: 700 }}>{u.nome}</td>
                   <td style={{ color: c?.cftvCiente ? C.verde : C.cinza }}>{c?.cftvCiente ? "ciente" : "—"}</td>
                   <td style={{ color: c?.autorizada ? C.verde : C.amarelo, fontWeight: 700 }}>{c?.autorizada ? "autorizado" : "não autorizado"}</td>
@@ -9059,14 +9060,14 @@ function SecaoCodigoConduta({ aceite, onAceitar }) {
       <p style={{ fontSize: 12.5, color: C.branco, marginTop: 8, lineHeight: 1.6 }}>Além das políticas de dados acima, todo colaborador da {EMPRESA.nome} deve observar as regras de conduta abaixo. O descumprimento pode configurar falta grave, sujeita às medidas disciplinares previstas na CLT (incluindo art. 482, conforme a gravidade).</p>
       <Detalhes titulo={`Ler as ${CODIGO_CONDUTA.length} regras na íntegra`}>
         {CODIGO_CONDUTA.map((c, i) => (
-          <div key={i} style={{ borderTop: i === 0 ? "none" : "1px solid #1E3450", padding: i === 0 ? "0 0 9px" : "9px 0" }}>
+          <div key={i} style={{ borderTop: i === 0 ? "none" : "1px solid rgba(191,227,227,.18)", padding: i === 0 ? "0 0 9px" : "9px 0" }}>
             <b style={{ fontSize: 13, color: C.branco }}>{c.titulo}</b>
             <p style={{ margin: "3px 0 0" }}>{c.texto}</p>
           </div>
         ))}
       </Detalhes>
       {onAceitar && (
-        <div style={{ borderTop: "1px solid #1E3450", paddingTop: 12, marginTop: 4 }}>
+        <div style={{ borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 12, marginTop: 4 }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <button style={{ ...S.btn, padding: "8px 14px", fontSize: 13, opacity: salvando ? 0.6 : 1 }} disabled={salvando} onClick={aceitar}>{salvando ? "⏳…" : emDia ? "Confirmar de novo" : "Li e aceito estas regras"}</button>
             <span style={{ fontSize: 11.5, color: emDia ? C.verde : C.cinza }}>
@@ -9103,7 +9104,7 @@ function SecaoBiometria({ credenciais, onCadastrar, onRemover }) {
       {!diag.ok && <p style={{ fontSize: 12.5, color: C.vermelho, marginTop: 10, lineHeight: 1.55 }}>⚠️ {diag.msg}</p>}
       {diag.ok && plataforma === false && <p style={{ fontSize: 12, color: C.cinza, marginTop: 10 }}>ℹ️ Este aparelho não reportou um sensor biométrico interno disponível. O cadastro pode falhar ou pedir outro método (PIN do aparelho, chave de segurança).</p>}
       {credenciais.length > 0 && credenciais.map(c => (
-        <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1E3450", padding: "9px 0", gap: 10, flexWrap: "wrap" }}>
+        <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "9px 0", gap: 10, flexWrap: "wrap" }}>
           <span style={{ fontSize: 13 }}>✅ <b>{c.dispositivo || "Aparelho"}</b> <span style={{ color: C.cinza, fontSize: 11 }}>· cadastrado em {fmtData(c.criadoEm)}{c.ultimoUso ? ` · último uso ${fmtData(c.ultimoUso)}` : ""}</span></span>
           <button style={{ ...S.btnGhost, borderColor: C.vermelho, color: C.vermelho, padding: "5px 12px", fontSize: 12 }} aria-label="Remover credencial biométrica deste aparelho" onClick={() => onRemover(c.id)}>Remover</button>
         </div>
@@ -9130,7 +9131,7 @@ function TelaLGPD({ user, onConsentir, credenciais = [], onCadastrarBio, onRemov
   return (
     <div>
       <h1 style={{ ...S.display, fontSize: 26, margin: 0 }}>Privacidade e LGPD</h1>
-      <div style={{ ...S.card, marginTop: 16, fontSize: 14, lineHeight: 1.8, color: "#C7D2E4" }}>
+      <div style={{ ...S.card, marginTop: 16, fontSize: 14, lineHeight: 1.8, color: "#bfe3e3" }}>
         <b style={{ color: C.branco }}>Termo de consentimento — tratamento de dados pessoais</b>
         <p>O PONTO RENOVAR coleta, com a finalidade específica de controle de jornada (Portaria MTP 671/2021): <b>confirmação de identidade pela biometria nativa do seu aparelho</b> (Face ID/digital — processada <b>localmente pelo celular</b>; a empresa <b>não recebe nem armazena</b> imagem facial ou impressão digital, apenas o identificador público da credencial e a confirmação da autenticação); <b>geolocalização</b> da marcação; e registros de horários. Os dados são usados exclusivamente pra validação de identidade, apuração de jornada e obrigações legais trabalhistas. Retenção: registros de ponto por no mínimo 5 anos; credenciais biométricas enquanto durar o vínculo ou até você removê-las. Você pode solicitar acesso, correção ou exclusão (quando não houver obrigação legal de guarda) ao encarregado de dados (DPO): dpo@renovartech.com.br.</p>
         <p>Contador de água: fica só no seu aparelho (armazenamento local do navegador). Não vai pro servidor, o gestor não vê e não é orientação médica — quem tem restrição de líquidos segue o próprio médico.</p>
@@ -9478,14 +9479,14 @@ function SecaoEquipe({ usuarios, convites, onCriarConvite, onSalvarUsuario, gest
     try { await onSalvarUsuario(editando.id, { nome: editando.nome, cargo: editando.cargo, tipo: editando.tipo, data_admissao: editando.admissao, salario_bruto: +editando.salario || 0, vale_transporte_ativo: !!editando.vtAtivo, vale_transporte_valor_mensal: +editando.vtValor || 0, dependentes_irrf: +editando.dependentes || 0 }); setEditando(null); }
     catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e) }); }
   };
-  const statusConvite = (c) => c.usado ? ["USADO", "#2A4568", "#C7D2E4"] : new Date(c.expiraEm) < new Date() ? ["EXPIRADO", C.vermelho, C.preto] : ["PENDENTE", C.amarelo, "#111"];
+  const statusConvite = (c) => c.usado ? ["USADO", "#2f5558", "#bfe3e3"] : new Date(c.expiraEm) < new Date() ? ["EXPIRADO", C.vermelho, C.preto] : ["PENDENTE", C.amarelo, "#111"];
   return (
     <div style={{ ...S.card, marginTop: 14 }}>
       <div style={{ ...S.display, fontSize: 15, color: C.cinza }}>👥 Equipe — colaboradores e convites</div>
 
       {desligadosQtd > 0 && <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: C.cinza, marginTop: 8 }}><input type="checkbox" checked={mostrarDesligados} onChange={e => setMostrarDesligados(e.target.checked)} /> Mostrar desligados ({desligadosQtd})</label>}
       {usuarios.filter(u => mostrarDesligados || !estaDesligado(u, cadDe(u.id))).map(u => (
-        <div key={u.id} style={{ borderTop: "1px solid #1E3450", padding: "9px 0" }}>
+        <div key={u.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)", padding: "9px 0" }}>
           {editando?.id === u.id ? (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <input style={{ ...S.input, width: 180 }} value={editando.nome} onChange={e => setEditando({ ...editando, nome: e.target.value })} />
@@ -9517,7 +9518,7 @@ function SecaoEquipe({ usuarios, convites, onCriarConvite, onSalvarUsuario, gest
                 <b>{u.nome}</b> <span style={{ color: C.cinza, fontSize: 12 }}>· {u.email}{u.cargo ? ` · ${u.cargo}` : ""} · {u.papel === "gestor" ? "Gestor" : "Colaborador"} · admissão {fmtData((u.admissao || "").slice(0, 10)) || "—"}</span>
               </div>
               <span style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
-                {estaDesligado(u, cadDe(u.id)) ? <span style={S.tag(C.vermelho, C.preto)}>DESLIGADO</span> : u.ativo === false ? <span style={S.tag("#1A2F4A", "#C7D2E4")}>INATIVO</span> : <span style={S.tag(C.verde, C.preto)}>ATIVO</span>}
+                {estaDesligado(u, cadDe(u.id)) ? <span style={S.tag(C.vermelho, C.preto)}>DESLIGADO</span> : u.ativo === false ? <span style={S.tag("#0f2f33", "#bfe3e3")}>INATIVO</span> : <span style={S.tag(C.verde, C.preto)}>ATIVO</span>}
                 {cadHandlers && <button style={{ ...S.btnGhost, padding: "6px 12px", fontSize: 12 }} onClick={() => setFichaId(fichaId === u.id ? null : u.id)}>📋 Ficha</button>}
                 <button style={{ ...S.btnGhost, padding: "6px 12px", fontSize: 12 }} onClick={() => setEditando({ id: u.id, nome: u.nome, cargo: u.cargo, tipo: u.papel, admissao: (u.admissao || "").slice(0, 10), salario: u.salario || 0, vtAtivo: !!u.vtAtivo, vtValor: u.vtValor || 0, dependentes: u.dependentes || 0 })}>Editar</button>
                 {u.id !== gestorId && !estaDesligado(u, cadDe(u.id)) && (u.ativo === false
@@ -9557,7 +9558,7 @@ function SecaoEquipe({ usuarios, convites, onCriarConvite, onSalvarUsuario, gest
         {convites.map(c => {
           const [tx, bg, fg] = statusConvite(c);
           return (
-            <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1E3450", padding: "7px 0", gap: 10 }}>
+            <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "7px 0", gap: 10 }}>
               <div style={{ fontSize: 13 }}><b>{c.nome}</b> <span style={{ color: C.cinza, fontSize: 12 }}>· {c.email} · {c.tipo}{c.dataAdmissao ? ` · admissão ${fmtData(c.dataAdmissao)}` : ""} · expira {fmtData(c.expiraEm)}{telefoneWhats(c.telefone) ? ` · 📱 ${telefoneBonito(c.telefone)}` : " · sem WhatsApp cadastrado"}</span></div>
               <span style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
                 <span style={S.tag(bg, fg)}>{tx}</span>
@@ -9584,7 +9585,7 @@ function SecaoFolgas({ folgas, usuarios, registros, faltas, onDecidir }) {
         const sb = saldoBanco(f.userId, registros, faltas, folgas);
         const cabe = f.horas * 60 <= sb.disponivel;
         return (
-          <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1E3450", padding: "8px 0", gap: 10, flexWrap: "wrap" }}>
+          <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "8px 0", gap: 10, flexWrap: "wrap" }}>
             <div style={{ fontSize: 14 }}>
               <b>{nome(f.userId)}</b> — {hmm(f.horas * 60)} em {fmtData(f.dataFolga + "T00:00:00")}
               <span style={{ fontSize: 12, color: cabe ? C.verde : C.vermelho }}> · saldo disponível: {hmm(sb.disponivel)}{cabe ? "" : " ⚠ insuficiente"}</span>
@@ -9597,7 +9598,7 @@ function SecaoFolgas({ folgas, usuarios, registros, faltas, onDecidir }) {
         );
       })}
       {decididas.length > 0 && decididas.map(f => (
-        <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1A2F4A", padding: "6px 0", gap: 10, opacity: 0.6 }}>
+        <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "6px 0", gap: 10, opacity: 0.6 }}>
           <div style={{ fontSize: 13 }}>{nome(f.userId)} — {hmm(f.horas * 60)} em {fmtData(f.dataFolga + "T00:00:00")}</div>
           <Badge st={f.status} />
         </div>
@@ -9715,7 +9716,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
             </tr></thead>
             <tbody>
               {doMes.map(f => (
-                <tr key={f.id} style={{ borderTop: "1px solid #1E3450", textAlign: "right" }}>
+                <tr key={f.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)", textAlign: "right" }}>
                   <td style={{ textAlign: "left", padding: 6, fontWeight: 700 }}>{nome(f.userId)} {f.status === "fechada" ? <span style={S.tag("#123B24", C.verde)}>FECHADA</span> : <span style={S.tag("#3A2A08", C.amarelo)}>RASCUNHO</span>}</td>
                   {editRow?.id === f.id ? (
                     <>
@@ -9757,7 +9758,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
                   )}
                 </tr>
               ))}
-              <tr style={{ borderTop: "2px solid #2A4568", textAlign: "right", fontWeight: 700 }}>
+              <tr style={{ borderTop: "2px solid rgba(191,227,227,.30)", textAlign: "right", fontWeight: 700 }}>
                 <td style={{ textAlign: "left", padding: 6 }}>TOTAIS</td>
                 <td>{brl(doMes.reduce((s, f) => s + f.salario, 0))}</td>
                 <td>{brl(doMes.reduce((s, f) => s + f.faltas, 0))}</td>
@@ -9778,14 +9779,14 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
           <div style={{ ...S.display, fontSize: 13, color: C.cinza }}>Guias fiscais de {comp}</div>
           <p style={{ fontSize: 11.5, color: C.cinza, margin: "4px 0 0" }}>O pagamento é registrado em Contabilidade, com data, valor e comprovante.</p>
           {guiasMes.map(g => (
-            <div key={g.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1E3450", padding: "7px 0", fontSize: 13 }}>
+            <div key={g.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "7px 0", fontSize: 13 }}>
               <span><b>{g.tipo}</b> · {brl(g.valor)} · vence {fmtData(g.vencimento)}</span>
               {g.status === "paga" ? <span style={S.tag("#123B24", C.verde)}>PAGA</span> : <span style={S.tag("#3B2A12", C.amarelo)}>A PAGAR</span>}
             </div>
           ))}
         </div>
       )}
-      <div style={{ marginTop: 14, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+      <div style={{ marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
         <div style={{ ...S.display, fontSize: 13, color: C.cinza }}>Adiantamentos salariais</div>
         <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
           <select style={{ ...S.input, width: 180 }} value={adForm.userId} onChange={e => setAdForm({ ...adForm, userId: e.target.value })}>
@@ -9798,7 +9799,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
           <button style={{ ...S.btn, padding: "8px 14px", fontSize: 13 }} disabled={ocupado} onClick={() => rodar(async () => { if (!adForm.userId) throw new Error("Escolha o colaborador."); await onCriarAdiant({ ...adForm, competenciaDesconto: adForm.competenciaDesconto ? adForm.competenciaDesconto + "-01" : "" }); setAdForm({ userId: "", valor: "", competenciaDesconto: "", observacao: "" }); }, "Adiantamento registrado — será descontado na folha da competência.")}>Registrar</button>
         </div>
         {adiantamentos.slice(0, 8).map(a => (
-          <div key={a.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1A2F4A", padding: "6px 0", fontSize: 12 }}>
+          <div key={a.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "6px 0", fontSize: 12 }}>
             <span>{nome(a.userId)} · {brl(a.valor)} · desconto em {a.competenciaDesconto.slice(0, 7)}{a.observacao ? ` · ${a.observacao}` : ""}</span>
             <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <Badge st={a.status} />
@@ -9811,7 +9812,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
   );
 }
 
-function SecaoRescisao({ usuarios, rescisoes, onCriarRescisao, onConfirmarRescisao }) { const h = React.createElement; const nome = (id) => usuarios.find(u => u.id === id)?.nome || id; const [form, setForm] = useState({ userId: "", dataDeslig: "", motivo: "dispensa_sem_justa_causa", avisoTipo: "indenizado" }); const [resultado, setResultado] = useState(null); const [msg, setMsg] = useState(null); const [ocupado, setOcupado] = useState(false); const [confirmando, setConfirmando] = useState(null); const motivoInfo = MOTIVOS_RESCISAO[form.motivo]; const calcular = async () => { if (!form.userId || !form.dataDeslig) { setMsg({ ok: false, txt: "Escolha o colaborador e a data de desligamento." }); return; } setOcupado(true); setMsg(null); try { const novo = await onCriarRescisao(form); setResultado(novo); setMsg({ ok: true, txt: "Cálculo gerado como rascunho." }); } catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e) }); } finally { setOcupado(false); } }; const confirmar = async (id) => { setOcupado(true); try { await onConfirmarRescisao(id); setConfirmando(null); setMsg({ ok: true, txt: "Rescisão confirmada." }); } catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e) }); } finally { setOcupado(false); } }; return h("div", { style: { ...S.card, marginTop: 14 } }, h("div", { style: { ...S.display, fontSize: 15, color: C.cinza } }, "Rescisão — cálculo de verbas (desligamento)"), h("p", { style: { fontSize: 11, color: C.cinza, margin: "6px 0 0" } }, AVISO_RESCISAO), h("div", { style: { display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "center" } }, h("select", { style: { ...S.input, width: 200 }, value: form.userId, onChange: e => setForm({ ...form, userId: e.target.value }) }, h("option", { value: "" }, "Colaborador…"), usuarios.filter(u => u.ativo !== false).map(u => h("option", { key: u.id, value: u.id }, u.nome))), h("input", { type: "date", style: { ...S.input, width: 170 }, value: form.dataDeslig, onChange: e => setForm({ ...form, dataDeslig: e.target.value }) }), h("select", { style: { ...S.input, width: 260 }, value: form.motivo, onChange: e => setForm({ ...form, motivo: e.target.value }) }, Object.entries(MOTIVOS_RESCISAO).map(([k, v]) => h("option", { key: k, value: k }, v.label))), motivoInfo.avisoDevido ? h("select", { style: { ...S.input, width: 160 }, value: form.avisoTipo, onChange: e => setForm({ ...form, avisoTipo: e.target.value }) }, h("option", { value: "indenizado" }, "Aviso indenizado"), h("option", { value: "trabalhado" }, "Aviso trabalhado")) : null, h("button", { style: { ...S.btn, opacity: ocupado ? 0.6 : 1 }, disabled: ocupado, onClick: calcular }, ocupado ? "Calculando…" : "Calcular rescisão")), msg ? h("p", { style: { fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 } }, msg.txt) : null, resultado ? h("div", { style: { background: C.grafite, borderRadius: 10, padding: 14, marginTop: 12 } }, h("div", { style: { ...S.display, fontSize: 14, color: C.amarelo } }, nome(resultado.userId) + " · " + resultado.motivoLabel + " · desligamento " + fmtData(resultado.dataDeslig)), h("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13, marginTop: 8 } }, h("tbody", null, [["Saldo de salário", resultado.calculo.verbas.saldoSalario], ["Aviso prévio indenizado", resultado.calculo.verbas.valorAviso], ["13º proporcional", resultado.calculo.verbas.decimoProp], ["Férias proporcionais", resultado.calculo.verbas.feriasProp], ["1/3 de férias proporcionais", resultado.calculo.verbas.tercoFeriasProp], ["Multa FGTS", resultado.calculo.verbas.multaFgts], ["INSS", -resultado.calculo.verbas.inssRescisao], ["IRRF", -resultado.calculo.verbas.irrfRescisao]].filter(([, v]) => v !== 0).map(([l, v]) => h("tr", { key: l, style: { borderTop: "1px solid #1E3450" } }, h("td", { style: { padding: 6 } }, l), h("td", { style: { padding: 6, textAlign: "right", color: v < 0 ? C.vermelho : C.branco } }, brl(v)))), h("tr", { style: { borderTop: "2px solid #2A4568", fontWeight: 700 } }, h("td", { style: { padding: 6 } }, "LÍQUIDO ESTIMADO"), h("td", { style: { padding: 6, textAlign: "right", color: C.verde, fontSize: 16 } }, brl(resultado.liquido))))), h("div", { style: { fontSize: 12, color: C.cinza, marginTop: 8 } }, "FGTS estimado (8% patronal acumulado): " + brl(resultado.calculo.verbas.fgtsEstimado) + " · direito a saque FGTS: " + (resultado.calculo.direitos.saqueFgts ? Math.round(resultado.calculo.direitos.saqueFgtsPct * 100) + "%" : "não") + " · seguro-desemprego: " + (resultado.calculo.direitos.seguroDesemprego ? "sim" : "não")), resultado.status === "rascunho" ? h("button", { style: { ...S.btn, marginTop: 10, padding: "8px 16px", fontSize: 13 }, disabled: ocupado, onClick: () => setConfirmando(resultado.id) }, "Confirmar rescisão e desativar colaborador") : null) : null, confirmando ? h(ModalConfirm, { titulo: "Confirmar rescisão?", texto: "O colaborador será desativado no sistema e a rescisão marcada como confirmada.", rotuloOk: "Confirmar rescisão", ocupado: ocupado, onCancelar: () => setConfirmando(null), onConfirmar: () => confirmar(confirmando) }) : null, rescisoes.length > 0 ? h("div", { style: { marginTop: 14, borderTop: "1px solid #1E3450", paddingTop: 10 } }, h("div", { style: { ...S.display, fontSize: 13, color: C.cinza } }, "Rescisões registradas"), rescisoes.map(r => h("div", { key: r.id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1A2F4A", padding: "7px 0", fontSize: 13, gap: 10 } }, h("span", null, nome(r.userId) + " · " + r.motivoLabel + " · desligamento " + fmtData(r.dataDeslig) + " · líquido " + brl(r.liquido)), h(Badge, { st: r.status === "confirmado" ? "aprovado" : "pendente" })))) : null); }/* Exames ocupacionais (NR-7). Duas coisas diferentes numa tela: AGENDAR o que
+function SecaoRescisao({ usuarios, rescisoes, onCriarRescisao, onConfirmarRescisao }) { const h = React.createElement; const nome = (id) => usuarios.find(u => u.id === id)?.nome || id; const [form, setForm] = useState({ userId: "", dataDeslig: "", motivo: "dispensa_sem_justa_causa", avisoTipo: "indenizado" }); const [resultado, setResultado] = useState(null); const [msg, setMsg] = useState(null); const [ocupado, setOcupado] = useState(false); const [confirmando, setConfirmando] = useState(null); const motivoInfo = MOTIVOS_RESCISAO[form.motivo]; const calcular = async () => { if (!form.userId || !form.dataDeslig) { setMsg({ ok: false, txt: "Escolha o colaborador e a data de desligamento." }); return; } setOcupado(true); setMsg(null); try { const novo = await onCriarRescisao(form); setResultado(novo); setMsg({ ok: true, txt: "Cálculo gerado como rascunho." }); } catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e) }); } finally { setOcupado(false); } }; const confirmar = async (id) => { setOcupado(true); try { await onConfirmarRescisao(id); setConfirmando(null); setMsg({ ok: true, txt: "Rescisão confirmada." }); } catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e) }); } finally { setOcupado(false); } }; return h("div", { style: { ...S.card, marginTop: 14 } }, h("div", { style: { ...S.display, fontSize: 15, color: C.cinza } }, "Rescisão — cálculo de verbas (desligamento)"), h("p", { style: { fontSize: 11, color: C.cinza, margin: "6px 0 0" } }, AVISO_RESCISAO), h("div", { style: { display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "center" } }, h("select", { style: { ...S.input, width: 200 }, value: form.userId, onChange: e => setForm({ ...form, userId: e.target.value }) }, h("option", { value: "" }, "Colaborador…"), usuarios.filter(u => u.ativo !== false).map(u => h("option", { key: u.id, value: u.id }, u.nome))), h("input", { type: "date", style: { ...S.input, width: 170 }, value: form.dataDeslig, onChange: e => setForm({ ...form, dataDeslig: e.target.value }) }), h("select", { style: { ...S.input, width: 260 }, value: form.motivo, onChange: e => setForm({ ...form, motivo: e.target.value }) }, Object.entries(MOTIVOS_RESCISAO).map(([k, v]) => h("option", { key: k, value: k }, v.label))), motivoInfo.avisoDevido ? h("select", { style: { ...S.input, width: 160 }, value: form.avisoTipo, onChange: e => setForm({ ...form, avisoTipo: e.target.value }) }, h("option", { value: "indenizado" }, "Aviso indenizado"), h("option", { value: "trabalhado" }, "Aviso trabalhado")) : null, h("button", { style: { ...S.btn, opacity: ocupado ? 0.6 : 1 }, disabled: ocupado, onClick: calcular }, ocupado ? "Calculando…" : "Calcular rescisão")), msg ? h("p", { style: { fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 } }, msg.txt) : null, resultado ? h("div", { style: { background: C.grafite, borderRadius: 10, padding: 14, marginTop: 12 } }, h("div", { style: { ...S.display, fontSize: 14, color: C.amarelo } }, nome(resultado.userId) + " · " + resultado.motivoLabel + " · desligamento " + fmtData(resultado.dataDeslig)), h("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13, marginTop: 8 } }, h("tbody", null, [["Saldo de salário", resultado.calculo.verbas.saldoSalario], ["Aviso prévio indenizado", resultado.calculo.verbas.valorAviso], ["13º proporcional", resultado.calculo.verbas.decimoProp], ["Férias proporcionais", resultado.calculo.verbas.feriasProp], ["1/3 de férias proporcionais", resultado.calculo.verbas.tercoFeriasProp], ["Multa FGTS", resultado.calculo.verbas.multaFgts], ["INSS", -resultado.calculo.verbas.inssRescisao], ["IRRF", -resultado.calculo.verbas.irrfRescisao]].filter(([, v]) => v !== 0).map(([l, v]) => h("tr", { key: l, style: { borderTop: "1px solid rgba(191,227,227,.18)" } }, h("td", { style: { padding: 6 } }, l), h("td", { style: { padding: 6, textAlign: "right", color: v < 0 ? C.vermelho : C.branco } }, brl(v)))), h("tr", { style: { borderTop: "2px solid rgba(191,227,227,.30)", fontWeight: 700 } }, h("td", { style: { padding: 6 } }, "LÍQUIDO ESTIMADO"), h("td", { style: { padding: 6, textAlign: "right", color: C.verde, fontSize: 16 } }, brl(resultado.liquido))))), h("div", { style: { fontSize: 12, color: C.cinza, marginTop: 8 } }, "FGTS estimado (8% patronal acumulado): " + brl(resultado.calculo.verbas.fgtsEstimado) + " · direito a saque FGTS: " + (resultado.calculo.direitos.saqueFgts ? Math.round(resultado.calculo.direitos.saqueFgtsPct * 100) + "%" : "não") + " · seguro-desemprego: " + (resultado.calculo.direitos.seguroDesemprego ? "sim" : "não")), resultado.status === "rascunho" ? h("button", { style: { ...S.btn, marginTop: 10, padding: "8px 16px", fontSize: 13 }, disabled: ocupado, onClick: () => setConfirmando(resultado.id) }, "Confirmar rescisão e desativar colaborador") : null) : null, confirmando ? h(ModalConfirm, { titulo: "Confirmar rescisão?", texto: "O colaborador será desativado no sistema e a rescisão marcada como confirmada.", rotuloOk: "Confirmar rescisão", ocupado: ocupado, onCancelar: () => setConfirmando(null), onConfirmar: () => confirmar(confirmando) }) : null, rescisoes.length > 0 ? h("div", { style: { marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 } }, h("div", { style: { ...S.display, fontSize: 13, color: C.cinza } }, "Rescisões registradas"), rescisoes.map(r => h("div", { key: r.id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "7px 0", fontSize: 13, gap: 10 } }, h("span", null, nome(r.userId) + " · " + r.motivoLabel + " · desligamento " + fmtData(r.dataDeslig) + " · líquido " + brl(r.liquido)), h(Badge, { st: r.status === "confirmado" ? "aprovado" : "pendente" })))) : null); }/* Exames ocupacionais (NR-7). Duas coisas diferentes numa tela: AGENDAR o que
    ainda vai acontecer (data prevista, sem resultado) e LANCAR o que ja aconteceu
    com o ASO em anexo. O agendado alimenta a Agenda do RH; o realizado zera o prazo. */
 function SecaoExames({ usuarios, exames = [], rescisoes = [], onCriarExame, onAgendar, onConcluir, onAbrir }) {
@@ -9886,10 +9887,10 @@ function SecaoExames({ usuarios, exames = [], rescisoes = [], onCriarExame, onAg
       </div>
       {msg && <p style={{ fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 }}>{msg.txt}</p>}
       {agendados.length > 0 && (
-        <div style={{ marginTop: 14, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+        <div style={{ marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
           <div style={{ ...S.display, fontSize: 13, color: C.cinza }}>Agendados</div>
           {agendados.map((ex) => (
-            <div key={ex.id} style={{ borderTop: "1px solid #1A2F4A", padding: "7px 0", fontSize: 13 }}>
+            <div key={ex.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)", padding: "7px 0", fontSize: 13 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
                 <span>{nome(ex.userId)} · {ex.tipoLabel} · {fmtData(ex.data)}{ex.clinica ? " · " + ex.clinica : ""}</span>
                 <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -9916,10 +9917,10 @@ function SecaoExames({ usuarios, exames = [], rescisoes = [], onCriarExame, onAg
         </div>
       )}
       {feitos.length > 0 && (
-        <div style={{ marginTop: 14, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+        <div style={{ marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
           <div style={{ ...S.display, fontSize: 13, color: C.cinza }}>Realizados</div>
           {feitos.map((ex) => (
-            <div key={ex.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1A2F4A", padding: "7px 0", fontSize: 13, gap: 10, flexWrap: "wrap" }}>
+            <div key={ex.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "7px 0", fontSize: 13, gap: 10, flexWrap: "wrap" }}>
               <span>{nome(ex.userId)} · {ex.tipoLabel} · {fmtData(ex.data)} · {ex.resultadoLabel || "resultado pendente"}{ex.clinica ? " · " + ex.clinica : ""}{ex.observacao ? " · " + ex.observacao : ""}</span>
               {ex.anexo && <button style={{ ...S.btnGhost, padding: "5px 12px", fontSize: 12 }} onClick={() => onAbrir(ex.anexo.path)}>Abrir ASO</button>}
             </div>
@@ -9984,7 +9985,7 @@ function SecaoRecrutamento({ candidatos = [], onCriar, onMudarStatus, onContrata
       {lista.length === 0 ? (
         <p style={{ fontSize: 12.5, color: C.cinza, marginTop: 12 }}>Nenhum candidato nessa etapa.</p>
       ) : lista.map((c) => (
-        <div key={c.id} style={{ borderTop: "1px solid #1E3450", padding: "9px 0" }}>
+        <div key={c.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)", padding: "9px 0" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <div>
               <div style={{ fontWeight: 700, fontSize: 13.5 }}>{c.nome} {c.cargo ? <span style={{ color: C.cinza, fontWeight: 400 }}>· {c.cargo}</span> : null}</div>
@@ -9994,7 +9995,7 @@ function SecaoRecrutamento({ candidatos = [], onCriar, onMudarStatus, onContrata
               {c.observacao ? <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 2 }}>{c.observacao}</div> : null}
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <span style={S.tag(c.status === "contratado" ? "#123B24" : c.status === "reprovado" ? "#3B1220" : "#132A47", c.status === "contratado" ? C.verde : c.status === "reprovado" ? C.vermelho : C.azul)}>{c.statusLabel}</span>
+              <span style={S.tag(c.status === "contratado" ? "#123B24" : c.status === "reprovado" ? "#3B1220" : "#0f2f33", c.status === "contratado" ? C.verde : c.status === "reprovado" ? C.vermelho : C.azul)}>{c.statusLabel}</span>
               {c.curriculo && <button style={{ ...S.btnGhost, padding: "5px 12px", fontSize: 12 }} onClick={() => rodar(() => onAbrir(c.curriculo.path))}>Abrir currículo</button>}
               <select style={{ ...S.input, width: 170, padding: "7px 10px", fontSize: 12.5 }} value={c.status} onChange={(e) => rodar(() => onMudarStatus(c.id, e.target.value), "Etapa atualizada.")}>
                 {ORDEM_CANDIDATO.map((k) => <option key={k} value={k}>{STATUS_CANDIDATO[k]}</option>)}
@@ -10066,7 +10067,7 @@ function SecaoDocumentos({ usuarios = [], documentos = [], exames = [], onAnexar
         }, "Documento guardado.")}>{ocupado ? "Enviando…" : "Guardar documento"}</button>
       </div>
       {msg && <p style={{ fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 }}>{msg.txt}</p>}
-      <div style={{ marginTop: 14, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+      <div style={{ marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
         <div style={{ ...S.display, fontSize: 13, color: C.cinza }}>Checklist da admissão</div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
           {DOCS_ADMISSAO.map((t) => (
@@ -10079,10 +10080,10 @@ function SecaoDocumentos({ usuarios = [], documentos = [], exames = [], onAnexar
         </p>
       </div>
       {meus.length > 0 && (
-        <div style={{ marginTop: 14, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+        <div style={{ marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
           <div style={{ ...S.display, fontSize: 13, color: C.cinza }}>Arquivos guardados</div>
           {meus.map((d) => (
-            <div key={d.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1A2F4A", padding: "7px 0", fontSize: 13, gap: 10, flexWrap: "wrap" }}>
+            <div key={d.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "7px 0", fontSize: 13, gap: 10, flexWrap: "wrap" }}>
               <span><b>{d.tipoLabel}</b> · {d.arquivo.nome} · {fmtData(String(d.criadoEm).slice(0, 10))}{d.observacao ? " · " + d.observacao : ""}</span>
               <button style={{ ...S.btnGhost, padding: "5px 12px", fontSize: 12 }} onClick={() => rodar(() => onAbrir(d.arquivo.path), "Arquivo aberto em outra aba.")}>Abrir</button>
             </div>
@@ -10135,7 +10136,7 @@ function SecaoContabilidade({ usuarios = [], folhasPg = [], guias = [], onRegist
     baixarArquivo(txt, "contabilidade-" + alvo.slice(0, 7) + ".csv");
   };
   const Linha = ({ rot, val, forte, cor }) => (
-    <div style={{ display: "flex", justifyContent: "space-between", gap: 10, borderTop: "1px solid #1A2F4A", padding: "6px 0", fontSize: 13 }}>
+    <div style={{ display: "flex", justifyContent: "space-between", gap: 10, borderTop: "1px solid rgba(191,227,227,.18)", padding: "6px 0", fontSize: 13 }}>
       <span style={{ color: C.cinza }}>{rot}</span>
       <span style={{ fontWeight: forte ? 700 : 400, color: cor || C.branco, fontVariantNumeric: "tabular-nums" }}>{brl(val)}</span>
     </div>
@@ -10188,7 +10189,7 @@ function SecaoContabilidade({ usuarios = [], folhasPg = [], guias = [], onRegist
           </div>
         </>
       )}
-      <div style={{ marginTop: 16, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+      <div style={{ marginTop: 16, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
         <div style={{ ...S.display, fontSize: 13, color: C.cinza }}>Guias de {rotuloComp(alvo)}</div>
         <p style={{ fontSize: 11.5, color: C.cinza, margin: "6px 0 0", lineHeight: 1.6 }}>
           O app não paga guia nem emite código de barras: a guia nasce no eSocial/DCTFWeb/Conectividade Social. Cole aqui a linha digitável, copie no banco pra pagar e volte pra registrar data, valor e comprovante.
@@ -10196,7 +10197,7 @@ function SecaoContabilidade({ usuarios = [], folhasPg = [], guias = [], onRegist
         {guiasMes.length === 0 ? (
           <p style={{ fontSize: 12.5, color: C.cinza, marginTop: 8 }}>Nenhuma guia gerada. Elas nascem quando a folha da competência é fechada.</p>
         ) : guiasMes.map((g) => (
-          <div key={g.id} style={{ borderTop: "1px solid #1A2F4A", padding: "8px 0" }}>
+          <div key={g.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)", padding: "8px 0" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
               <span><b>{g.tipo}</b> · {brl(g.valor)} · vence {fmtData(g.vencimento)}{g.pagoEm ? " · pago em " + fmtData(g.pagoEm) : ""}{g.valorPago != null ? " · valor pago " + brl(g.valorPago) : ""}</span>
               <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -10338,12 +10339,12 @@ function CardHoleriteItem({ f, user, onAssinarFolha, compras = [], vtCustoMensal
             ["Compras na empresa", -(f.compras || 0)]]
             .filter(([, v]) => v !== 0)
             .map(([l, v, cor]) => (
-              <tr key={l} style={{ borderTop: "1px solid #1A2F4A" }}>
+              <tr key={l} style={{ borderTop: "1px solid rgba(191,227,227,.18)" }}>
                 <td style={{ padding: 6 }}>{l}</td>
                 <td style={{ padding: 6, textAlign: "right", color: cor || (v < 0 ? C.vermelho : C.branco) }}>{brl(v)}</td>
               </tr>
             ))}
-          <tr style={{ borderTop: "2px solid #2A4568", fontWeight: 700 }}>
+          <tr style={{ borderTop: "2px solid rgba(191,227,227,.30)", fontWeight: 700 }}>
             <td style={{ padding: 6 }}>LÍQUIDO A RECEBER</td>
             <td style={{ padding: 6, textAlign: "right", color: C.verde, fontSize: 16 }}>{brl(f.liquido)}</td>
           </tr>
@@ -10458,7 +10459,7 @@ function ListaParcelasCompra({ c, folhasPg }) {
         const feita = parcelaJaDescontada(folhasPg, c.userId, p.comp);
         const vale = compraDescontavel(c);
         return (
-          <div key={p.n} style={{ display: "flex", justifyContent: "space-between", gap: 10, borderTop: "1px solid #1A2F4A", padding: "4px 0", opacity: c.status === "recusada" || c.status === "cancelada" ? 0.55 : 1 }}>
+          <div key={p.n} style={{ display: "flex", justifyContent: "space-between", gap: 10, borderTop: "1px solid rgba(191,227,227,.18)", padding: "4px 0", opacity: c.status === "recusada" || c.status === "cancelada" ? 0.55 : 1 }}>
             <span>{p.n}ª parcela · {rotuloComp(p.comp)}</span>
             <span><b>{brl(p.valor)}</b> {feita && vale ? <span style={{ color: C.verde }}>✓ descontada</span> : <span style={{ color: C.cinza }}>{vale ? "vai descontar" : ""}</span>}</span>
           </div>
@@ -10683,9 +10684,9 @@ function SecaoESocial({ usuarios = [], rescisoes = [], atestados = [], folhasPg 
       {itens.length === 0 ? (
         <p style={{ fontSize: 12.5, color: C.cinza }}>Nenhum evento em aberto pelo que está cadastrado: sem admissão recente, sem desligamento e sem folha fechada esperando envio.</p>
       ) : mostrados.map((it, i) => (
-        <div key={i} style={{ borderTop: "1px solid #1E3450", padding: "8px 0" }}>
+        <div key={i} style={{ borderTop: "1px solid rgba(191,227,227,.18)", padding: "8px 0" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-            <div style={{ fontWeight: 700, fontSize: 13 }}><span style={S.tag("#12243B", C.azul)}>{it.codigo}</span> {it.quem}</div>
+            <div style={{ fontWeight: 700, fontSize: 13 }}><span style={S.tag("#0a2427", C.azul)}>{it.codigo}</span> {it.quem}</div>
             <div style={{ fontSize: 12, fontWeight: 700, color: it.atrasado ? C.vermelho : it.dias <= 10 ? C.amarelo : C.cinza }}>{fmtData(it.prazo)} · {prazoEmPalavras(it.dias)}</div>
           </div>
           <div style={{ fontSize: 12.5, color: C.branco, marginTop: 3, lineHeight: 1.5 }}>{it.nome}</div>
@@ -10722,7 +10723,7 @@ function SecaoAgendaRH({ usuarios, exames, ferias }) {
           : (atrasados ? atrasados + " item(ns) já no vermelho" : "nada atrasado") + " · " + perto + " vencendo em até 30 dias · " + itens.length + " no total. O cálculo usa o que está cadastrado no app — se um exame ou férias antiga não foi lançada aqui, ela aparece como pendente."}
       </p>
       {mostrados.map((it, i) => (
-        <div key={i} style={{ borderTop: "1px solid #1E3450", padding: "8px 0" }}>
+        <div key={i} style={{ borderTop: "1px solid rgba(191,227,227,.18)", padding: "8px 0" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
             <div style={{ fontWeight: 700, fontSize: 13 }}>{it.quem}</div>
             <div style={{ fontSize: 12, fontWeight: 700, color: cor[urgenciaAgenda(it)] }}>{fmtData(it.data)} · {prazoEmPalavras(it.dias)}</div>
@@ -10773,7 +10774,7 @@ function SecaoConformidade({ usuarios, registros }) {
           : total + " ponto(s) de atenção em " + rotuloComp(comp) + ", em " + porUsuario.length + " colaborador(es). Leitura das marcações à luz da CLT: serve pra corrigir escala e acertar o pagamento das extras, não bloqueia nada nem substitui o jurídico."}
       </p>
       {porUsuario.map(({ u, itens }) => (
-        <div key={u.id} style={{ borderTop: "1px solid #1E3450", padding: "8px 0" }}>
+        <div key={u.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)", padding: "8px 0" }}>
           <div style={{ fontWeight: 700, fontSize: 13 }}>{u.nome} · {itens.length} ocorrência(s)</div>
           {itens.map((a, i) => (
             <div key={i} style={{ fontSize: 12, color: a.tipo === "marcacao" ? C.cinza : C.amarelo, marginTop: 4, lineHeight: 1.5 }}>
@@ -11725,7 +11726,7 @@ function SecaoDiagnostico({ demo }) {
         {(typeof window !== "undefined" && window.__APP_VERSAO) ? ` Versão ${window.__APP_VERSAO}.` : ""}
       </p>
       {(itens || []).map((i, k) => (
-        <div key={k} style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap", padding: "7px 0", borderTop: k ? "1px solid #1E3450" : "none" }}>
+        <div key={k} style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap", padding: "7px 0", borderTop: k ? "1px solid rgba(191,227,227,.18)" : "none" }}>
           <span style={{ color: i.ok ? C.verde : C.amarelo, fontSize: 13 }}>{i.ok ? "✔" : "⚠"}</span>
           <span style={{ fontSize: 13, color: C.branco }}>{i.t}</span>
           <span style={{ fontSize: 12, color: C.cinza, flex: "1 1 140px" }}>{i.msg}</span>
@@ -11834,16 +11835,16 @@ function SecaoAjustesPonto({ ajustes = [], usuarios = [], onDecidir }) {
   };
   return (
     <div style={{ ...S.card, marginTop: 14, borderLeft: pendentes.length ? "4px solid " + C.amarelo : "none" }}>
-      <div style={{ ...S.display, fontSize: 15, color: C.branco }}>✎ Correções de ponto {pendentes.length > 0 && <span style={{ ...S.tag(C.amarelo, "#0B1526"), fontSize: 11 }}>{pendentes.length} esperando você</span>}</div>
+      <div style={{ ...S.display, fontSize: 15, color: C.branco }}>✎ Correções de ponto {pendentes.length > 0 && <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 11 }}>{pendentes.length} esperando você</span>}</div>
       <p style={{ fontSize: 12, color: C.cinza, margin: "6px 0 10px", lineHeight: 1.6 }}>
         Aprovar não apaga nada: a batida original continua guardada e vai inteira pro AFD.
         O que muda é a jornada tratada — espelho, banco de horas, prêmio e folha.
       </p>
       {pendentes.length === 0 && <p style={{ fontSize: 12, color: C.cinza }}>Nenhuma correção esperando decisão.</p>}
       {pendentes.map((a) => (
-        <div key={a.id} style={{ borderTop: "1px solid #1E3450", padding: "10px 0" }}>
+        <div key={a.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)", padding: "10px 0" }}>
           <div style={{ fontSize: 13, color: C.branco, fontWeight: 700 }}>{nome(a.userId)} · {fmtData(a.dia + "T12:00:00")}</div>
-          <div style={{ fontSize: 12, color: "#B3C2DA", marginTop: 3 }}>Pede para {resumoAjuste(a)}</div>
+          <div style={{ fontSize: 12, color: "#bfe3e3", marginTop: 3 }}>Pede para {resumoAjuste(a)}</div>
           <div style={{ fontSize: 12, color: C.cinza, marginTop: 3, fontStyle: "italic" }}>“{a.motivo}”</div>
           {abertoId === a.id ? (
             <div style={{ marginTop: 8 }}>
@@ -11862,10 +11863,10 @@ function SecaoAjustesPonto({ ajustes = [], usuarios = [], onDecidir }) {
         </div>
       ))}
       {decididos.length > 0 && (
-        <div style={{ marginTop: 12, borderTop: "1px solid #1E3450", paddingTop: 8 }}>
+        <div style={{ marginTop: 12, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 8 }}>
           <div style={{ fontSize: 12, color: C.cinza, marginBottom: 4 }}>Últimas decisões</div>
           {decididos.map((a) => (
-            <div key={a.id} style={{ fontSize: 12, color: "#B3C2DA", padding: "4px 0", lineHeight: 1.6 }}>
+            <div key={a.id} style={{ fontSize: 12, color: "#bfe3e3", padding: "4px 0", lineHeight: 1.6 }}>
               {fmtData(a.dia + "T12:00:00")} · {nome(a.userId)} · {resumoAjuste(a)} ·
               <b style={{ color: a.status === "aprovado" ? C.verde : C.vermelho }}> {a.status}</b>{a.resposta ? " — " + a.resposta : ""}
             </div>
@@ -11896,7 +11897,7 @@ function SecaoAceites({ usuarios, aceites = [] }) {
             const es = aceites.find((a) => a.userId === u.id && a.tipo === "espelho" && a.ref === comp);
             const acOk = ac && ac.ref === CONDUTA_VERSAO;
             return (
-              <tr key={u.id} style={{ borderTop: "1px solid #1E3450" }}>
+              <tr key={u.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)" }}>
                 <td style={{ padding: 6, fontWeight: 700 }}>{u.nome}</td>
                 <td style={{ color: acOk ? C.verde : C.amarelo }}>{ac ? `${acOk ? "aceito" : "versão " + ac.ref + " (desatualizada)"} · ${fmtData(ac.em)}` : "pendente"}</td>
                 <td style={{ color: !es ? C.cinza : es.status === "aceito" ? C.verde : C.vermelho }}>{es ? `${es.status === "aceito" ? "conferido" : "contestado"} · ${fmtData(es.em)}` : "sem conferência"}</td>
@@ -11906,10 +11907,10 @@ function SecaoAceites({ usuarios, aceites = [] }) {
         </tbody>
       </table>
       {contestados.length > 0 && (
-        <div style={{ marginTop: 12, borderTop: "1px solid #1E3450", paddingTop: 10 }}>
+        <div style={{ marginTop: 12, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
           <div style={{ ...S.display, fontSize: 13, color: C.vermelho }}>⚠ Divergências apontadas</div>
           {contestados.map((a, i) => (
-            <p key={i} style={{ fontSize: 12.5, color: "#C7D2E4", margin: "6px 0 0", lineHeight: 1.6 }}>
+            <p key={i} style={{ fontSize: 12.5, color: "#bfe3e3", margin: "6px 0 0", lineHeight: 1.6 }}>
               <b>{nomeDe(a.userId)}</b> · espelho de {rotuloComp(a.ref)} · {fmtDataHora(a.em)}<br />{a.obs || "sem descrição"}
             </p>
           ))}
@@ -11949,12 +11950,12 @@ function SecaoLocais({ locais, onCriar, onDesativar }) {
       {msg && <p style={{ fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 }}>{msg.txt}</p>}
       <p style={{ fontSize: 11, color: C.cinza, marginTop: 8 }}>{locais.filter(l => l.ativo).length === 0 ? "Sem nenhum local ativo, as batidas ficam liberadas sem verificação de raio. " : ""}Cadastre estando dentro do local — 50 m cobre a maioria dos casos urbanos.</p>
       {locais.length > 0 && locais.map(l => (
-        <div key={l.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1E3450", padding: "8px 0", gap: 10 }}>
+        <div key={l.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "8px 0", gap: 10 }}>
           <div style={{ fontSize: 14, opacity: l.ativo ? 1 : 0.45 }}>
             <b>{l.nome}</b> <span style={{ color: C.cinza, fontSize: 12 }}>· {(+l.latitude).toFixed(5)}, {(+l.longitude).toFixed(5)} · raio {l.raio} m</span>
           </div>
           <span style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
-            {l.ativo ? <span style={S.tag(C.verde, C.preto)}>ATIVO</span> : <span style={S.tag("#1A2F4A", "#C7D2E4")}>INATIVO</span>}
+            {l.ativo ? <span style={S.tag(C.verde, C.preto)}>ATIVO</span> : <span style={S.tag("#0f2f33", "#bfe3e3")}>INATIVO</span>}
             {l.ativo && <button style={{ ...S.btnGhost, borderColor: C.vermelho, color: C.vermelho, padding: "6px 12px", fontSize: 12 }} onClick={() => onDesativar(l.id)}>Desativar</button>}
           </span>
         </div>
@@ -11987,7 +11988,7 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
       <h1 style={{ ...S.display, fontSize: 26, margin: 0 }}>Painel do gestor {pend > 0 && <span style={S.tag(C.vermelho, C.preto)}>{pend} pendência(s)</span>}</h1>
       <div className="no-print" role="tablist" aria-label="Áreas do painel" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0 6px" }}>
         {[["hoje", "📌 Hoje"], ["pessoas", "👥 Pessoas"], ["folha", "💰 Folha e contador"], ["ponto", "⏱ Ponto e conformidade"], ["sistema", "⚙️ Sistema"]].map(([k, rot]) => (
-          <button key={k} role="tab" aria-selected={grupo === k} onClick={() => setGrupo(k)} style={{ ...S.btnGhost, padding: "8px 14px", fontSize: 13, background: grupo === k ? C.grafite : "transparent", borderColor: grupo === k ? C.amarelo : "#2A4568" }}>{rot}</button>
+          <button key={k} role="tab" aria-selected={grupo === k} onClick={() => setGrupo(k)} style={{ ...S.btnGhost, padding: "8px 14px", fontSize: 13, background: grupo === k ? C.grafite : "transparent", borderColor: grupo === k ? C.amarelo : "#2f5558" }}>{rot}</button>
         ))}
       </div>
       {grupo === "hoje" && (<>
@@ -12005,7 +12006,7 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
             </p>
             <div style={{ marginTop: 10 }}>
               {afetados.map(({ u, imp }) => (
-                <div key={u.id} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #1E3450", padding: "6px 0", fontSize: 13, gap: 10, flexWrap: "wrap" }}>
+                <div key={u.id} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid rgba(191,227,227,.18)", padding: "6px 0", fontSize: 13, gap: 10, flexWrap: "wrap" }}>
                   <span><b>{u.nome}</b> <span style={{ color: C.cinza, fontSize: 12 }}>· {imp.diasAfetados} dia(s) afetado(s)</span></span>
                   <span style={{ color: imp.minutosDiferenca < 0 ? C.vermelho : C.verde, fontWeight: 700 }}>
                     {imp.minutosDiferenca < 0 ? "−" : "+"}{hmm(Math.abs(imp.minutosDiferenca))} no saldo
@@ -12056,10 +12057,10 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
                     <span style={{ fontSize: 15 }}>{r.icone}</span>
                     <span style={{ fontSize: 13, color: C.branco }}>{r.nome}</span>
                     <span style={{ fontSize: 12, color: C.cinza }}>{fmtData(r.data)}</span>
-                    <span style={S.tag(r.semRegistro ? C.amarelo : C.verde, "#101822")}>
+                    <span style={S.tag(r.semRegistro ? C.amarelo : C.verde, "#04181a")}>
                       {r.semRegistro ? "ninguém escreveu" : r.responderam + " de " + r.time + " escreveram"}
                     </span>
-                    {!r.semRegistro && r.semAta ? <span style={S.tag(C.cinza, "#101822")}>sem ata</span> : null}
+                    {!r.semRegistro && r.semAta ? <span style={S.tag(C.cinza, "#04181a")}>sem ata</span> : null}
                   </div>
                 ))}
               </div>
@@ -12127,13 +12128,13 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
           <div style={{ fontSize: 11, color: C.cinza }}>🎖 somente leitura · sem impacto salarial</div>
         </div>
         {ranking.map((r, i) => (
-          <div key={r.u.id} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: "1px solid #1E3450", padding: "9px 0" }}>
+          <div key={r.u.id} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: "1px solid rgba(191,227,227,.18)", padding: "9px 0" }}>
             <div style={{ ...S.display, fontSize: 18, width: 34, color: i === 0 ? C.amarelo : C.cinza }}>{i === 0 ? "🏆" : `${i + 1}º`}</div>
             <div style={{ fontSize: 22 }}>{r.nv.atual.icone}</div>
             <div style={{ flex: 1 }}>
               <b style={{ fontSize: 14 }}>{r.u.nome}</b>
               <div style={{ fontSize: 11, color: C.cinza }}>{r.nv.atual.nome}{r.g.streak >= 3 ? ` · 🔥 streak de ${r.g.streak} dias` : ""}</div>
-              <div style={{ background: "#1E3450", borderRadius: 999, height: 5, marginTop: 4, maxWidth: 260, overflow: "hidden" }}>
+              <div style={{ background: "#0f2f33", borderRadius: 999, height: 5, marginTop: 4, maxWidth: 260, overflow: "hidden" }}>
                 <div style={{ width: `${Math.min(100, r.nv.progresso * 100)}%`, background: r.nv.atual.cor, height: "100%" }} />
               </div>
             </div>
@@ -12149,14 +12150,14 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
             {equipe.map(({ u, a }) => {
               const e = elegibilidadePremio(u.id, registros, faltas);
               return (
-              <tr key={u.id} style={{ borderTop: "1px solid #1E3450" }}>
+              <tr key={u.id} style={{ borderTop: "1px solid rgba(191,227,227,.18)" }}>
                 <td style={{ padding: 6, fontWeight: 700 }}>{u.nome}</td>
                 <td>{a.diasTrab}</td>
                 <td style={{ color: a.atrasos >= 3 ? C.vermelho : C.branco }}>{a.atrasos}</td>
                 <td style={{ color: a.faltas > 0 ? C.vermelho : C.branco }}>{a.faltas}</td>
                 <td style={{ color: a.saldoMin >= 0 ? C.verde : C.vermelho }}>{hmm(a.saldoMin)}</td>
                 <td>{e.elegivel ? <span style={S.tag(C.verde, C.preto)}>ELEGÍVEL{e.bonusPontualidade ? " +10%" : ""}</span> : <span style={S.tag(C.vermelho, C.preto)}>NÃO ELEGÍVEL</span>}</td>
-                <td>{a.atrasos >= 3 || a.faltas > 0 ? <span style={S.tag(C.vermelho, C.preto)}>ATENÇÃO</span> : a.diasTrab === 0 ? <span style={S.tag("#1A2F4A", "#C7D2E4")}>SEM DADOS</span> : <span style={S.tag(C.verde, C.preto)}>OK</span>}</td>
+                <td>{a.atrasos >= 3 || a.faltas > 0 ? <span style={S.tag(C.vermelho, C.preto)}>ATENÇÃO</span> : a.diasTrab === 0 ? <span style={S.tag("#0f2f33", "#bfe3e3")}>SEM DADOS</span> : <span style={S.tag(C.verde, C.preto)}>OK</span>}</td>
               </tr>
             );})}
           </tbody>
@@ -12191,7 +12192,7 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
         <div key={titulo} style={{ ...S.card, marginTop: 14 }}>
           <div style={{ ...S.display, fontSize: 15, color: C.cinza }}>{titulo}</div>
           {lista.length === 0 ? <p style={{ fontSize: 13, color: C.cinza }}>Nada por aqui.</p> : lista.map(item => (
-            <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1E3450", padding: "8px 0", gap: 10 }}>
+            <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "8px 0", gap: 10 }}>
               <span style={{ fontSize: 14 }}>{render(item)}</span>
               <span style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
                 <Badge st={item.status} />
@@ -12232,7 +12233,7 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
         <div style={{ maxHeight: 300, overflowY: "auto", marginTop: 8 }}>
           {logsFiltrados.length === 0 && <p style={{ fontSize: 12, color: C.cinza, padding: "8px 0" }}>Nenhum evento com esses filtros.</p>}
           {logsFiltrados.map((l, i) => (
-            <div key={i} style={{ fontSize: 12, color: "#B3C2DA", borderTop: "1px solid #1A2F4A", padding: "6px 0", fontFamily: "monospace", borderLeft: ACOES_SENSIVEIS.includes(l.acao) ? `3px solid ${C.amarelo}` : "none", paddingLeft: ACOES_SENSIVEIS.includes(l.acao) ? 8 : 0 }}>
+            <div key={i} style={{ fontSize: 12, color: "#bfe3e3", borderTop: "1px solid rgba(191,227,227,.18)", padding: "6px 0", fontFamily: "monospace", borderLeft: ACOES_SENSIVEIS.includes(l.acao) ? `3px solid ${C.amarelo}` : "none", paddingLeft: ACOES_SENSIVEIS.includes(l.acao) ? 8 : 0 }}>
               {fmtDataHora(l.ts)} · <span style={{ color: ACOES_SENSIVEIS.includes(l.acao) ? C.amarelo : C.cinza }}>{l.acao}</span> · <b>{nome(l.userId)}</b> · {l.detalhe}
             </div>
           ))}
