@@ -32,11 +32,11 @@ const SEM_REDE =
   '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
   '<title>Ponto Renovar - sem conexao</title></head>' +
-  '<body style="margin:0;background:#0D1B2A;color:#F5F7FA;font:16px/1.5 system-ui;padding:32px 24px">' +
-  '<h1 style="font-size:20px;color:#FF7A1A">Sem conexao</h1>' +
+  '<body style="margin:0;background:#04181a;color:#e8f4f4;font:16px/1.5 system-ui;padding:32px 24px">' +
+  '<h1 style="font-size:20px;color:#ff5a1f">Sem conexao</h1>' +
   '<p>O Ponto Renovar ainda nao foi guardado neste aparelho. Conecte a internet' +
   ' uma vez para que o app passe a abrir tambem offline.</p>' +
-  '<p><a href="./" style="color:#FF7A1A">Tentar de novo</a></p></body></html>';
+  '<p><a href="./" style="color:#ff5a1f">Tentar de novo</a></p></body></html>';
 
 self.addEventListener('install', (ev) => {
   ev.waitUntil((async () => {
