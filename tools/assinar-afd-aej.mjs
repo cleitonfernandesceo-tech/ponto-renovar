@@ -33,17 +33,17 @@ if (soVerificar) {
   process.exit(r.status === 0 ? 0 : 1);
 }
 
-const pfx = resolve(opc("--pfx") || process.env.PONTO_PFX || "C:\renovar\cofre\ecnpj.pfx");
+const pfx = resolve(opc("--pfx") || process.env.PONTO_PFX || "C:/renovar/cofre/ecnpj.pfx"); // barras normais: "\r" em string JS vira retorno de carro (bug corrigido 10/12/2026)
 if (!existsSync(pfx)) {
   console.error("Certificado não encontrado em " + pfx + "\nColoque o arquivo .pfx do e-CNPJ A1 nessa pasta (ou use --pfx) e rode de novo.");
   process.exit(3);
 }
 let senha = process.env.PFX_SENHA;
 if (!senha) {
-  const arqSenha = "C:\renovar\cofre\ecnpj-senha.txt";
+  const arqSenha = "C:/renovar/cofre/ecnpj-senha.txt";
   if (existsSync(arqSenha)) senha = readFileSync(arqSenha, "utf8").replace(/\r?\n/g, "").trim();
 }
-if (!senha) { console.error("Falta a senha do .pfx: defina PFX_SENHA ou grave C:\renovar\cofre\ecnpj-senha.txt"); process.exit(3); }
+if (!senha) { console.error("Falta a senha do .pfx: defina PFX_SENHA ou grave C:/renovar/cofre/ecnpj-senha.txt"); process.exit(3); }
 
 const tmp = mkdtempSync(join(tmpdir(), "assina-"));
 try {
