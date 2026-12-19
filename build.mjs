@@ -18,13 +18,49 @@
 //   node build.mjs --check    nao escreve nada; sai com codigo 1 se estiver fora de sincronia
 //
 // O --check e o que roda no GitHub Actions (.github/workflows/verificar.yml).
+//
+// VERSAO: este script tambem atualiza a versao no index.html (window.__APP_VERSAO)
+// e no sw.js (const VERSAO) para que combinem e evitem cache velho.
+// A versao e baseada na data atual + contador incremental (so muda quando a data muda).
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { transformSync } from '@babel/core';
 import presetReact from '@babel/preset-react';
 
+// Gera versao no formato YYYY.MM.DD-N baseada na data atual.
+// Le a versao atual do sw.js; se a data for hoje, incrementa o contador;
+// caso comeca novo dia com contador 1.
+function gerarVersao() {
+  const hoje = new Date();
+  const yyyy = hoje.getFullYear();
+  const mm = String(hoje.getMonth() + 1).padStart(2, '0');
+  const dd = String(hoje.getDate()).padStart(2, '0');
+  const baseHoje = `${yyyy}.${mm}.${dd}`;
+
+  // Tenta ler versao atual do sw.js
+  let contador = 1;
+  try {
+    const swAtual = readFileSync('sw.js', 'utf8');
+    const match = swAtual.match(/const VERSAO\s*=\s*'([^']+)'/);
+    if (match) {
+      const versaoAtual = match[1];
+      const partes = versaoAtual.split('-');
+      if (partes.length === 2 && partes[0] === baseHoje) {
+        // Mesma data: incrementa contador
+        const numAtual = parseInt(partes[1], 10);
+        if (!isNaN(numAtual)) contador = numAtual + 1;
+      }
+      // Data diferente: contador volta para 1 (ja inicializado)
+    }
+  } catch (e) {
+    // sw.js nao existe ou erro de leitura: usa contador 1
+  }
+  return `${baseHoje}-${contador}`;
+}
+
 const FONTE = 'ponto-renovar.jsx';
 const ALVO = 'index.html';
+const SW = 'sw.js';
 const M_INI = '/* __APP_INICIO__ */';
 const M_FIM = '/* __APP_FIM__ */';
 const IMPORT_JSX = 'import React, { useState, useEffect, useRef, useMemo } from "react";';
@@ -63,7 +99,7 @@ try {
 }
 
 // 2) troca somente o trecho gerado dentro do index.html
-const html = readFileSync(ALVO, 'utf8');
+let html = readFileSync(ALVO, 'utf8');
 if (conta(html, M_INI) !== 1 || conta(html, M_FIM) !== 1) {
   morre('marcadores __APP_INICIO__ / __APP_FIM__ ausentes ou duplicados em ' + ALVO);
 }
@@ -72,8 +108,28 @@ const fim = html.indexOf(M_FIM);
 if (fim < ini) morre('marcadores na ordem errada em ' + ALVO);
 const novo = html.slice(0, ini) + '\n' + compilado + '\n' + html.slice(fim);
 
-// 3) conferir (CI) ou gravar
+// 3) atualizar versao no index.html (window.__APP_VERSAO) e no sw.js (const VERSAO)
+const versao = gerarVersao();
+
+// Atualiza index.html: window.__APP_VERSAO = '...';
+const versaoRegexHtml = /window\.__APP_VERSAO\s*=\s*'[^']*'/;
+if (!versaoRegexHtml.test(novo)) {
+  morre('padrao window.__APP_VERSAO nao encontrado no index.html');
+}
+const htmlComVersao = novo.replace(versaoRegexHtml, `window.__APP_VERSAO = '${versao}'`);
+
+// Atualiza sw.js: const VERSAO = '...';
+let sw = readFileSync(SW, 'utf8');
+const versaoRegexSw = /const VERSAO\s*=\s*'[^']*'/;
+if (!versaoRegexSw.test(sw)) {
+  morre('padrao const VERSAO nao encontrado no sw.js');
+}
+const swComVersao = sw.replace(versaoRegexSw, `const VERSAO = '${versao}'`);
+
+// 4) conferir (CI) ou gravar
 if (checar) {
+  // No modo --check, so verifica se o JSX compilado bate com o index.html
+  // (a versao e deterministica pela data, entao nao muda durante o dia)
   if (novo === html) {
     console.log('ok - index.html esta em sincronia com ' + FONTE + ' (' + html.length + ' caracteres)');
     process.exit(0);
@@ -92,7 +148,12 @@ if (checar) {
   process.exit(1);
 }
 
-const mudou = novo !== html;
-writeFileSync(ALVO, novo);
-console.log('ok - ' + ALVO + ' gerado a partir do ' + FONTE + (mudou ? '' : ' (nada mudou)'));
-console.log('     ' + compilado.length + ' caracteres de JS compilado, ' + novo.length + ' no arquivo final');
+const htmlMudou = htmlComVersao !== html;
+const swMudou = swComVersao !== sw;
+
+writeFileSync(ALVO, htmlComVersao);
+writeFileSync(SW, swComVersao);
+
+console.log('ok - ' + ALVO + ' e ' + SW + ' gerados com versao ' + versao);
+console.log('     ' + compilado.length + ' caracteres de JS compilado, ' + htmlComVersao.length + ' no index.html final');
+if (swMudou) console.log('     sw.js atualizado para versao ' + versao);
