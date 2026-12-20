@@ -1539,7 +1539,7 @@ secao("Banco semanal, aviso ao gestor e autoteste do push (t3011)");
   const ramo = ini > 0 && fim > ini ? ef.slice(ini, fim) : "";
   t("aviso gestor: ramo existe na função de lembretes", ramo.length > 0);
   t("aviso gestor: só avisa, não mexe em marcação (sem 'marcacoes' no ramo)", ramo.length > 0 && !ramo.includes("marcacoes") && !ramo.includes('"PATCH"') && !ramo.includes('"DELETE"'));
-  t("aviso gestor: trava por dia e etapa e manda só a gestores", ramo.includes("push_lembretes_log") && ramo.includes('u.papel === "gestor"'));
+  t("aviso gestor: trava por dia e etapa e manda só a gestores", ramo.includes("push_lembretes_log") && ramo.includes('u.tipo === "gestor"'));
   const mig = readFileSync(ARQUIVO.replace(/[^/\\]*$/, "") + "supabase/migrations/20261130120000_lembrete_gestor_batida.sql", "utf8");
   t("aviso gestor: cron 18h40 seg-sex (21h40 UTC) na migração", mig.includes("'40 21 * * 1-5'") && mig.includes("gestor_esquecida"));
   t("aviso gestor: migração não escreve em marcações", !/(insert into|update|delete from)\s+(public\.)?marcacoes/i.test(mig));
