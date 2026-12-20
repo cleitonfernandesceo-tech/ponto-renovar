@@ -135,8 +135,11 @@ tbody tr:hover{background:rgba(255,90,31,.06)}
 ::-webkit-scrollbar-thumb:hover{background:#ff5a1f}
 
 /* --- entrada suave da tela, respeitando quem pediu menos animacao --- */
-@keyframes prSobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#root>div{animation:prSobe .3s ease both}
+/* efeito 3D cinema - 20/12/2026, pedido do dono (Cleiton), NAO DESFAZER sem perguntar:
+   a tela entra com leve profundidade em 250 ms (so transform/opacity, termina em "none",
+   entao o botao de bater ponto e o comprovante nao mudam de lugar nem ficam mais lentos). */
+@keyframes prSobe{from{opacity:0;transform:perspective(900px) translate3d(0,8px,-28px) rotateX(2deg)}to{opacity:1;transform:none}}
+#root>div{animation:prSobe .25s ease both}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
@@ -171,8 +174,10 @@ tbody tr:hover{background:rgba(255,90,31,.06)}
    nao provoca reflow. No toque fica de fora de proposito (nao existe hover). */
 .pr-relevo{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
 @media (hover:hover){
-  .pr-relevo:hover{transform:translateY(-3px)}
+  /* efeito 3D cinema - 20/12/2026: profundidade sutil no cartao (so no ponteiro, nunca em lista/tabela) */
+  .pr-relevo:hover{transform:perspective(900px) translate3d(0,-3px,6px)}
 }
+@media (prefers-reduced-motion:reduce){.pr-relevo:hover{transform:none}}
 
 /* Botao afunda de verdade quando pressionado. */
 #root button:not(:disabled):active{transform:translateY(2px) scale(.99)}
