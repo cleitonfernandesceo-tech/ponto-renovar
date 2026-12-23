@@ -722,8 +722,8 @@ async function sbUpload(token, uid, file) {
 // O bucket "anexos" e privado: pra abrir um arquivo o app pede uma URL assinada,
 // que vale poucos minutos. Assim o link nao pode ser repassado por engano nem
 // indexado, e a leitura continua valendo as policies (dono da pasta ou gestor).
-async function sbUrlAssinada(token, path, segundos = 120) {
-  const r = await fetch(`${SUPA.url}/storage/v1/object/sign/anexos/${path}`, {
+async function sbUrlAssinada(token, path, segundos = 120, bucket = "anexos") {
+  const r = await fetch(`${SUPA.url}/storage/v1/object/sign/${bucket}/${path}`, {
     method: "POST",
     headers: { apikey: SUPA.anonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ expiresIn: segundos }),
@@ -734,6 +734,32 @@ async function sbUrlAssinada(token, path, segundos = 120) {
   if (!rel) throw new Error("O servidor não devolveu o link do arquivo.");
   return `${SUPA.url}/storage/v1${rel.startsWith("/") ? "" : "/"}${rel}`;
 }
+
+// Foto de perfil: sobe o JPEG ja reduzido pro bucket privado "fotos-perfil".
+// O caminho e sempre da pasta do dono; a policy do bucket recusa o resto.
+async function sbUploadFotoPerfil(token, path, blob) {
+  const r = await fetch(SUPA.url + "/storage/v1/object/" + FOTO_PERFIL.bucket + "/" + path, {
+    method: "POST",
+    headers: { apikey: SUPA.anonKey, Authorization: "Bearer " + token, "Content-Type": "image/jpeg", "x-upsert": "false" },
+    body: blob,
+  });
+  if (!r.ok) {
+    const txt = await r.text();
+    if (/bucket not found/i.test(txt)) throw new Error("A foto de perfil ainda não foi ligada no sistema. Peça ao gestor para aplicar a atualização (foto de perfil) e tente de novo.");
+    throw new Error("Upload da foto falhou (" + r.status + "): " + txt);
+  }
+  return path;
+}
+// Apaga a foto antiga depois da troca (melhor esforco: se falhar, a nova ja vale).
+async function sbApagarFotoPerfil(token, path) {
+  const r = await fetch(SUPA.url + "/storage/v1/object/" + FOTO_PERFIL.bucket, {
+    method: "DELETE",
+    headers: { apikey: SUPA.anonKey, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ prefixes: [path] }),
+  });
+  if (!r.ok) throw new Error("Não foi possível apagar a foto antiga (" + r.status + ").");
+}
+
 const sbRpc = (t, fn, args) => sbFetch(t, `/rest/v1/rpc/${fn}`, { method: "POST", body: args });
 async function sbSignUp(email, password) {
   const r = await fetch(`${SUPA.url}/auth/v1/signup`, {
@@ -949,6 +975,31 @@ function validarArquivo(file) {
 // nome de arquivo seguro pro Storage (evita path traversal e caracteres estranhos)
 const nomeArquivoSeguro = (nome) => String(nome || "arquivo")
   .replace(/[\/\\]/g, "_").replace(/\.{2,}/g, ".").replace(/[^\w.\-]/g, "_").slice(0, 80);
+/* ---------- foto de perfil do colaborador ----------
+   Cada pessoa coloca a propria foto (camera ou galeria). A imagem e cortada
+   em quadrado e reduzida no aparelho (512px, JPEG) antes de subir: isso
+   tambem apaga os metadados da foto original (localizacao, aparelho).
+   Guardada no bucket PRIVADO "fotos-perfil", na pasta do proprio dono
+   ({uid}/perfil/{timestamp}.jpg); o caminho fica em usuarios.foto_path.
+   Quem ve: so quem esta logado no app (URL assinada). Quem troca: so o
+   dono, via RPC definir_minha_foto (migracao 20261222213000). Sem a
+   migracao aplicada, o app segue com as iniciais e avisa em portugues. */
+const FOTO_PERFIL = { bucket: "fotos-perfil", maxBytes: 8 * 1024 * 1024, lado: 512,
+  tipos: ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"] };
+function validarFotoPerfil(file) {
+  if (!file) return "Nenhuma foto selecionada.";
+  if (file.size > FOTO_PERFIL.maxBytes) return "Foto muito grande (" + (file.size / 1048576).toFixed(1) + " MB). O limite é 8 MB.";
+  const tipo = (file.type || "").toLowerCase();
+  const extOk = /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || "");
+  if (!FOTO_PERFIL.tipos.includes(tipo) && !extOk) return "Formato não aceito. Envie uma foto JPG, PNG ou WEBP.";
+  return null;
+}
+const caminhoFotoPerfil = (uid, ts) => uid + "/perfil/" + ts + ".jpg";
+function fotoPathValido(path, uid) {
+  return uuidValido(uid) && typeof path === "string" &&
+    new RegExp("^" + uid + "/perfil/[0-9]+\\.jpg$").test(path);
+}
+
 const mapMarc = (r) => ({ nsr: r.nsr, userId: r.usuario_id, tipo: r.tipo, ts: r.ts, lat: r.lat, lng: r.lng, foto: null, facialOk: !!r.facial_ok, metodo: r.metodo_verificacao || null, offline: !!r.offline, criadoEm: r.criado_em || null, geoStatus: r.geo_status || null });
 const mapFalta = (r) => ({ id: r.id, userId: r.usuario_id, data: r.data, justificada: !!r.justificada, motivo: r.motivo });
 const mapJust = (r) => ({ id: r.id, userId: r.usuario_id, data: r.criado_em, texto: r.descricao, anexo: r.anexo_url ? { nome: r.anexo_url.split("/").pop().replace(/^\d+_/, ""), path: r.anexo_url } : null, status: r.status });
@@ -1434,6 +1485,7 @@ const mapUser = (r, consentiu) => ({
   admissao: r.data_admissao || "2020-01-01",
   salario: +r.salario_bruto || 0, vtAtivo: !!r.vale_transporte_ativo, vtValor: +r.vale_transporte_valor_mensal || 0, dependentes: r.dependentes_irrf || 0, // preenchidos só pro gestor (view usuarios_remuneracao)
   avatar: (r.nome || "?").split(" ").filter(Boolean).map(p => p[0]).slice(0, 2).join("").toUpperCase(),
+  fotoPath: r.foto_path || null, fotoUrl: null,
   consentimentoLGPD: !!consentiu,
 });
 
@@ -4218,6 +4270,104 @@ const S = {
   pilula: { display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 999, padding: "5px 12px", fontSize: 12, fontWeight: 700, color: C.branco, background: C.vidroForte, border: "1px solid " + C.bordaForte, boxShadow: C.luzTopo },
 };
 
+
+/* Avatar com foto de perfil e reserva nas iniciais: sem foto, com a foto
+   vencida ou se o link assinado falhar, mostra as iniciais de sempre. */
+const _fotoUrlCache = new Map();
+function AvatarFoto({ pessoa, token, tamanho }) {
+  const t = tamanho || 36;
+  const [url, setUrl] = useState((pessoa && pessoa.fotoUrl) || null);
+  const [falhou, setFalhou] = useState(false);
+  const path = (pessoa && pessoa.fotoPath) || null;
+  const fotoUrl = (pessoa && pessoa.fotoUrl) || null;
+  useEffect(() => {
+    let vivo = true;
+    setFalhou(false);
+    if (fotoUrl) { setUrl(fotoUrl); return; }
+    if (!path || !token) { setUrl(null); return; }
+    const cache = _fotoUrlCache.get(path);
+    if (cache && cache.exp > Date.now()) { setUrl(cache.url); return; }
+    sbUrlAssinada(token, path, 3600, FOTO_PERFIL.bucket)
+      .then((u) => { _fotoUrlCache.set(path, { url: u, exp: Date.now() + 3300000 }); if (vivo) setUrl(u); })
+      .catch(() => { if (vivo) setUrl(null); });
+    return () => { vivo = false; };
+  }, [path, token, fotoUrl]);
+  const base = { width: t, height: t, borderRadius: "50%", background: C.amarelo, color: "#111",
+    display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800,
+    fontSize: Math.max(11, Math.round(t * 0.38)), flexShrink: 0, overflow: "hidden" };
+  if (url && !falhou) return React.createElement("img", { src: url, alt: "Foto de " + ((pessoa && pessoa.nome) || "colaborador"),
+    width: t, height: t, onError: () => setFalhou(true), style: { ...base, objectFit: "cover" } });
+  return React.createElement("div", { style: base, "aria-hidden": "true" }, (pessoa && pessoa.avatar) || "?");
+}
+
+/* Corta no centro, reduz pra 512px e gera JPEG novo (sem metadados). */
+async function redimensionarFotoPerfil(file) {
+  let bmp = null;
+  try { bmp = await createImageBitmap(file); } catch { bmp = null; }
+  if (!bmp) {
+    const url = URL.createObjectURL(file);
+    try {
+      bmp = await new Promise((res, rej) => { const im = new Image();
+        im.onload = () => res(im); im.onerror = rej; im.src = url; });
+    } catch { throw new Error("Não consegui abrir essa foto neste aparelho. Tente uma foto JPG ou PNG da galeria."); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  const w = bmp.width, h = bmp.height, lado = Math.min(w, h);
+  const canvas = document.createElement("canvas");
+  canvas.width = FOTO_PERFIL.lado; canvas.height = FOTO_PERFIL.lado;
+  canvas.getContext("2d").drawImage(bmp, (w - lado) / 2, (h - lado) / 2, lado, lado, 0, 0, FOTO_PERFIL.lado, FOTO_PERFIL.lado);
+  if (bmp.close) bmp.close();
+  const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.85));
+  if (!blob) throw new Error("Não consegui preparar a foto. Tente de novo.");
+  return blob;
+}
+
+/* Editor da propria foto (Meu cadastro): camera ou galeria, previa antes de
+   confirmar, trocar e remover. Ninguem edita a foto de outra pessoa aqui. */
+function EditorFotoPerfil({ user, token, demo, onSalvarFoto }) {
+  const [previa, setPrevia] = useState(null); // { file, url }
+  const [ocupado, setOcupado] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const escolher = (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    const problema = validarFotoPerfil(file);
+    if (problema) { setMsg({ ok: false, txt: problema }); return; }
+    setMsg(null);
+    setPrevia({ file, url: URL.createObjectURL(file) });
+  };
+  const roda = async (fn, ok) => {
+    setOcupado(true); setMsg(null);
+    try { await fn(); setPrevia(null); setMsg({ ok: true, txt: ok }); }
+    catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e, "ao salvar a foto") }); }
+    finally { setOcupado(false); }
+  };
+  const temFoto = !!(user.fotoPath || user.fotoUrl);
+  const rotulo = { ...S.btnGhost, display: "inline-flex", alignItems: "center", cursor: "pointer", fontSize: 13, padding: "8px 14px" };
+  return React.createElement("div", { style: { display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", margin: "12px 0 4px" } },
+    React.createElement(AvatarFoto, { pessoa: previa ? { ...user, fotoUrl: previa.url, fotoPath: null } : user, token, tamanho: 72 }),
+    React.createElement("div", { style: { flex: 1, minWidth: 220 } },
+      React.createElement("div", { style: { ...S.display, fontSize: 13, color: C.amarelo } }, "📷 Minha foto de perfil"),
+      React.createElement("p", { style: { fontSize: 12.5, color: C.cinza, margin: "4px 0 8px", lineHeight: 1.55 } },
+        "Só a equipe logada no app vê a sua foto. Você pode trocar ou remover quando quiser." +
+        (demo ? " Na demonstração ela fica só neste aparelho." : "")),
+      React.createElement("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" } },
+        React.createElement("label", { style: rotulo }, "📸 Tirar foto",
+          React.createElement("input", { type: "file", accept: "image/*", capture: "user", onChange: escolher, style: { display: "none" }, "aria-label": "Tirar foto de perfil com a câmera" })),
+        React.createElement("label", { style: rotulo }, "🖼️ Da galeria",
+          React.createElement("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/heic,image/heif", onChange: escolher, style: { display: "none" }, "aria-label": "Escolher foto de perfil da galeria" })),
+        previa && React.createElement("button", { style: { ...S.btn, padding: "8px 16px", fontSize: 13, opacity: ocupado ? 0.6 : 1 },
+          disabled: ocupado, onClick: () => roda(() => onSalvarFoto(previa.file, previa.url), "Pronto! Sua foto foi salva.") },
+          ocupado ? "Salvando…" : "Usar esta foto"),
+        previa && React.createElement("button", { style: { ...S.btnGhost, padding: "8px 14px", fontSize: 13 },
+          disabled: ocupado, onClick: () => setPrevia(null) }, "Cancelar"),
+        !previa && temFoto && React.createElement("button", { style: { ...S.btnGhost, padding: "8px 14px", fontSize: 13, color: C.vermelho },
+          disabled: ocupado, onClick: () => roda(() => onSalvarFoto(null, null), "Foto removida. Voltaram as suas iniciais.") },
+          ocupado ? "Removendo…" : "Remover foto")),
+      msg && React.createElement("div", { role: "status", style: { fontSize: 13, marginTop: 8, color: msg.ok ? C.verde : C.vermelho } }, msg.txt)));
+}
+
 const Badge = ({ st }) => {
   const map = { pendente: [C.amarelo, "#111", "PENDENTE"], aprovado: [C.verde, C.preto, "APROVADO"], aprovada: [C.verde, C.preto, "APROVADA"], recusado: [C.vermelho, C.preto, "RECUSADO"], rejeitado: [C.vermelho, C.preto, "REJEITADO"], rejeitada: [C.vermelho, C.preto, "REJEITADA"] };
   const [bg, fg, tx] = map[st] || map.pendente;
@@ -4569,7 +4719,9 @@ function AppInterno() {
       const [us, marcs, cons, locs, fds, rps, creds] = await Promise.all([
         // Colunas explícitas: as de remuneração foram revogadas de "authenticated" no banco
         // e só chegam ao gestor pela view usuarios_remuneracao (carregada na fase 2).
-        sbSelect(token, "usuarios", "select=id,nome,email,cpf,cargo,tipo,matricula,data_admissao,ativo,criado_em&order=nome"),
+        // foto_path entra com a migracao da foto de perfil; sem ela, busca sem a coluna (iniciais)
+        sbSelect(token, "usuarios", "select=id,nome,email,cpf,cargo,tipo,matricula,data_admissao,ativo,criado_em,foto_path&order=nome")
+          .catch((e) => { if (/foto_path/.test(e.message || "")) return sbSelect(token, "usuarios", "select=id,nome,email,cpf,cargo,tipo,matricula,data_admissao,ativo,criado_em&order=nome"); throw e; }),
         sbSelect(token, "marcacoes", "select=*&order=nsr.desc&limit=400"), // fase 1: recentes bastam pra abrir a tela; a fase 2 completa o histórico
         sbSelect(token, "consentimentos_lgpd", "select=*"),
         sbSelect(token, "locais_trabalho", "select=*&order=criado_em"),
@@ -6256,6 +6408,40 @@ function AppInterno() {
       log("lgpd", aceito ? "Consentimento registrado" : "Consentimento revogado");
     } catch (e) { avisar(mensagemAmigavel(e, "ao registrar o consentimento")); }
   };
+
+  /* ---------- foto de perfil (a propria; ninguem troca a de outro) ---------- */
+  const salvarFotoPerfil = async (file, previewUrl) => {
+    const aplicar = (patch) => {
+      setUser((u) => ({ ...u, ...patch }));
+      setUsuarios((us) => us.map((u) => u.id === user.id ? { ...u, ...patch } : u));
+    };
+    if (demo) { aplicar({ fotoPath: null, fotoUrl: file ? previewUrl : null }); return; }
+    const antiga = user.fotoPath || null;
+    if (!file) {
+      await sbRpc(sessao.token, "definir_minha_foto", { p_path: null });
+      if (antiga) sbApagarFotoPerfil(sessao.token, antiga).catch(() => {});
+      aplicar({ fotoPath: null, fotoUrl: null });
+      log("perfil", "Foto de perfil removida");
+      return;
+    }
+    const problema = validarFotoPerfil(file);
+    if (problema) throw new Error(problema);
+    const blob = await redimensionarFotoPerfil(file);
+    const path = caminhoFotoPerfil(user.id, Date.now());
+    await sbUploadFotoPerfil(sessao.token, path, blob);
+    try {
+      await sbRpc(sessao.token, "definir_minha_foto", { p_path: path });
+    } catch (e) {
+      sbApagarFotoPerfil(sessao.token, path).catch(() => {});
+      if (/definir_minha_foto|foto_path|PGRST|404/.test(e.message || ""))
+        throw new Error("A foto de perfil ainda não foi ligada no sistema. Peça ao gestor para aplicar a atualização (foto de perfil) e tente de novo.");
+      throw e;
+    }
+    if (antiga && antiga !== path) sbApagarFotoPerfil(sessao.token, antiga).catch(() => {});
+    aplicar({ fotoPath: path, fotoUrl: previewUrl || null });
+    log("perfil", "Foto de perfil atualizada");
+  };
+
   const salvarConsImagem = async (cftvCiente, autorizada) => {
     const agora = iso(new Date());
     if (!demo) await sbUpsert(sessao.token, "consentimentos_imagem", [{ usuario_id: user.id, cftv_ciente: cftvCiente, imagem_autorizada: autorizada, atualizado_em: agora }], "usuario_id");
@@ -6511,7 +6697,7 @@ function AppInterno() {
           </div>
           <div className="perfil" style={{ marginTop: 26, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 14 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{ width: 36, height: 36, borderRadius: "50%", background: C.amarelo, color: "#111", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>{user.avatar}</div>
+              <AvatarFoto pessoa={user} token={sessao?.token} tamanho={36} />
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700 }}>{user.nome}</div>
                 <div style={{ fontSize: 11, color: C.cinza }}>{user.papel === "gestor" ? "Gestor" : "Colaborador"}{user.matricula ? ` · ${user.matricula}` : ""}</div>
@@ -6602,7 +6788,7 @@ function AppInterno() {
           {tela === "atestados" && <TelaAtestados {...{ user, atestados, onEnviar: enviarAtestado }} />}
           {tela === "ferias" && <TelaFerias {...{ user, ferias, agendarFerias }} />}
           {tela === "banco" && <TelaBanco {...{ user, registros, faltas, folgas, onSolicitar: solicitarFolga }} />}
-          {tela === "cadastro" && <TelaMeuCadastro user={user} cadastro={cadastros.find(c => c.userId === user.id) || null} noBanco={cadastroNoBanco} demo={demo} onSalvar={salvarCadastro} />}
+          {tela === "cadastro" && <TelaMeuCadastro user={user} cadastro={cadastros.find(c => c.userId === user.id) || null} noBanco={cadastroNoBanco} demo={demo} onSalvar={salvarCadastro} token={sessao?.token} onSalvarFoto={salvarFotoPerfil} />}
           {tela === "holerite" && <TelaHolerite user={user} vtCustoMensal={custoVT(vtLinhas.filter(l => l.userId === user.id), cadastros.find(c => c.userId === user.id)?.vtDias ?? VT_DIAS_PADRAO).custoMensal} folhasPg={folhasPg.filter(f => f.userId === user.id)} adiantamentos={adiantamentos.filter(a => a.userId === user.id)} compras={compras.filter(c => c.userId === user.id)} onAssinarFolha={assinarContrachequeGovBr} />}
           {tela === "compras" && <TelaCompras {...{ user, compras, noBanco: comprasNoBanco, demo, onRegistrar: registrarCompra, onAceitar: aceitarCompra, onCancelar: cancelarCompra }} folhasPg={folhasPg.filter(f => f.userId === user.id)} />}
           {tela === "premio" && <TelaPremio user={user} registros={registros} faltas={faltas} />}
@@ -6612,7 +6798,7 @@ function AppInterno() {
           {tela === "lgpd" && <TelaLGPD user={user} onConsentir={consentir} credenciais={credenciais.filter(c => c.userId === user.id)} onCadastrarBio={cadastrarBiometria} onRemoverBio={removerBiometria} imagem={consImagem.find((c) => c.userId === user.id)} onSalvarImagem={salvarConsImagem} aceiteConduta={aceites.find((a) => a.userId === user.id && a.tipo === "conduta")} onAceitar={salvarAceite} />}
           {tela === "gestor" && user.papel === "gestor" && (
             /* acesso pelo papel real do usuário autenticado (tipo=gestor no banco, garantido por RLS) — sem senha extra */
-            <TelaGestor {...{ acoes, respostas: rit.respostas || [], atas: rit.atas || [], usuarios, registros, faltas, justificativas, atestados, ferias, logs, decidir, locais, onCriarLocal: criarLocal, onDesativarLocal: desativarLocal, convites, onCriarConvite: criarConvite, onSalvarUsuario: salvarUsuario, gestorId: user.id, folgas, onDecidirFolga: decidirFolga, folhasPg, adiantamentos, guias, onGerarFolha: gerarFolha, onEditarFolha: editarFolha, onFecharFolha: fecharFolha, onCriarAdiant: criarAdiantamento, onCancelarAdiant: cancelarAdiantamento, compras, comprasNoBanco, onRegistrarCompra: registrarCompra, onDecidirCompra: decidirCompra, onCancelarCompra: cancelarCompra, rescisoes, examesOcupacionais, onCriarRescisao: criarRescisao, onConfirmarRescisao: confirmarRescisao, onCriarExame: criarExame, onAgendarExame: agendarExame, onConcluirExame: concluirExame, candidatos, documentosRH, onCriarCandidato: criarCandidato, onMudarStatusCandidato: mudarStatusCandidato, onContratarCandidato: contratarCandidato, onAnexarDocumento: registrarDocumento, onAbrirArquivo: abrirDocumento, onRegistrarPagamentoGuia: registrarPagamentoGuia, onSalvarLinhaGuia: salvarLinhaGuia, consImagem, aceites, ajustes, onDecidirAjuste: decidirAjuste, demo, cadastrosPack: { cadastros, salHist, vtLinhas, dependentes, esocialRegs, cadastroNoBanco: cadastroNoBanco || demo, cadHandlers: { salvarCadastro, salvarCpf, lancarSalario, adicionarLinhaVT, removerLinhaVT, mudarDiasVT, salvarDependente, removerDependente, desligarColaborador, reativarColaborador, registrarNaCarteira, confirmarESocial } } }} />
+            <TelaGestor {...{ acoes, respostas: rit.respostas || [], atas: rit.atas || [], usuarios, registros, faltas, justificativas, atestados, ferias, logs, decidir, locais, onCriarLocal: criarLocal, onDesativarLocal: desativarLocal, convites, onCriarConvite: criarConvite, onSalvarUsuario: salvarUsuario, gestorId: user.id, token: sessao?.token, folgas, onDecidirFolga: decidirFolga, folhasPg, adiantamentos, guias, onGerarFolha: gerarFolha, onEditarFolha: editarFolha, onFecharFolha: fecharFolha, onCriarAdiant: criarAdiantamento, onCancelarAdiant: cancelarAdiantamento, compras, comprasNoBanco, onRegistrarCompra: registrarCompra, onDecidirCompra: decidirCompra, onCancelarCompra: cancelarCompra, rescisoes, examesOcupacionais, onCriarRescisao: criarRescisao, onConfirmarRescisao: confirmarRescisao, onCriarExame: criarExame, onAgendarExame: agendarExame, onConcluirExame: concluirExame, candidatos, documentosRH, onCriarCandidato: criarCandidato, onMudarStatusCandidato: mudarStatusCandidato, onContratarCandidato: contratarCandidato, onAnexarDocumento: registrarDocumento, onAbrirArquivo: abrirDocumento, onRegistrarPagamentoGuia: registrarPagamentoGuia, onSalvarLinhaGuia: salvarLinhaGuia, consImagem, aceites, ajustes, onDecidirAjuste: decidirAjuste, demo, cadastrosPack: { cadastros, salHist, vtLinhas, dependentes, esocialRegs, cadastroNoBanco: cadastroNoBanco || demo, cadHandlers: { salvarCadastro, salvarCpf, lancarSalario, adicionarLinhaVT, removerLinhaVT, mudarDiasVT, salvarDependente, removerDependente, desligarColaborador, reativarColaborador, registrarNaCarteira, confirmarESocial } } }} />
           )}
         </main>
       </div>
@@ -9395,7 +9581,7 @@ function BlocoPagamentoEmergencia({ d, set }) {
 }
 
 /* Colaborador: só endereço, pagamento e contato de emergência (o restante é do gestor). */
-function TelaMeuCadastro({ user, cadastro, noBanco, demo, onSalvar }) {
+function TelaMeuCadastro({ user, cadastro, noBanco, demo, onSalvar, token, onSalvarFoto }) {
   const [d, setD] = useState(() => ({ ...(cadastro || {}) }));
   const [msg, setMsg] = useState(null);
   const [salvando, setSalvando] = useState(false);
@@ -9410,6 +9596,7 @@ function TelaMeuCadastro({ user, cadastro, noBanco, demo, onSalvar }) {
     <div style={S.card}>
       <div style={{ ...S.display, fontSize: 16 }}>📇 Meu cadastro</div>
       <p style={{ fontSize: 13, color: C.cinza, margin: "6px 0 0", lineHeight: 1.6 }}>Mantenha seu endereço, sua conta e seu contato de emergência em dia. Só você e o gestor veem estes dados.</p>
+      {onSalvarFoto && <EditorFotoPerfil user={user} token={token} demo={demo} onSalvarFoto={onSalvarFoto} />}
       {!noBanco && !demo && <p style={{ fontSize: 13, color: C.dourado }}>O cadastro completo ainda não foi ligado no sistema. Fale com o gestor.</p>}
       <div style={{ ...S.display, fontSize: 13, color: C.amarelo, marginTop: 14 }}>🏠 Endereço</div>
       <BlocoEndereco d={d} set={set} />
@@ -9622,7 +9809,7 @@ function ConfirmarEnvio({ onConfirmar }) {
   return <span style={{ display: "flex", gap: 6, alignItems: "center" }}><input style={{ ...inputFicha, width: 150, padding: "5px 8px", fontSize: 12 }} placeholder="Nº do recibo (opcional)" value={rec} onChange={(e) => setRec(e.target.value)} /><button style={{ ...S.btn, padding: "5px 10px", fontSize: 12 }} onClick={() => { onConfirmar(rec); setAberto(false); }}>Já enviei</button></span>;
 }
 
-function SecaoEquipe({ usuarios, convites, onCriarConvite, onSalvarUsuario, gestorId, cadastros = [], salHist = [], vtLinhas = [], dependentes = [], esocialRegs = [], examesOcupacionais = [], cadastroNoBanco = false, cadHandlers = null }) {
+function SecaoEquipe({ usuarios, convites, onCriarConvite, onSalvarUsuario, gestorId, token, cadastros = [], salHist = [], vtLinhas = [], dependentes = [], esocialRegs = [], examesOcupacionais = [], cadastroNoBanco = false, cadHandlers = null }) {
   const [form, setForm] = useState({ nome: "", email: "", cargo: "", telefone: "", tipo: "colaborador", dataAdmissao: "" });
   const [linkGerado, setLinkGerado] = useState(null);
   const [geradoNome, setGeradoNome] = useState("");
@@ -9688,8 +9875,9 @@ function SecaoEquipe({ usuarios, convites, onCriarConvite, onSalvarUsuario, gest
             </div>
           ) : (
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-              <div style={{ fontSize: 14, opacity: u.ativo === false ? 0.45 : 1 }}>
-                <b>{u.nome}</b> <span style={{ color: C.cinza, fontSize: 12 }}>· {u.email}{u.cargo ? ` · ${u.cargo}` : ""} · {u.papel === "gestor" ? "Gestor" : "Colaborador"} · admissão {fmtData((u.admissao || "").slice(0, 10)) || "—"}</span>
+              <div style={{ fontSize: 14, opacity: u.ativo === false ? 0.45 : 1, display: "flex", alignItems: "center", gap: 10 }}>
+                <AvatarFoto pessoa={u} token={token} tamanho={36} />
+                <span><b>{u.nome}</b> <span style={{ color: C.cinza, fontSize: 12 }}>· {u.email}{u.cargo ? ` · ${u.cargo}` : ""} · {u.papel === "gestor" ? "Gestor" : "Colaborador"} · admissão {fmtData((u.admissao || "").slice(0, 10)) || "—"}</span></span>
               </div>
               <span style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
                 {estaDesligado(u, cadDe(u.id)) ? <span style={S.tag(C.vermelho, C.preto)}>DESLIGADO</span> : u.ativo === false ? <span style={S.tag("#0f2f33", "#bfe3e3")}>INATIVO</span> : <span style={S.tag(C.verde, C.preto)}>ATIVO</span>}
@@ -12138,7 +12326,7 @@ function SecaoLocais({ locais, onCriar, onDesativar }) {
   );
 }
 
-function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros, faltas, justificativas, atestados, ferias, logs, decidir, locais, onCriarLocal, onDesativarLocal, convites, onCriarConvite, onSalvarUsuario, gestorId, folgas, onDecidirFolga, folhasPg, adiantamentos, guias, onGerarFolha, onEditarFolha, onFecharFolha, onCriarAdiant, onCancelarAdiant, compras = [], comprasNoBanco = false, onRegistrarCompra, onDecidirCompra, onCancelarCompra, rescisoes, examesOcupacionais, onCriarRescisao, onConfirmarRescisao, onCriarExame, onAgendarExame, onConcluirExame, candidatos, documentosRH, onCriarCandidato, onMudarStatusCandidato, onContratarCandidato, onAnexarDocumento, onAbrirArquivo, onRegistrarPagamentoGuia, onSalvarLinhaGuia, consImagem, aceites, ajustes = [], onDecidirAjuste, demo, cadastrosPack = null }) {
+function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros, faltas, justificativas, atestados, ferias, logs, decidir, locais, onCriarLocal, onDesativarLocal, convites, onCriarConvite, onSalvarUsuario, gestorId, token, folgas, onDecidirFolga, folhasPg, adiantamentos, guias, onGerarFolha, onEditarFolha, onFecharFolha, onCriarAdiant, onCancelarAdiant, compras = [], comprasNoBanco = false, onRegistrarCompra, onDecidirCompra, onCancelarCompra, rescisoes, examesOcupacionais, onCriarRescisao, onConfirmarRescisao, onCriarExame, onAgendarExame, onConcluirExame, candidatos, documentosRH, onCriarCandidato, onMudarStatusCandidato, onContratarCandidato, onAnexarDocumento, onAbrirArquivo, onRegistrarPagamentoGuia, onSalvarLinhaGuia, consImagem, aceites, ajustes = [], onDecidirAjuste, demo, cadastrosPack = null }) {
   const equipe = usuarios.filter(u => u.papel !== "gestor").map(u => ({ u, a: analisarAssiduidade(u.id, registros, faltas) }));
   const ranking = usuarios
     .filter(u => u.papel !== "gestor")
@@ -12338,7 +12526,7 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
         </table>
       </div>
       </>)}
-      {grupo === "pessoas" && <SecaoEquipe usuarios={usuarios} convites={convites} onCriarConvite={onCriarConvite} onSalvarUsuario={onSalvarUsuario} gestorId={gestorId} examesOcupacionais={examesOcupacionais} {...(cadastrosPack || {})} />}
+      {grupo === "pessoas" && <SecaoEquipe usuarios={usuarios} convites={convites} onCriarConvite={onCriarConvite} onSalvarUsuario={onSalvarUsuario} gestorId={gestorId} token={token} examesOcupacionais={examesOcupacionais} {...(cadastrosPack || {})} />}
       {grupo === "pessoas" && <SecaoFolgas folgas={folgas} usuarios={usuarios} registros={registros} faltas={faltas} onDecidir={onDecidirFolga} />}
       {grupo === "folha" && <SecaoFolha {...{ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, onEditarFolha, onFecharFolha, onCriarAdiant, onCancelarAdiant }} />}
       {grupo === "pessoas" && <SecaoCompras {...{ usuarios, compras, folhasPg, demo, meuId: gestorId, noBanco: comprasNoBanco, onRegistrar: onRegistrarCompra, onDecidir: onDecidirCompra, onCancelar: onCancelarCompra }} />}
