@@ -37,7 +37,7 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   calcINSS, calcIRRF, gerarAFDReal, gerarAEJReal, CONFIG_FISCAL, r2, agruparPorDia, minutosDia,
   validarFracionamento, periodoAquisitivo, FRAC, impactoMudancaIntervalo, MUDANCA_INTERVALO,
   mensagemAmigavel, limparTexto, emailValido, uuidValido, dataValida, numeroValido, validarArquivo,
-  nomeArquivoSeguro, fmtData, dataLocal, addMeses, GEO_MOTIVOS, codigoGeoParaMotivo,\n  alertasConformidade, produtivasDoDia, CONF,
+  nomeArquivoSeguro, FOTO_PERFIL, validarFotoPerfil, caminhoFotoPerfil, fotoPathValido, fmtData, dataLocal, addMeses, GEO_MOTIVOS, codigoGeoParaMotivo,\n  alertasConformidade, produtivasDoDia, CONF,
   agendaRH, urgenciaAgenda, prazoEmPalavras, AGENDA_JANELA_DIAS, legendaLembretes, telaInicial,
   resumoBancoSemana, diagnosticoPush,
   custoDaEquipe, REGIMES_EMPRESA, STATUS_CANDIDATO, TIPOS_DOCUMENTO, DOCS_ADMISSAO, STATUS_EXAME,
@@ -1596,6 +1596,31 @@ secao("Abertura animada");
   const html = readFileSync("index.html", "utf8");
   t("abertura: carrega no inicio do <body>", html.indexOf('<script src="abertura-do-app.js"></script>') > html.indexOf("<body>"));
   t("abertura: o service worker guarda o arquivo (abre sem internet)", readFileSync("sw.js", "utf8").includes("'./abertura-do-app.js'"));
+}
+
+// ---------- foto de perfil do colaborador (22/12/2026) ----------
+secao("Foto de perfil");
+{
+  const uid = "123e4567-e89b-12d3-a456-426614174000";
+  const outro = "123e4567-e89b-12d3-a456-426614174999";
+  t("foto: bucket privado proprio, nao o de anexos", m.FOTO_PERFIL.bucket === "fotos-perfil");
+  t("foto: caminho sempre na pasta do dono", m.caminhoFotoPerfil(uid, 123) === uid + "/perfil/123.jpg");
+  t("foto: caminho do dono aceito", m.fotoPathValido(uid + "/perfil/123.jpg", uid));
+  t("foto: caminho de outra pessoa recusado", !m.fotoPathValido(outro + "/perfil/123.jpg", uid));
+  t("foto: caminho com travessia recusado", !m.fotoPathValido(uid + "/perfil/../123.jpg", uid) && !m.fotoPathValido("../" + uid + "/perfil/123.jpg", uid));
+  t("foto: jpg/png/webp aceitos", !m.validarFotoPerfil({ name: "a.jpg", type: "image/jpeg", size: 1000 }) && !m.validarFotoPerfil({ name: "a.png", type: "image/png", size: 1000 }));
+  t("foto: pdf e exe recusados", !!m.validarFotoPerfil({ name: "a.pdf", type: "application/pdf", size: 1000 }) && !!m.validarFotoPerfil({ name: "a.exe", type: "application/x-msdownload", size: 1000 }));
+  t("foto: acima de 8 MB recusada", !!m.validarFotoPerfil({ name: "a.jpg", type: "image/jpeg", size: 20 * 1048576 }));
+  t("foto: camera (capture) e galeria na tela", src.includes('capture: "user"') && src.includes("Da galeria"));
+  t("foto: previa antes de confirmar e remover", src.includes("Usar esta foto") && src.includes("Remover foto"));
+  t("foto: avatar com reserva nas iniciais", src.includes("function AvatarFoto") && src.includes("pessoa.avatar"));
+  t("foto: grava so pela RPC da propria foto", src.includes('sbRpc(sessao.token, "definir_minha_foto"') && !src.includes("foto_path:"));
+  t("foto: sem a migracao, lista busca sem a coluna (nao quebra)", src.includes("criado_em,foto_path&order=nome") && src.includes("/foto_path/.test(e.message"));
+  const mig = readFileSync(ARQUIVO.replace(/[^/\\]*$/, "") + "supabase/migrations/20261222213000_foto_perfil_colaborador.sql", "utf8");
+  t("foto: migracao cria bucket privado com limite", mig.includes("'fotos-perfil', 'fotos-perfil', false") && mig.includes("2 * 1024 * 1024"));
+  t("foto: escrita so na propria pasta (RLS)", mig.includes("(storage.foldername(name))[1] = auth.uid()::text"));
+  t("foto: RPC so mexe na linha de quem chamou", mig.includes("update public.usuarios set foto_path = p_path where id = v_uid") && mig.includes("revoke all on function public.definir_minha_foto(text) from public, anon"));
+  t("foto: trava impede trocar a foto de outro", mig.includes("so o proprio colaborador troca a sua foto"));
 }
 
 console.log(`\n${"═".repeat(62)}`);
