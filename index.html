@@ -82,7 +82,7 @@ body{
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
   overscroll-behavior-y:none;                     /* sem puxar a pagina no celular */
-  -webkit-tap-highlight-color:rgba(255,90,31,.16);
+  -webkit-tap-highlight-color:rgba(127,209,192,.16);
 }
 /* iPhone de tela borda a borda: o conteudo sai de baixo do notch */
 #root{
@@ -91,7 +91,7 @@ body{
   padding-bottom:env(safe-area-inset-bottom);
   padding-left:env(safe-area-inset-left);
 }
-::selection{background:rgba(255,90,31,.30);color:#fff}
+::selection{background:rgba(0,103,102,.55);color:#fff}
 img{max-width:100%}
 
 /* --- foco visivel: teclado e leitor de tela --- */
@@ -115,11 +115,11 @@ input,select,textarea{
   transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
 }
 input:focus,select:focus,textarea:focus{
-  border-color:#ff5a1f !important;
-  box-shadow:0 0 0 4px rgba(255,90,31,.15);
+  border-color:#7fd1c0 !important;
+  box-shadow:0 0 0 4px rgba(127,209,192,.16);
 }
 input::placeholder,textarea::placeholder{color:#8fb5b5;opacity:1}
-input[type=checkbox],input[type=radio]{accent-color:#ff5a1f;cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:#006766;cursor:pointer}
 input[type=date],input[type=time],input[type=month]{color-scheme:dark}
 
 /* --- tabelas: espelho de ponto, folha, equipe --- */
@@ -130,14 +130,14 @@ thead th{
 }
 tbody tr{transition:background-color .15s ease}
 tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
-tbody tr:hover{background:rgba(255,90,31,.06)}
+tbody tr:hover{background:rgba(127,209,192,.06)}
 
 /* --- barra de rolagem discreta --- */
 *{scrollbar-width:thin;scrollbar-color:#40757a transparent}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:#40757a;border-radius:999px;border:2px solid #04181a}
-::-webkit-scrollbar-thumb:hover{background:#ff5a1f}
+::-webkit-scrollbar-thumb:hover{background:#5b8f94}
 
 /* --- entrada suave da tela, respeitando quem pediu menos animacao --- */
 /* efeito 3D cinema - 20/12/2026, pedido do dono (Cleiton), NAO DESFAZER sem perguntar:
@@ -169,7 +169,7 @@ tbody tr:hover{background:rgba(255,90,31,.06)}
   content:"";position:fixed;top:0;right:0;bottom:0;left:0;
   z-index:-1;pointer-events:none;
   background:
-    radial-gradient(40vmax 32vmax at 16% 6%,rgba(255,90,31,.20),transparent 62%),
+    radial-gradient(40vmax 32vmax at 16% 6%,rgba(0,103,102,.22),transparent 62%),
     radial-gradient(36vmax 30vmax at 86% 14%,rgba(191,227,227,.08),transparent 64%),
     radial-gradient(32vmax 28vmax at 60% 96%,rgba(191,227,227,.06),transparent 66%);
   animation:prAurora 30s ease-in-out infinite;
@@ -189,7 +189,7 @@ tbody tr:hover{background:rgba(255,90,31,.06)}
 
 /* Mostrador do relogio: anel embutido e digito com brilho. */
 .pr-anel{filter:drop-shadow(0 12px 22px rgba(0,0,0,.5))}
-.pr-relogio{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 26px rgba(255,90,31,.35)}
+.pr-relogio{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 26px rgba(127,209,192,.28)}
 
 /* Medalha do cartao de momento: esfera com luz no alto. */
 .pr-medalha{
@@ -256,10 +256,20 @@ button,select{min-height:44px}
 .pr-detalhes>summary{min-height:44px;box-sizing:border-box}
 .pr-jornada>summary{list-style:none}
 .pr-jornada>summary::-webkit-details-marker{display:none}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px}
 @media (max-width:820px){
   button{min-height:48px}
   input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{min-height:46px;font-size:16px !important}
   .pr-ponto-card{padding:20px !important}
+}
+/* premium 24/12 noite: escala, foco e movimento contido */
+.pr-semana-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+:root{--ren-menta:#7fd1c0;--ren-teal:#006766}
+body{font-size:15px;line-height:1.5}
+:focus-visible{outline:3px solid #7fd1c0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+  #root>div::before{animation:none !important}
 }
 
 /* --- impressao de relatorio: papel branco e sem botoes --- */
@@ -2945,6 +2955,126 @@ function agruparPorDia(registros, userId) {
   // Ordenar aqui torna todo o sistema imune à ordem em que os dados são carregados.
   Object.values(dias).forEach(regs => regs.sort((a, b) => new Date(a.ts) - new Date(b.ts)));
   return dias;
+}
+
+/* ---------- leitura da semana e proximo passo (somente leitura) ----------
+   Nao cria regra nem recalcula jornada: so organiza o que ja existe
+   (registros, faltas e expedienteDoDia) pra tela responder em um olhar
+   "como foi minha semana?" e "qual e o proximo passo?". Dia futuro e
+   "previsto", hoje sem batida e "aguardando" (ainda da tempo), dia passado
+   de expediente sem marcacao ou com marca impar vira alerta visual.
+   Falta justificada nao alarma; falta sem justificativa, sim. */
+function resumoSemanaPonto(userId, registros, faltas, hoje) {
+  const base = hoje instanceof Date ? new Date(hoje) : dataLocal(hoje || dataISO(new Date()));
+  base.setHours(12, 0, 0, 0);
+  const segunda = new Date(base);
+  segunda.setDate(base.getDate() - (base.getDay() + 6) % 7);
+  const hojeIso = dataISO(base);
+  const regs = (Array.isArray(registros) ? registros : []).filter(r => r && r.userId === userId && r.ts && !isNaN(new Date(r.ts).getTime())).slice().sort((a, b) => new Date(a.ts) - new Date(b.ts));
+  const faltaDoDia = iso => (Array.isArray(faltas) ? faltas : []).find(f => {
+    if (!f || f.userId !== userId || !f.data) return false;
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(String(f.data)) ? String(f.data) : dataISO(new Date(f.data));
+    return d === iso;
+  }) || null;
+  const rotulos = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+  const dias = Array.from({
+    length: 7
+  }, (_, i) => {
+    const dt = new Date(segunda);
+    dt.setDate(segunda.getDate() + i);
+    const iso = dataISO(dt);
+    const exp = expedienteDoDia(dt);
+    const doDia = regs.filter(r => dataISO(new Date(r.ts)) === iso);
+    const falta = faltaDoDia(iso);
+    const futuro = iso > hojeIso,
+      ehHoje = iso === hojeIso;
+    let estado,
+      alerta = false;
+    if (exp.jornadaMin === 0 && doDia.length === 0) estado = "folga";else if (doDia.length === 0 && falta) {
+      estado = falta.justificada ? "falta_justificada" : "falta";
+      alerta = !falta.justificada && !futuro;
+    } else if (doDia.length === 0) {
+      estado = futuro ? "previsto" : ehHoje ? "aguardando" : "sem_marcacao";
+      alerta = estado === "sem_marcacao";
+    } else if (doDia.length % 2 === 1) {
+      estado = ehHoje ? "em_jornada" : "incompleto";
+      alerta = estado === "incompleto";
+    } else estado = "completo";
+    return {
+      data: iso,
+      rotulo: rotulos[i],
+      diaMes: dt.getDate(),
+      ehHoje,
+      futuro,
+      expediente: exp.rotulo,
+      jornadaMin: exp.jornadaMin,
+      marcacoes: doDia.map(r => ({
+        tipo: r.tipo,
+        hora: fmtHora(r.ts)
+      })),
+      quantidade: doDia.length,
+      minutosRegistrados: minutosDia(doDia),
+      estado,
+      alerta,
+      faltaMotivo: falta ? falta.motivo || "" : ""
+    };
+  });
+  return {
+    inicio: dias[0].data,
+    fim: dias[6].data,
+    hoje: hojeIso,
+    dias,
+    diasComMarcacao: dias.filter(d => d.quantidade > 0).length,
+    alertas: dias.filter(d => d.alerta).length,
+    minutosRegistrados: dias.reduce((s, d) => s + d.minutosRegistrados, 0)
+  };
+}
+
+/* Proximo passo derivado do estado atual, sem inventar regra: usa o rotulo
+   da batida que a tela ja calculou e o expediente do dia. */
+function proximoPassoPonto({
+  doDia = [],
+  expediente,
+  agora,
+  rotuloBatida
+} = {}) {
+  const exp = expediente || expedienteDoDia(agora || new Date());
+  const lista = Array.isArray(doDia) ? doDia : [];
+  const rotulo = rotuloBatida || (lista.length % 2 === 0 ? "Registrar entrada" : "Registrar saída");
+  if (!exp || exp.jornadaMin === 0) return {
+    titulo: "Sem expediente hoje",
+    texto: (exp && exp.rotulo ? exp.rotulo + ". " : "") + "Se precisar registrar, o botão continua disponível.",
+    tom: "neutro"
+  };
+  const minAgora = agora ? agora.getHours() * 60 + agora.getMinutes() : null;
+  if (lista.length === 0) {
+    if (minAgora != null && exp.entradaMin != null && minAgora < exp.entradaMin) return {
+      titulo: "Próximo passo: " + rotulo.toLowerCase(),
+      texto: "O expediente começa às " + fmtMin(exp.entradaMin) + ". Registre quando chegar.",
+      tom: "neutro"
+    };
+    return {
+      titulo: "Ainda sem marcação hoje",
+      texto: "Use o botão “" + rotulo + "” para começar o dia.",
+      tom: "atencao"
+    };
+  }
+  if (lista.length % 2 === 1) return {
+    titulo: "Você está em jornada",
+    texto: "Próxima marcação: " + rotulo.toLowerCase() + ". Última batida às " + fmtHora(lista[lista.length - 1].ts) + ".",
+    tom: "ok"
+  };
+  const ultima = lista[lista.length - 1];
+  if (exp.saidaMin != null && new Date(ultima.ts).getHours() * 60 + new Date(ultima.ts).getMinutes() >= exp.saidaMin - 30) return {
+    titulo: "Dia encerrado",
+    texto: "Última marcação às " + fmtHora(ultima.ts) + ". Confira o espelho quando fechar o mês.",
+    tom: "ok"
+  };
+  return {
+    titulo: "Próxima marcação: " + rotulo.toLowerCase(),
+    texto: "Última batida às " + fmtHora(ultima.ts) + ".",
+    tom: "neutro"
+  };
 }
 
 /* ---------- correcao de marcacao (Portaria 671/2021) ----------------------
@@ -6300,7 +6430,8 @@ const C = {
   sombra3dForte: "inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -2px 0 rgba(0,0,0,0.34), 0 4px 10px rgba(0,0,0,0.26), 0 28px 60px -16px rgba(0,0,0,0.64)",
   brilhoLaranja: "0 0 0 1px rgba(255,90,31,0.28), 0 12px 34px -8px rgba(255,90,31,0.45)",
   vidroForte: "rgba(255,255,255,0.075)",
-  agua: "#38BDF8"
+  agua: "#38BDF8",
+  menta: "#7FD1C0"
 };
 /* Estilos base. Mexer aqui muda o app todo de uma vez: cartao, botao e campo
    ganharam profundidade (degrade sutil + sombra) e canto um pouco mais macio. */
@@ -6311,7 +6442,7 @@ const S = {
   app: {
     minHeight: "100vh",
     isolation: "isolate",
-    background: "radial-gradient(1100px 520px at 50% -8%, rgba(255,90,31,0.13), transparent 60%), radial-gradient(900px 460px at 8% 4%, rgba(76,154,255,0.09), transparent 62%), radial-gradient(820px 520px at 96% 90%, rgba(56,189,248,0.07), transparent 64%), linear-gradient(180deg, #0a2427, " + C.preto + " 55%, #04181a), " + C.preto,
+    background: "radial-gradient(1100px 520px at 50% -8%, rgba(0,103,102,0.28), transparent 60%), radial-gradient(900px 460px at 8% 4%, rgba(127,209,192,0.07), transparent 62%), radial-gradient(820px 520px at 96% 90%, rgba(0,103,102,0.16), transparent 64%), linear-gradient(180deg, #0a2427, " + C.preto + " 55%, #04181a), " + C.preto,
     color: C.branco,
     fontFamily: "-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif"
   },
@@ -6322,9 +6453,9 @@ const S = {
     fontWeight: 700
   },
   card: {
+    borderRadius: 20,
     background: "linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.010) 44%, rgba(0,0,0,0.10)), " + C.carvao,
     border: "1px solid " + C.borda,
-    borderRadius: 18,
     padding: 20,
     boxShadow: C.sombra3d
   },
@@ -6441,8 +6572,10 @@ function AvatarFoto({
     width: t,
     height: t,
     borderRadius: "50%",
-    background: C.amarelo,
-    color: "#111",
+    background: C.grafite,
+    color: C.branco,
+    border: "1px solid " + C.bordaForte,
+    boxSizing: "border-box",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -6587,10 +6720,10 @@ function EditorFotoPerfil({
   }, React.createElement("div", {
     style: {
       ...S.display,
-      fontSize: 13,
-      color: C.amarelo
+      fontSize: 14,
+      color: C.branco
     }
-  }, "📷 Minha foto de perfil"), React.createElement("p", {
+  }, "Minha foto de perfil"), React.createElement("p", {
     style: {
       fontSize: 12.5,
       color: C.cinza,
@@ -6606,7 +6739,7 @@ function EditorFotoPerfil({
     }
   }, React.createElement("label", {
     style: rotulo
-  }, "📸 Tirar foto", React.createElement("input", {
+  }, "Tirar foto", React.createElement("input", {
     type: "file",
     accept: "image/*",
     capture: "user",
@@ -6617,7 +6750,7 @@ function EditorFotoPerfil({
     "aria-label": "Tirar foto de perfil com a câmera"
   })), React.createElement("label", {
     style: rotulo
-  }, "🖼️ Da galeria", React.createElement("input", {
+  }, "Da galeria", React.createElement("input", {
     type: "file",
     accept: "image/jpeg,image/png,image/webp,image/heic,image/heif",
     onChange: escolher,
@@ -6762,10 +6895,10 @@ function BiometriaCheck({
     }, /*#__PURE__*/React.createElement("div", {
       style: {
         ...S.display,
-        fontSize: 14,
-        color: C.amarelo
+        fontSize: 15,
+        color: C.branco
       }
-    }, "\uD83D\uDD10 Verifica\xE7\xE3o de identidade indispon\xEDvel"), /*#__PURE__*/React.createElement("p", {
+    }, "Verifica\xE7\xE3o de identidade indispon\xEDvel"), /*#__PURE__*/React.createElement("p", {
       style: {
         fontSize: 13,
         color: C.branco,
@@ -6800,7 +6933,7 @@ function BiometriaCheck({
         marginTop: 10,
         lineHeight: 1.5
       }
-    }, "\u26A0\uFE0F A batida sem verifica\xE7\xE3o ", /*#__PURE__*/React.createElement("b", null, "\xE9 registrada normalmente"), " (sua jornada n\xE3o fica prejudicada), mas fica ", /*#__PURE__*/React.createElement("b", null, "sinalizada pro gestor"), " no espelho e na trilha de auditoria como \"sem verifica\xE7\xE3o biom\xE9trica\"."));
+    }, "A batida sem verifica\xE7\xE3o ", /*#__PURE__*/React.createElement("b", null, "\xE9 registrada normalmente"), " (sua jornada n\xE3o fica prejudicada), mas fica ", /*#__PURE__*/React.createElement("b", null, "sinalizada pro gestor"), " no espelho e na trilha de auditoria como \"sem verifica\xE7\xE3o biom\xE9trica\"."));
   }
   return /*#__PURE__*/React.createElement("div", {
     role: "group",
@@ -7009,7 +7142,7 @@ class RedeDeSeguranca extends React.Component {
       style: {
         ...S.display,
         fontSize: 18,
-        color: C.amarelo
+        color: C.branco
       }
     }, "A tela travou"), /*#__PURE__*/React.createElement("p", {
       style: {
@@ -10476,7 +10609,7 @@ function AppInterno() {
     style: {
       ...S.display,
       fontSize: 18,
-      color: C.amarelo,
+      color: C.branco,
       marginTop: 10
     }
   }, "Retomando sua sess\xE3o"), /*#__PURE__*/React.createElement("p", {
@@ -10509,14 +10642,19 @@ function AppInterno() {
       padding: 30
     }
   }, /*#__PURE__*/React.createElement("div", {
+    "aria-hidden": "true",
     style: {
-      fontSize: 40
+      width: 44,
+      height: 4,
+      borderRadius: 999,
+      background: C.amarelo,
+      margin: "0 auto 16px"
     }
-  }, "\uD83D\uDD12"), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.display,
       fontSize: 20,
-      color: C.amarelo,
+      color: C.branco,
       marginTop: 8
     }
   }, "Sess\xE3o expirada"), /*#__PURE__*/React.createElement("p", {
@@ -10548,11 +10686,11 @@ function AppInterno() {
 
   /* Menu enxuto (pedido do dono, 11/11/2026): o colaborador ve so o essencial; nada foi removido, o resto esta em
      "Meus pedidos" (justificar, atestado, ferias, banco de horas, compras) e em "Mais". */
-  const PEDIDOS_TELAS = [["justificar", "✍️ Explicar uma falta"], ["atestados", "🩺 Enviar atestado"], ["ferias", "🏖 Férias"], ["banco", "⏳ Banco de horas"], ["compras", "🛍 Minhas compras"]];
-  const MAIS_TELAS = [["cadastro", "📇 Meu cadastro"], ["premio", "🏆 Prêmio"], ["game", "🎮 Meus pontos"], ["time", "🤝 Nosso time"], ["feedback", "💬 Meu feedback"], ["lgpd", "🔐 LGPD"]];
+  const PEDIDOS_TELAS = [["justificar", "Explicar uma falta"], ["atestados", "Enviar atestado"], ["ferias", "Férias"], ["banco", "Banco de horas"], ["compras", "Minhas compras"]];
+  const MAIS_TELAS = [["cadastro", "Meu cadastro"], ["premio", "Prêmio"], ["game", "Meus pontos"], ["time", "Nosso time"], ["feedback", "Meu feedback"], ["lgpd", "LGPD"]];
   const emPedidos = tela === "pedidos" || PEDIDOS_TELAS.some(([k]) => k === tela);
   const emMais = MAIS_TELAS.some(([k]) => k === tela);
-  const menu = [["ponto", "⏱ Bater ponto"], ["espelho", "📋 Meu espelho"], ["pedidos", "📨 Meus pedidos"], ["holerite", "💰 Contracheque"], ...(user.papel === "gestor" ? [["gestor", "👑 Painel do gestor"]] : [])];
+  const menu = [["ponto", "Bater ponto"], ["espelho", "Meu espelho"], ["pedidos", "Meus pedidos"], ["holerite", "Contracheque"], ...(user.papel === "gestor" ? [["gestor", "Painel do gestor"]] : [])];
   return /*#__PURE__*/React.createElement("div", {
     style: S.app
   }, /*#__PURE__*/React.createElement("style", null, `@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap');
@@ -10669,12 +10807,12 @@ function AppInterno() {
     style: {
       ...S.display,
       fontSize: 22,
-      color: C.amarelo,
+      color: C.branco,
       lineHeight: 1
     }
   }, "PONTO", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
     style: {
-      color: C.branco
+      color: C.menta
     }
   }, "RENOVAR")), /*#__PURE__*/React.createElement("div", {
     className: "topo-empresa",
@@ -10689,8 +10827,8 @@ function AppInterno() {
       marginTop: 8
     }
   }, demo ? /*#__PURE__*/React.createElement("span", {
-    style: S.tag(C.grafite, C.amarelo)
-  }, "\u26A1 modo de demonstra\xE7\xE3o") : /*#__PURE__*/React.createElement("span", {
+    style: S.tag(C.grafite, C.cinza)
+  }, "modo de demonstra\xE7\xE3o") : /*#__PURE__*/React.createElement("span", {
     style: S.tag(C.grafite, C.verde)
   }, "\u25CF conectado")), /*#__PURE__*/React.createElement("div", {
     className: "menu",
@@ -10711,7 +10849,7 @@ function AppInterno() {
         ...S.btnGhost,
         textAlign: "left",
         background: ativo ? C.grafite : "transparent",
-        borderColor: ativo ? C.amarelo : "#2f5558"
+        borderColor: ativo ? C.bordaForte : "#2f5558"
       }
     }, label);
   }), /*#__PURE__*/React.createElement("button", {
@@ -10732,7 +10870,7 @@ function AppInterno() {
       textAlign: "left",
       fontSize: 13,
       background: tela === k ? C.grafite : "transparent",
-      borderColor: tela === k ? C.amarelo : "#2f5558"
+      borderColor: tela === k ? C.bordaForte : "#2f5558"
     }
   }, label))), /*#__PURE__*/React.createElement("div", {
     className: "perfil",
@@ -10919,7 +11057,7 @@ function AppInterno() {
     }
   }, !online && /*#__PURE__*/React.createElement("div", {
     style: {
-      color: C.amarelo,
+      color: C.branco,
       fontWeight: 700
     }
   }, "\uD83D\uDCF4 Sem conex\xE3o no momento"), fila.length > 0 ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("b", null, fila.length, " batida(s) aguardando envio."), " Elas ", /*#__PURE__*/React.createElement("b", null, "j\xE1 est\xE3o registradas"), " com o hor\xE1rio do momento em que voc\xEA bateu \u2014 v\xE3o pro servidor sozinhas assim que a rede voltar.", !storageDisponivel() && /*#__PURE__*/React.createElement("div", {
@@ -10969,7 +11107,7 @@ function AppInterno() {
       ...S.card,
       marginBottom: 14,
       padding: 12,
-      borderLeft: `4px solid ${C.amarelo}`,
+      borderLeft: `4px solid ${C.dourado}`,
       display: "flex",
       gap: 10,
       alignItems: "center",
@@ -11264,13 +11402,13 @@ function BannerSaidasAuto({
     style: {
       ...S.card,
       marginBottom: 14,
-      borderLeft: `4px solid ${C.amarelo}`
+      borderLeft: `4px solid ${C.dourado}`
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.display,
       fontSize: 14,
-      color: C.amarelo
+      color: C.branco
     }
   }, "\u26A0\uFE0F Sa\xEDda preenchida automaticamente \u2014 confirme ou corrija"), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -11433,43 +11571,80 @@ function TelaConvite({
       setEnviando(false);
     }
   };
+  const rotuloConvite = {
+    display: "block",
+    textAlign: "left",
+    fontSize: 13,
+    fontWeight: 700,
+    color: C.branco,
+    margin: "14px 0 6px"
+  };
+  const campoConvite = {
+    ...S.input,
+    fontSize: 16,
+    minHeight: 52,
+    boxSizing: "border-box"
+  };
   return /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.app,
       display: "flex",
       alignItems: "center",
-      justifyContent: "center"
+      justifyContent: "center",
+      padding: 16,
+      boxSizing: "border-box"
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("main", {
     style: {
       ...S.card,
-      width: 440,
-      padding: 36
+      width: 460,
+      maxWidth: "100%",
+      boxSizing: "border-box",
+      padding: "clamp(24px, 6vw, 40px)",
+      borderRadius: 24
     }
   }, /*#__PURE__*/React.createElement("div", {
+    "aria-hidden": "true",
+    style: {
+      width: 44,
+      height: 4,
+      borderRadius: 999,
+      background: C.amarelo,
+      marginBottom: 18
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 800,
+      letterSpacing: "0.14em",
+      textTransform: "uppercase",
+      color: C.cinza
+    }
+  }, "Renovar Tech \xB7 Jornada"), /*#__PURE__*/React.createElement("h1", {
     style: {
       ...S.display,
-      fontSize: 30,
-      color: C.amarelo,
-      lineHeight: 1,
-      textAlign: "center"
+      fontSize: "clamp(30px, 9vw, 40px)",
+      color: C.branco,
+      lineHeight: 1.02,
+      margin: "8px 0 0"
     }
-  }, "PONTO", /*#__PURE__*/React.createElement("span", {
+  }, "PONTO ", /*#__PURE__*/React.createElement("span", {
     style: {
-      color: C.branco
+      color: C.menta
     }
-  }, "RENOVAR")), /*#__PURE__*/React.createElement("div", {
+  }, "RENOVAR")), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 13,
+      fontSize: 14,
       color: C.cinza,
-      marginTop: 8,
-      textAlign: "center"
+      margin: "10px 0 0",
+      lineHeight: 1.55
     }
-  }, "Convite pra criar sua conta"), carregando && /*#__PURE__*/React.createElement("p", {
+  }, "Convite para criar sua conta."), carregando && /*#__PURE__*/React.createElement("p", {
+    role: "status",
     style: {
-      textAlign: "center",
       color: C.cinza,
-      marginTop: 24
+      marginTop: 24,
+      fontSize: 14
     }
   }, "Verificando convite\u2026"), !carregando && conv && /*#__PURE__*/React.createElement("div", {
     style: {
@@ -11480,29 +11655,37 @@ function TelaConvite({
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       background: C.grafite,
-      borderRadius: 10,
+      border: "1px solid " + C.borda,
+      borderRadius: 14,
       padding: 14,
       fontSize: 14,
-      lineHeight: 1.8
+      lineHeight: 1.8,
+      marginTop: 14
     }
-  }, "\uD83D\uDC64 ", /*#__PURE__*/React.createElement("b", null, conv.nome), /*#__PURE__*/React.createElement("br", null), "\u2709\uFE0F ", conv.email, /*#__PURE__*/React.createElement("br", null), conv.cargo && /*#__PURE__*/React.createElement(React.Fragment, null, "\uD83D\uDCBC ", conv.cargo, /*#__PURE__*/React.createElement("br", null)), conv.dataAdmissao && /*#__PURE__*/React.createElement(React.Fragment, null, "\uD83D\uDCC5 Admiss\xE3o: ", fmtData(conv.dataAdmissao), /*#__PURE__*/React.createElement("br", null)), "\uD83C\uDFF7 ", conv.tipo === "gestor" ? "Gestor" : "Colaborador", " \xB7 expira em ", fmtData(conv.expiraEm)), /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("b", null, conv.nome), /*#__PURE__*/React.createElement("br", null), conv.email, /*#__PURE__*/React.createElement("br", null), conv.cargo && /*#__PURE__*/React.createElement(React.Fragment, null, conv.cargo, /*#__PURE__*/React.createElement("br", null)), conv.dataAdmissao && /*#__PURE__*/React.createElement(React.Fragment, null, "Admiss\xE3o: ", fmtData(conv.dataAdmissao), /*#__PURE__*/React.createElement("br", null)), conv.tipo === "gestor" ? "Gestor" : "Colaborador", " \xB7 expira em ", fmtData(conv.expiraEm)), /*#__PURE__*/React.createElement("label", {
+    htmlFor: "convite-senha",
+    style: rotuloConvite
+  }, "Crie uma senha"), /*#__PURE__*/React.createElement("input", {
+    id: "convite-senha",
+    name: "new-password",
+    autoComplete: "new-password",
     type: "password",
-    style: {
-      ...S.input,
-      marginTop: 12
-    },
-    placeholder: "Crie uma senha (m\xEDnimo 8 caracteres)",
+    style: campoConvite,
+    placeholder: "M\xEDnimo 8 caracteres",
     value: senha,
     onChange: e => {
       setSenha(e.target.value);
       setErro(null);
     }
-  }), /*#__PURE__*/React.createElement("input", {
+  }), /*#__PURE__*/React.createElement("label", {
+    htmlFor: "convite-senha2",
+    style: rotuloConvite
+  }, "Repita a senha"), /*#__PURE__*/React.createElement("input", {
+    id: "convite-senha2",
+    name: "new-password-confirm",
+    autoComplete: "new-password",
     type: "password",
-    style: {
-      ...S.input,
-      marginTop: 10
-    },
+    style: campoConvite,
     placeholder: "Repita a senha",
     value: senha2,
     onChange: e => {
@@ -11513,8 +11696,10 @@ function TelaConvite({
   }), /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btn,
-      marginTop: 12,
+      marginTop: 16,
       width: "100%",
+      minHeight: 52,
+      fontSize: 15,
       opacity: enviando ? 0.6 : 1
     },
     disabled: enviando,
@@ -11522,20 +11707,25 @@ function TelaConvite({
   }, enviando ? "Criando conta…" : "Criar minha conta e entrar")), erro && /*#__PURE__*/React.createElement("p", {
     role: "alert",
     style: {
-      color: C.vermelho,
-      fontSize: 13,
-      marginTop: 12,
-      lineHeight: 1.5
+      color: C.branco,
+      background: "rgba(248,113,113,0.12)",
+      border: "1px solid rgba(248,113,113,0.55)",
+      borderRadius: 12,
+      padding: "12px 14px",
+      fontSize: 13.5,
+      margin: "16px 0 0",
+      lineHeight: 1.55
     }
   }, erro), /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btnGhost,
-      fontSize: 12,
+      fontSize: 13,
       width: "100%",
+      minHeight: 48,
       marginTop: 16
     },
     onClick: onVoltar
-  }, "\u2190 Ir pro login normal")));
+  }, "Ir para o login normal")));
 }
 
 /* Backoff local de login. IMPORTANTE (honestidade): isto é uma barreira de USABILIDADE
@@ -11624,6 +11814,20 @@ function Login({
       setCarregando(false);
     }
   };
+  const rotuloCampo = {
+    display: "block",
+    textAlign: "left",
+    fontSize: 13,
+    fontWeight: 700,
+    color: C.branco,
+    marginBottom: 6
+  };
+  const campoLogin = {
+    ...S.input,
+    fontSize: 16,
+    minHeight: 52,
+    boxSizing: "border-box"
+  };
   return /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.app,
@@ -11633,85 +11837,104 @@ function Login({
       padding: 16,
       boxSizing: "border-box"
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("main", {
     style: {
       ...S.card,
-      width: 440,
+      width: 460,
       maxWidth: "100%",
       boxSizing: "border-box",
-      textAlign: "center",
-      padding: 36
+      padding: "clamp(24px, 6vw, 40px)",
+      borderRadius: 24
     }
   }, /*#__PURE__*/React.createElement("div", {
+    "aria-hidden": "true",
+    style: {
+      width: 44,
+      height: 4,
+      borderRadius: 999,
+      background: C.amarelo,
+      marginBottom: 18
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 800,
+      letterSpacing: "0.14em",
+      textTransform: "uppercase",
+      color: C.cinza
+    }
+  }, "Renovar Tech \xB7 Jornada"), /*#__PURE__*/React.createElement("h1", {
     style: {
       ...S.display,
-      fontSize: "clamp(26px, 9vw, 34px)",
-      color: C.amarelo,
-      lineHeight: 1
+      fontSize: "clamp(30px, 9vw, 40px)",
+      color: C.branco,
+      lineHeight: 1.02,
+      margin: "8px 0 0"
     }
-  }, "PONTO", /*#__PURE__*/React.createElement("span", {
+  }, "PONTO ", /*#__PURE__*/React.createElement("span", {
     style: {
-      color: C.branco
+      color: C.menta
     }
-  }, "RENOVAR")), /*#__PURE__*/React.createElement("div", {
+  }, "RENOVAR")), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 13,
+      fontSize: 14,
       color: C.cinza,
-      marginTop: 8
+      margin: "10px 0 0",
+      lineHeight: 1.55
     }
-  }, "Entre com sua conta corporativa"), /*#__PURE__*/React.createElement("div", {
+  }, "Entre com sua conta corporativa para registrar e acompanhar sua jornada."), /*#__PURE__*/React.createElement("div", {
     style: {
-      marginTop: 22,
+      marginTop: 26,
       display: "flex",
       flexDirection: "column",
-      gap: 10
+      gap: 16
     }
-  }, /*#__PURE__*/React.createElement("input", {
-    style: {
-      ...S.input,
-      fontSize: 14
-    },
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "campo-email",
+    style: rotuloCampo
+  }, "E-mail corporativo"), /*#__PURE__*/React.createElement("input", {
+    id: "campo-email",
+    name: "email",
+    autoComplete: "username",
+    inputMode: "email",
+    autoCapitalize: "none",
+    spellCheck: false,
+    style: campoLogin,
     type: "email",
-    placeholder: "E-mail corporativo",
+    placeholder: "voce@renovartech.com.br",
     value: email,
     autoFocus: true,
+    "aria-invalid": !!erro,
+    "aria-describedby": erro ? "erro-login" : undefined,
     onChange: e => {
       setEmail(e.target.value);
       setErro(null);
     },
     onKeyDown: e => e.key === "Enter" && entrar()
-  }), /*#__PURE__*/React.createElement("label", {
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     htmlFor: "campo-senha",
-    style: {
-      position: "absolute",
-      width: 1,
-      height: 1,
-      overflow: "hidden",
-      clip: "rect(0 0 0 0)"
-    }
+    style: rotuloCampo
   }, "Senha"), /*#__PURE__*/React.createElement("input", {
     id: "campo-senha",
     name: "password",
     autoComplete: "current-password",
     type: "password",
-    "aria-label": "Senha",
-    style: {
-      ...S.input,
-      fontSize: 14
-    },
-    placeholder: "Senha",
+    style: campoLogin,
+    placeholder: "Sua senha",
     value: senha,
+    "aria-invalid": !!erro,
+    "aria-describedby": erro ? "erro-login" : undefined,
     onChange: e => {
       setSenha(e.target.value);
       setErro(null);
     },
     onKeyDown: e => e.key === "Enter" && entrar()
-  }), /*#__PURE__*/React.createElement("label", {
+  })), /*#__PURE__*/React.createElement("label", {
     style: {
       display: "flex",
       alignItems: "center",
-      gap: 9,
-      fontSize: 12.5,
+      gap: 10,
+      fontSize: 13,
       color: C.cinza,
       textAlign: "left",
       cursor: "pointer",
@@ -11726,39 +11949,42 @@ function Login({
       width: 22,
       height: 22,
       flex: "0 0 auto",
-      accentColor: C.amarelo,
+      accentColor: C.menta,
       cursor: "pointer"
     }
   }), /*#__PURE__*/React.createElement("span", null, "Manter conectado neste aparelho ", /*#__PURE__*/React.createElement("span", {
     style: {
-      opacity: 0.7
+      opacity: 0.75
     }
   }, "\u2014 desmarque se for um computador compartilhado"))), /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btn,
       width: "100%",
+      minHeight: 52,
+      fontSize: 16,
       opacity: carregando || segundosBloqueio > 0 ? 0.6 : 1
     },
     disabled: carregando || segundosBloqueio > 0,
     onClick: entrar
   }, carregando ? "Autenticando…" : segundosBloqueio > 0 ? `Aguarde ${segundosBloqueio}s` : "Entrar"), segundosBloqueio > 0 && /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12.5,
       color: C.cinza,
-      textAlign: "center",
-      lineHeight: 1.5
+      lineHeight: 1.55,
+      margin: 0
     }
   }, "Muitas tentativas seguidas. Espere o contador zerar \u2014 se esqueceu a senha, use o link abaixo."), !modoReset ? /*#__PURE__*/React.createElement("button", {
     style: {
       background: "none",
       border: "none",
       color: C.cinza,
-      fontSize: 12,
+      fontSize: 13,
       cursor: "pointer",
       textDecoration: "underline",
-      marginTop: 2,
+      textUnderlineOffset: 3,
       minHeight: 44,
-      padding: "10px 4px"
+      padding: "10px 4px",
+      alignSelf: "flex-start"
     },
     onClick: () => {
       setModoReset(true);
@@ -11766,28 +11992,38 @@ function Login({
     }
   }, "Esqueci minha senha") : /*#__PURE__*/React.createElement("div", {
     style: {
-      marginTop: 4,
-      padding: 10,
+      padding: 14,
       background: C.grafite,
-      borderRadius: 8
+      border: "1px solid " + C.borda,
+      borderRadius: 14
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 12,
+      fontSize: 13,
+      color: C.branco,
+      fontWeight: 700,
+      marginBottom: 4
+    }
+  }, "Redefinir senha"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
       color: C.cinza,
-      marginBottom: 6
+      lineHeight: 1.55,
+      marginBottom: 10
     }
   }, "Digite seu e-mail no campo acima e receba por e-mail um link para criar uma nova senha."), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
-      gap: 8
+      gap: 8,
+      flexWrap: "wrap"
     }
   }, /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btn,
       flex: 1,
-      padding: "8px 12px",
-      fontSize: 13,
+      minHeight: 48,
+      padding: "10px 14px",
+      fontSize: 13.5,
       opacity: carregando ? 0.6 : 1
     },
     disabled: carregando,
@@ -11795,81 +12031,90 @@ function Login({
   }, carregando ? "Enviando…" : "Enviar link de redefinição"), /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btnGhost,
-      padding: "8px 12px",
-      fontSize: 13
+      minHeight: 48,
+      padding: "10px 14px",
+      fontSize: 13.5
     },
     onClick: () => {
       setModoReset(false);
       setMsgReset(null);
     }
   }, "Cancelar")), msgReset && /*#__PURE__*/React.createElement("p", {
+    role: "status",
     style: {
-      fontSize: 12,
+      fontSize: 13,
       color: msgReset.ok ? C.verde : C.vermelho,
-      marginTop: 8,
-      lineHeight: 1.5
+      margin: "10px 0 0",
+      lineHeight: 1.55
     }
   }, msgReset.txt))), erro && /*#__PURE__*/React.createElement("p", {
+    id: "erro-login",
     role: "alert",
     style: {
-      color: C.vermelho,
-      fontSize: 13,
-      marginTop: 12,
-      lineHeight: 1.5
+      color: C.branco,
+      background: "rgba(248,113,113,0.12)",
+      border: "1px solid rgba(248,113,113,0.55)",
+      borderRadius: 12,
+      padding: "12px 14px",
+      fontSize: 13.5,
+      margin: "16px 0 0",
+      lineHeight: 1.55
     }
   }, erro), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
-      marginTop: 14
+      margin: "16px 0 0",
+      lineHeight: 1.55
     }
-  }, "\uD83D\uDD12 Acesso protegido: autentica\xE7\xE3o no servidor e permiss\xF5es por usu\xE1rio."), /*#__PURE__*/React.createElement("div", {
+  }, "Acesso protegido: autentica\xE7\xE3o no servidor e permiss\xF5es por usu\xE1rio."), /*#__PURE__*/React.createElement("div", {
     style: {
-      marginTop: 14,
+      marginTop: 16,
       borderTop: "1px solid rgba(191,227,227,.18)",
-      paddingTop: 10
+      paddingTop: 12
     }
   }, !mostrarDemo ? /*#__PURE__*/React.createElement("button", {
     style: {
       background: "none",
       border: "none",
       color: C.cinza,
-      fontSize: 12,
+      fontSize: 13,
       cursor: "pointer",
       textDecoration: "underline",
+      textUnderlineOffset: 3,
       minHeight: 44,
       padding: "10px 4px"
     },
     onClick: () => setMostrarDemo(true)
   }, "Conhecer o sistema com dados fict\xEDcios (demonstra\xE7\xE3o)") : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12.5,
       color: C.cinza,
-      marginBottom: 8
+      marginBottom: 10
     }
-  }, "\u26A1 Demonstra\xE7\xE3o \u2014 dados 100% fict\xEDcios, nada \xE9 gravado de verdade:"), /*#__PURE__*/React.createElement("div", {
+  }, "Demonstra\xE7\xE3o \u2014 dados fict\xEDcios, nada \xE9 gravado de verdade:"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8,
-      flexWrap: "wrap",
-      justifyContent: "center"
+      flexWrap: "wrap"
     }
   }, USUARIOS_SEED.map(u => /*#__PURE__*/React.createElement("button", {
     key: u.id,
     style: {
       ...S.btnGhost,
-      fontSize: 12,
+      minHeight: 48,
+      fontSize: 13,
       padding: "10px 14px"
     },
     onClick: () => onDemo(u)
-  }, u.avatar, " ", u.nome.split(" ")[0], u.papel === "gestor" ? " (gestor)" : ""))))), /*#__PURE__*/React.createElement("div", {
+  }, u.nome.split(" ")[0], u.papel === "gestor" ? " (gestor)" : ""))))), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
-      marginTop: 12,
-      lineHeight: 1.6,
+      marginTop: 16,
+      lineHeight: 1.65,
       borderTop: "1px solid rgba(191,227,227,.18)",
-      paddingTop: 10
+      paddingTop: 12
     }
   }, /*#__PURE__*/React.createElement("b", {
     style: {
@@ -11940,17 +12185,16 @@ function CartaoMomento({
   const ult = lista.reduce((m, r) => !m || new Date(r.ts).getTime() > new Date(m.ts).getTime() ? r : m, null);
   const fase = !ult ? "chegada" : ult.tipo === "entrada" ? "jornada" : "saida";
   const pn = primeiroNome(nome);
-  const cor = fase === "saida" ? C.azul : fase === "jornada" ? C.verde : C.amarelo;
-  /* Aceno em vez de sol: o cartao aparece de madrugada tambem e sol as 22h fica ridiculo. */
-  const icone = fase === "saida" ? "\uD83C\uDF19" : fase === "jornada" ? "\u26A1" : "\uD83D\uDC4B";
+  const cor = fase === "saida" ? C.azul : fase === "jornada" ? C.verde : C.dourado;
+  /* Ponto de estado em vez de emoji: le em qualquer horario e nao vira aviso cru. */
   const titulo = fase === "chegada" ? `${saudacaoDaHora(agora)}${pn ? ", " + pn : ""}!` : fase === "jornada" ? `Em jornada desde ${fmtHora(ult.ts)}` : `Expediente encerrado \u00e0s ${fmtHora(ult.ts)}`;
   const frase = fase === "saida" ? fraseDoDia(FRASES_SAIDA, nome, agora) : fase === "jornada" ? fraseDoDia(DICAS_PAUSA, nome + "|pausa", agora) : fraseDoDia(FRASES_CHEGADA, nome, agora);
   return /*#__PURE__*/React.createElement("div", {
     className: "pr-relevo",
     style: {
       ...S.card,
-      marginTop: 14,
-      padding: 16,
+      marginTop: 12,
+      padding: 14,
       display: "flex",
       gap: 14,
       alignItems: "center",
@@ -11960,9 +12204,18 @@ function CartaoMomento({
     className: "pr-medalha",
     "aria-hidden": "true",
     style: {
-      background: `radial-gradient(130% 130% at 30% 18%, ${cor}, rgba(0,0,0,0.42))`
+      background: C.grafite,
+      border: "1px solid " + C.bordaForte
     }
-  }, icone), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 14,
+      height: 14,
+      borderRadius: "50%",
+      background: cor,
+      boxShadow: "0 0 0 5px rgba(255,255,255,0.05)"
+    }
+  })), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1,
       minWidth: 0
@@ -11970,8 +12223,8 @@ function CartaoMomento({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.display,
-      fontSize: 15,
-      color: cor
+      fontSize: 16,
+      color: C.branco
     }
   }, titulo), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -12057,9 +12310,11 @@ function CartaoBemEstar({
   }, /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btnGhost,
-      padding: "1px 9px",
-      fontSize: 14,
-      lineHeight: 1.5
+      width: 44,
+      minHeight: 44,
+      padding: 0,
+      fontSize: 16,
+      lineHeight: 1
     },
     "aria-label": "Diminuir a meta de copos",
     onClick: () => setMeta(aguaGravarMeta(userId, meta - 1))
@@ -12073,9 +12328,11 @@ function CartaoBemEstar({
   }, "meta ", meta, " copos"), /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btnGhost,
-      padding: "1px 9px",
-      fontSize: 14,
-      lineHeight: 1.5
+      width: 44,
+      minHeight: 44,
+      padding: 0,
+      fontSize: 16,
+      lineHeight: 1
     },
     "aria-label": "Aumentar a meta de copos",
     onClick: () => setMeta(aguaGravarMeta(userId, meta + 1))
@@ -12141,17 +12398,17 @@ function CartaoBoasVindas({
       marginTop: 16,
       borderRadius: 16,
       padding: 16,
-      background: "linear-gradient(180deg, rgba(255,90,31,0.18), rgba(255,90,31,0.04))",
-      border: "1px solid rgba(255,90,31,0.35)",
-      boxShadow: C.brilhoLaranja
+      background: "linear-gradient(180deg, rgba(0,103,102,0.30), rgba(0,103,102,0.08))",
+      border: "1px solid " + C.bordaForte,
+      boxShadow: C.sombra3d
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.display,
-      fontSize: 15,
-      color: C.amarelo
+      fontSize: 16,
+      color: C.branco
     }
-  }, "\uD83C\uDF89 Bem-vindo(a)", pn ? ", " + pn : "", "!"), /*#__PURE__*/React.createElement("p", {
+  }, "Bem-vindo(a)", pn ? ", " + pn : "", "!"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 13,
       color: C.branco,
@@ -12255,36 +12512,283 @@ function RelogioVivo() {
   const pct = temJanela ? (minAgora - exp.entradaMin) / (exp.saidaMin - exp.entradaMin) * 100 : 0;
   const hh = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   const legenda = !temJanela ? "sem expediente hoje" : minAgora < exp.entradaMin ? "come\u00e7a \u00e0s " + hh(exp.entradaMin) : minAgora >= exp.saidaMin ? "expediente encerrado" : "faltam " + hh(exp.saidaMin - minAgora) + " pra " + hh(exp.saidaMin);
-  const corAnel = !temJanela ? C.cinza : pct >= 100 ? C.verde : C.amarelo;
+  const corAnel = !temJanela ? C.cinza : pct >= 100 ? C.verde : C.menta;
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(AnelProgresso, {
     pct: pct,
-    tamanho: 216,
+    tamanho: 204,
     espessura: 12,
     cor: corAnel
   }, /*#__PURE__*/React.createElement("div", {
     className: "pr-relogio",
     style: {
       ...S.display,
-      fontSize: 40,
-      color: C.amarelo,
+      fontSize: 42,
+      color: C.branco,
       lineHeight: 1
     }
   }, agora.toLocaleTimeString("pt-BR")), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       letterSpacing: "0.04em"
     }
   }, legenda)), /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.cinza,
-      marginTop: 14
+      marginTop: 10,
+      fontSize: 14
     }
   }, agora.toLocaleDateString("pt-BR", {
     weekday: "long",
     day: "2-digit",
     month: "long"
   })));
+}
+
+/* Sua semana: leitura dos ultimos 7 dias da semana corrente (seg a dom),
+   clicavel dia a dia. Somente leitura: nao grava, nao corrige, nao inventa
+   saldo. Alerta visual so onde o helper marcou (dia passado sem marcacao,
+   marca impar ou falta sem justificativa). */
+function CartaoSuaSemana({
+  user,
+  registros,
+  faltas
+}) {
+  const [selecionado, setSelecionado] = useState(null);
+  if (!Array.isArray(registros)) return /*#__PURE__*/React.createElement("section", {
+    "data-sua-semana": true,
+    style: {
+      ...S.card,
+      padding: 18
+    },
+    "aria-label": "Sua semana"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...S.display,
+      fontSize: 15,
+      color: C.branco
+    }
+  }, "Sua semana"), /*#__PURE__*/React.createElement("p", {
+    role: "alert",
+    style: {
+      fontSize: 13,
+      color: C.cinza,
+      lineHeight: 1.6,
+      margin: "8px 0 0"
+    }
+  }, "N\xE3o foi poss\xEDvel carregar suas marca\xE7\xF5es agora. Suas batidas registradas n\xE3o foram afetadas \u2014 feche e abra o app para tentar de novo."));
+  const semana = resumoSemanaPonto(user.id, registros, faltas || [], new Date());
+  const dia = semana.dias.find(d => d.data === selecionado) || semana.dias.find(d => d.ehHoje) || semana.dias[0];
+  const nomeEstado = {
+    completo: "Completo",
+    incompleto: "Marca ímpar — falta uma batida",
+    sem_marcacao: "Sem marcação",
+    aguardando: "Aguardando primeira marcação",
+    em_jornada: "Em jornada",
+    folga: "Sem expediente",
+    previsto: "Previsto",
+    falta: "Falta sem justificativa",
+    falta_justificada: "Falta justificada"
+  };
+  const corEstado = d => d.alerta ? C.vermelho : d.estado === "completo" || d.estado === "em_jornada" ? C.verde : d.estado === "aguardando" ? C.dourado : C.cinza;
+  const dataLonga = dataLocal(dia.data).toLocaleDateString("pt-BR", {
+    weekday: "long",
+    day: "2-digit",
+    month: "long"
+  });
+  return /*#__PURE__*/React.createElement("section", {
+    "data-sua-semana": true,
+    style: {
+      ...S.card,
+      padding: 14
+    },
+    "aria-label": "Sua semana"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "baseline",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 800,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
+      color: C.cinza
+    }
+  }, "Leitura da semana"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...S.display,
+      fontSize: 18,
+      color: C.branco,
+      marginTop: 2
+    }
+  }, "Sua semana")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: semana.alertas ? C.vermelho : C.cinza,
+      fontWeight: 700
+    }
+  }, semana.alertas ? semana.alertas + (semana.alertas === 1 ? " dia para conferir" : " dias para conferir") : semana.diasComMarcacao + " dia(s) com marcação")), /*#__PURE__*/React.createElement("div", {
+    role: "group",
+    "aria-label": "Dias da semana",
+    className: "pr-semana-dias"
+  }, semana.dias.map(d => {
+    const ativo = d.data === dia.data;
+    return /*#__PURE__*/React.createElement("button", {
+      key: d.data,
+      type: "button",
+      "aria-pressed": ativo,
+      "aria-label": `${dataLocal(d.data).toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long"
+      })}: ${nomeEstado[d.estado]}${d.quantidade ? ", " + d.quantidade + " marcação(ões)" : ""}`,
+      onClick: () => setSelecionado(d.data),
+      style: {
+        minHeight: 64,
+        minWidth: 0,
+        padding: "7px 1px",
+        borderRadius: 14,
+        cursor: "pointer",
+        lineHeight: 1.15,
+        background: ativo ? C.grafite : "rgba(255,255,255,0.025)",
+        border: "1px solid " + (ativo ? C.bordaForte : C.borda),
+        boxShadow: ativo ? C.luzTopo : "none",
+        color: C.branco
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        display: "block",
+        fontSize: 11,
+        fontWeight: 700,
+        letterSpacing: "0.06em",
+        textTransform: "uppercase",
+        color: d.ehHoje ? C.menta : C.cinza
+      }
+    }, d.rotulo), /*#__PURE__*/React.createElement("span", {
+      style: {
+        display: "block",
+        ...S.display,
+        fontSize: 18,
+        lineHeight: 1.15,
+        marginTop: 2
+      }
+    }, d.diaMes), /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true",
+      style: {
+        display: "block",
+        width: 8,
+        height: 8,
+        borderRadius: "50%",
+        background: corEstado(d),
+        margin: "5px auto 0"
+      }
+    }), /*#__PURE__*/React.createElement("span", {
+      style: {
+        display: "block",
+        fontSize: 10.5,
+        color: C.cinza,
+        marginTop: 3
+      }
+    }, d.quantidade ? d.quantidade + "×" : "—"));
+  })), /*#__PURE__*/React.createElement("div", {
+    "aria-live": "polite",
+    style: {
+      marginTop: 14,
+      background: "rgba(255,255,255,0.03)",
+      border: "1px solid " + C.borda,
+      borderLeft: "3px solid " + corEstado(dia),
+      borderRadius: 14,
+      padding: "12px 14px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      gap: 10,
+      flexWrap: "wrap",
+      alignItems: "baseline"
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, dataLonga.charAt(0).toUpperCase() + dataLonga.slice(1), dia.ehHoje ? " · hoje" : ""), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12.5,
+      fontWeight: 700,
+      color: corEstado(dia)
+    }
+  }, nomeEstado[dia.estado])), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: C.cinza,
+      marginTop: 3
+    }
+  }, "Expediente: ", dia.expediente), dia.marcacoes.length === 0 ? /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13,
+      color: C.cinza,
+      lineHeight: 1.6,
+      margin: "8px 0 0"
+    }
+  }, dia.estado === "folga" ? "Dia sem expediente previsto." : dia.estado === "previsto" ? "Ainda não chegou. Nada para fazer agora." : dia.estado === "aguardando" ? "Nenhuma marcação ainda hoje. O próximo passo está no cartão Hoje, acima." : dia.faltaMotivo ? "Falta registrada: " + dia.faltaMotivo : "Nenhuma marcação neste dia. Se você trabalhou, peça a correção pelo espelho de ponto.") : /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8,
+      display: "flex",
+      flexDirection: "column",
+      gap: 5
+    }
+  }, dia.marcacoes.map((mk, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      fontSize: 13.5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
+    style: {
+      width: 8,
+      height: 8,
+      borderRadius: "50%",
+      background: mk.tipo === "entrada" ? C.verde : C.vermelho
+    }
+  }), mk.tipo === "entrada" ? "Entrada" : "Saída"), /*#__PURE__*/React.createElement("b", null, mk.hora))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      fontSize: 12.5,
+      color: C.cinza,
+      borderTop: "1px solid " + C.borda,
+      paddingTop: 7,
+      marginTop: 3
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "Tempo entre marca\xE7\xF5es"), /*#__PURE__*/React.createElement("span", null, hmm(dia.minutosRegistrados))), dia.alerta && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: C.vermelho,
+      lineHeight: 1.55,
+      margin: "4px 0 0"
+    }
+  }, "Quantidade \xEDmpar de batidas: provavelmente falta uma marca\xE7\xE3o. Confira no espelho e pe\xE7a a corre\xE7\xE3o se precisar."))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 11.5,
+      color: C.cinza,
+      lineHeight: 1.55,
+      margin: "10px 0 0"
+    }
+  }, "Somente leitura das marca\xE7\xF5es j\xE1 registradas. Corre\xE7\xE3o continua pelo espelho de ponto, com aprova\xE7\xE3o do gestor."));
 }
 function TelaPonto({
   user,
@@ -12362,11 +12866,19 @@ function TelaPonto({
   };
   const a = analisarAssiduidade(user.id, registros, faltas);
   const eleg = elegibilidadePremio(user.id, registros, faltas);
+  const passo = proximoPassoPonto({
+    doDia,
+    expediente: expHoje,
+    agora: new Date(),
+    rotuloBatida
+  });
+  const corPasso = passo.tom === "ok" ? C.verde : passo.tom === "atencao" ? C.dourado : C.bordaForte;
   const emAlerta = eleg.medidores.filter(m => m.estourou || m.limite && m.valor / m.limite >= 0.7);
   return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
     style: {
       ...S.display,
-      fontSize: 26,
+      fontSize: "clamp(26px, 4vw, 34px)",
+      lineHeight: 1.05,
       margin: 0
     }
   }, "Registro de ponto"), /*#__PURE__*/React.createElement("details", {
@@ -12377,13 +12889,13 @@ function TelaPonto({
       ...S.card,
       marginTop: 12,
       padding: 12,
-      borderLeft: "4px solid " + C.amarelo,
+      borderLeft: "4px solid " + C.bordaForte,
       textAlign: "left"
     }
   }, /*#__PURE__*/React.createElement("summary", {
     style: {
-      fontSize: 13,
-      color: C.amarelo,
+      fontSize: 13.5,
+      color: C.branco,
       fontWeight: 700,
       cursor: "pointer",
       minHeight: 44,
@@ -12395,7 +12907,7 @@ function TelaPonto({
     style: {
       flex: 1
     }
-  }, "\u23F0 Jornada de trabalho"), /*#__PURE__*/React.createElement("span", {
+  }, "Jornada de trabalho"), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, jornadaAberta ? "▴" : "▾")), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -12404,7 +12916,7 @@ function TelaPonto({
       margin: "4px 0 0",
       lineHeight: 1.5
     }
-  }, lanchePreHoje && "☕ Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às " + (jornada42h(dataISO(new Date())) ? "18h24 (aviso às 18h14)" : "18h (aviso às 17h50)") + ". ", jornada42h(dataISO(new Date())) ? "Segunda a sexta das 8h30 às 18h24 (8h24 trabalhadas), com 1h de almoço e 30min de lanche da tarde das 17h às 17h30. Sem expediente aos sábados — 42h por semana." : horarioLanche(dataISO(new Date())) ? "A partir de 16/12/2026 (fim da escala 6x1): segunda a sexta das 8h30 às 18h24 e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)." : "A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche). Até 01/11 vigora: seg-sex 9h às 18h; sáb 8h às 12h.")), /*#__PURE__*/React.createElement(CartaoMomento, {
+  }, lanchePreHoje && "Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às " + (jornada42h(dataISO(new Date())) ? "18h24 (aviso às 18h14)" : "18h (aviso às 17h50)") + ". ", jornada42h(dataISO(new Date())) ? "Segunda a sexta das 8h30 às 18h24 (8h24 trabalhadas), com 1h de almoço e 30min de lanche da tarde das 17h às 17h30. Sem expediente aos sábados — 42h por semana." : horarioLanche(dataISO(new Date())) ? "A partir de 16/12/2026 (fim da escala 6x1): segunda a sexta das 8h30 às 18h24 e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)." : "A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche). Até 01/11 vigora: seg-sex 9h às 18h; sáb 8h às 12h.")), /*#__PURE__*/React.createElement(CartaoMomento, {
     nome: user.nome,
     doDia: doDia
   }), /*#__PURE__*/React.createElement(CartaoReuniao, {
@@ -12419,25 +12931,26 @@ function TelaPonto({
     onEntrarSala: onEntrarSala
   }), !temLocais && /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 12,
+      fontSize: 12.5,
       color: C.cinza,
-      margin: "10px 0 0"
+      margin: "10px 0 0",
+      lineHeight: 1.55
     }
-  }, "\uD83D\uDCCD Local de trabalho ainda n\xE3o configurado pelo gestor \u2014 batida liberada sem verifica\xE7\xE3o de raio."), permGeo === "denied" && /*#__PURE__*/React.createElement("div", {
+  }, "Local de trabalho ainda n\xE3o configurado pelo gestor \u2014 batida liberada sem verifica\xE7\xE3o de raio."), permGeo === "denied" && /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.card,
       marginTop: 12,
-      padding: 12,
-      borderLeft: `4px solid ${C.amarelo}`,
+      padding: 14,
+      borderLeft: `4px solid ${C.dourado}`,
       textAlign: "left"
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 13,
-      color: C.amarelo,
+      fontSize: 14,
+      color: C.branco,
       fontWeight: 700
     }
-  }, "\uD83D\uDCCD Localiza\xE7\xE3o bloqueada neste navegador"), /*#__PURE__*/React.createElement("p", {
+  }, "Localiza\xE7\xE3o bloqueada neste navegador"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12.5,
       color: C.branco,
@@ -12459,18 +12972,18 @@ function TelaPonto({
       padding: "8px 14px"
     },
     onClick: onPedirNotif
-  }, "\uD83D\uDD14 Ativar aviso de lembrete no celular") : !appInstalado() && /*#__PURE__*/React.createElement("span", {
+  }, "Ativar aviso de lembrete no celular") : !appInstalado() && /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 12,
       color: C.cinza
     }
-  }, "\uD83D\uDD14 Para receber aviso do celular, adicione o app \xE0 tela de in\xEDcio.")), (notifStatus === "denied" || notifStatus === "unsupported") && /*#__PURE__*/React.createElement("p", {
+  }, "Para receber aviso do celular, adicione o app \xE0 tela de in\xEDcio.")), (notifStatus === "denied" || notifStatus === "unsupported") && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 11,
       color: C.cinza,
       margin: "8px 0 0"
     }
-  }, "\u23F0 ", legendaLembretes(notifStatus, appInstalado())), bloqueioGeo && /*#__PURE__*/React.createElement("div", {
+  }, legendaLembretes(notifStatus, appInstalado())), bloqueioGeo && /*#__PURE__*/React.createElement("div", {
     role: "alert",
     style: {
       ...S.card,
@@ -12482,10 +12995,10 @@ function TelaPonto({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.display,
-      fontSize: 15,
-      color: C.vermelho
+      fontSize: 16,
+      color: C.branco
     }
-  }, "\uD83D\uDCCD ", bloqueioGeo.titulo || "Localização indisponível"), /*#__PURE__*/React.createElement("p", {
+  }, bloqueioGeo.titulo || "Localização indisponível"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 13.5,
       color: C.branco,
@@ -12504,7 +13017,7 @@ function TelaPonto({
     }
   }, /*#__PURE__*/React.createElement("b", {
     style: {
-      color: C.amarelo
+      color: C.branco
     }
   }, "Como resolver:"), " ", bloqueioGeo.comoResolver), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -12520,7 +13033,7 @@ function TelaPonto({
       fontSize: 13
     },
     onClick: iniciarBatida
-  }, "\uD83D\uDD04 Tentar de novo"), bloqueioGeo.permiteDispensa && !dispensando && /*#__PURE__*/React.createElement("button", {
+  }, "Tentar de novo"), bloqueioGeo.permiteDispensa && !dispensando && /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btnGhost,
       padding: "9px 16px",
@@ -12593,17 +13106,22 @@ function TelaPonto({
       ...S.card,
       marginTop: 14,
       padding: 14,
-      borderLeft: `4px solid ${eleg.elegivel ? C.amarelo : C.vermelho}`,
+      borderLeft: `4px solid ${eleg.elegivel ? C.dourado : C.vermelho}`,
       display: "flex",
       gap: 10,
       alignItems: "center",
       flexWrap: "wrap"
     }
   }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
     style: {
-      fontSize: 22
+      width: 12,
+      height: 12,
+      borderRadius: "50%",
+      background: eleg.elegivel ? C.dourado : C.vermelho,
+      flex: "0 0 auto"
     }
-  }, eleg.elegivel ? "⚠️" : "⛔"), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1,
       fontSize: 13
@@ -12613,7 +13131,7 @@ function TelaPonto({
       display: "grid",
       gridTemplateColumns: "1.4fr 1fr",
       gap: 16,
-      marginTop: 18
+      marginTop: 14
     }
   }, /*#__PURE__*/React.createElement("div", {
     className: "pr-ponto-card",
@@ -12628,7 +13146,7 @@ function TelaPonto({
       display: "block",
       width: "100%",
       maxWidth: 420,
-      margin: "24px auto 0",
+      margin: "18px auto 0",
       fontSize: 18,
       padding: "16px 20px",
       opacity: batidaRecente ? 0.45 : 1,
@@ -12654,11 +13172,11 @@ function TelaPonto({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      color: C.vermelho,
+      color: C.branco,
       fontWeight: 700,
-      fontSize: 13
+      fontSize: 13.5
     }
-  }, "\u26A0\uFE0F Ponto registrado \u2014 lembrete do lanche"), /*#__PURE__*/React.createElement("p", {
+  }, "Ponto registrado \u2014 lembrete do lanche"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: C.branco,
       fontSize: 12.5,
@@ -12677,10 +13195,11 @@ function TelaPonto({
     }
   }, /*#__PURE__*/React.createElement("p", {
     style: {
-      color: C.cinza,
-      fontSize: 14
+      color: C.branco,
+      fontSize: 14,
+      fontWeight: 600
     }
-  }, "\uD83D\uDCCD Obtendo sua localiza\xE7\xE3o\u2026"), /*#__PURE__*/React.createElement("p", {
+  }, "Obtendo sua localiza\xE7\xE3o\u2026"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: C.cinza,
       fontSize: 11.5,
@@ -12695,7 +13214,7 @@ function TelaPonto({
       fontSize: 13,
       color: geo?.erro ? C.vermelho : C.verde
     }
-  }, geo?.erro ? `⚠️ ${geo.erro}` : geo?.local ? `📍 Dentro do raio de "${geo.local}" — ${geo.dist} m de ${geo.raio} m permitidos (±${geo.precisao}m)` : `📍 Localização capturada: ${geo.lat}, ${geo.lng} (±${geo.precisao}m)`), /*#__PURE__*/React.createElement(BiometriaCheck, {
+  }, geo?.erro ? geo.erro : geo?.local ? `Dentro do raio de "${geo.local}" — ${geo.dist} m de ${geo.raio} m permitidos (±${geo.precisao}m)` : `Localização capturada: ${geo.lat}, ${geo.lng} (±${geo.precisao}m)`), /*#__PURE__*/React.createElement(BiometriaCheck, {
     credenciais: credenciais,
     onAprovado: concluirBatida,
     onSemVerificacao: motivo => concluirBatida({
@@ -12723,7 +13242,7 @@ function TelaPonto({
   }, comprovante.pendente ? "⏳ Registrado no aparelho — envio pendente" : "✔ Registro confirmado no servidor"), /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.display,
-      color: C.amarelo,
+      color: C.cinza,
       fontSize: 13,
       marginTop: 2
     }
@@ -12743,7 +13262,7 @@ function TelaPonto({
       marginTop: 8,
       lineHeight: 1.7
     }
-  }, "NSR: ", /*#__PURE__*/React.createElement("b", null, String(comprovante.nsr).padStart(9, "0")), /*#__PURE__*/React.createElement("br", null), EMPRESA.nome, " \xB7 CNPJ ", EMPRESA.cnpj, /*#__PURE__*/React.createElement("br", null), "Local: ", EMPRESA.endereco, /*#__PURE__*/React.createElement("br", null), "Colaborador: ", user.nome, cpfValido(user.cpf) ? ` · CPF ${fmtCPF(user.cpf)}` : "", /*#__PURE__*/React.createElement("br", null), "Programa (REP-P): ", CONFIG_FISCAL.ptrp.nome, " ", CONFIG_FISCAL.ptrp.versao, " \xB7 INPI ", /^0*$/.test(CONFIG_FISCAL.nrInpi) ? "registro em andamento" : CONFIG_FISCAL.nrInpi, /*#__PURE__*/React.createElement("br", null), "Marca\xE7\xE3o: ", /*#__PURE__*/React.createElement("b", null, comprovante.tipo.toUpperCase()), " em ", fmtDataHora(comprovante.ts), /*#__PURE__*/React.createElement("br", null), "Geo: ", comprovante.lat != null ? `${comprovante.lat}, ${comprovante.lng}` : comprovante.geoStatus === "dispensado_por_falha" ? "sem localização (justificada) ⚠️" : comprovante.geoStatus === "sem_geofence" ? "não exigida" : "indisponível", geo?.local ? ` · dentro do raio de "${geo.local}"` : "", " \xB7 Identidade: ", comprovante.metodo === "webauthn_servidor" ? "biometria validada no servidor ✔" : comprovante.metodo === "webauthn_local" ? "biometria conferida localmente (demo) ✔" : "sem verificação biométrica ⚠️", /*#__PURE__*/React.createElement("br", null), "Hash SHA-256: ", /*#__PURE__*/React.createElement("b", {
+  }, "NSR: ", /*#__PURE__*/React.createElement("b", null, String(comprovante.nsr).padStart(9, "0")), /*#__PURE__*/React.createElement("br", null), EMPRESA.nome, " \xB7 CNPJ ", EMPRESA.cnpj, /*#__PURE__*/React.createElement("br", null), "Local: ", EMPRESA.endereco, /*#__PURE__*/React.createElement("br", null), "Colaborador: ", user.nome, cpfValido(user.cpf) ? ` · CPF ${fmtCPF(user.cpf)}` : "", /*#__PURE__*/React.createElement("br", null), "Programa (REP-P): ", CONFIG_FISCAL.ptrp.nome, " ", CONFIG_FISCAL.ptrp.versao, " \xB7 INPI ", /^0*$/.test(CONFIG_FISCAL.nrInpi) ? "registro em andamento" : CONFIG_FISCAL.nrInpi, /*#__PURE__*/React.createElement("br", null), "Marca\xE7\xE3o: ", /*#__PURE__*/React.createElement("b", null, comprovante.tipo.toUpperCase()), " em ", fmtDataHora(comprovante.ts), /*#__PURE__*/React.createElement("br", null), "Geo: ", comprovante.lat != null ? `${comprovante.lat}, ${comprovante.lng}` : comprovante.geoStatus === "dispensado_por_falha" ? "sem localização (justificada)" : comprovante.geoStatus === "sem_geofence" ? "não exigida" : "indisponível", geo?.local ? ` · dentro do raio de "${geo.local}"` : "", " \xB7 Identidade: ", comprovante.metodo === "webauthn_servidor" ? "biometria validada no servidor" : comprovante.metodo === "webauthn_local" ? "biometria conferida localmente (demo)" : "sem verificação biométrica", /*#__PURE__*/React.createElement("br", null), "Hash SHA-256: ", /*#__PURE__*/React.createElement("b", {
     style: {
       fontFamily: "monospace",
       fontSize: 11
@@ -12775,25 +13294,65 @@ function TelaPonto({
       gap: 14
     }
   }, /*#__PURE__*/React.createElement("div", {
-    style: S.card
+    style: {
+      ...S.card,
+      padding: 18
+    }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      ...S.display,
-      fontSize: 14,
+      fontSize: 11,
+      fontWeight: 800,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
       color: C.cinza
     }
   }, "Hoje"), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12.5,
       color: C.cinza,
-      marginBottom: 4
+      marginTop: 3
     }
-  }, "expediente de hoje: ", expHoje.rotulo), doDia.length === 0 ? /*#__PURE__*/React.createElement("p", {
+  }, "Expediente: ", expHoje.rotulo), /*#__PURE__*/React.createElement("div", {
+    "data-proximo-passo": true,
     style: {
-      fontSize: 14,
+      marginTop: 12,
+      background: "rgba(255,255,255,0.03)",
+      border: "1px solid " + C.borda,
+      borderLeft: "3px solid " + corPasso,
+      borderRadius: 14,
+      padding: "11px 13px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      fontWeight: 800,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
       color: C.cinza
     }
-  }, "Nenhuma marca\xE7\xE3o ainda.") : doDia.map((r, idx) => {
+  }, "Pr\xF3ximo passo"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 15,
+      fontWeight: 800,
+      color: C.branco,
+      marginTop: 3,
+      lineHeight: 1.35
+    }
+  }, passo.titulo), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13,
+      color: C.cinza,
+      lineHeight: 1.55,
+      margin: "3px 0 0"
+    }
+  }, passo.texto)), doDia.length === 0 ? /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13.5,
+      color: C.cinza,
+      lineHeight: 1.6,
+      margin: "12px 0 0"
+    }
+  }, "Nenhuma marca\xE7\xE3o ainda. Quando voc\xEA registrar, ela aparece aqui na hora.") : doDia.map((r, idx) => {
     let etapaNome = r.tipo;
     if (temLancheHoje) {
       const etapas = ["Entrada (início)", "Saída para almoço", "Retorno do almoço", "Início do lanche", "Fim do lanche", "Saída final"];
@@ -12811,17 +13370,40 @@ function TelaPonto({
         justifyContent: "space-between",
         alignItems: "center"
       }
-    }, /*#__PURE__*/React.createElement("span", null, r.tipo === "entrada" ? "🟢" : "🔴", " ", /*#__PURE__*/React.createElement("b", null, etapaNome)), /*#__PURE__*/React.createElement("span", {
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 8
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true",
+      style: {
+        width: 8,
+        height: 8,
+        borderRadius: "50%",
+        background: r.tipo === "entrada" ? C.verde : C.vermelho
+      }
+    }), /*#__PURE__*/React.createElement("b", null, etapaNome)), /*#__PURE__*/React.createElement("span", {
       style: {
         color: C.branco
       }
     }, fmtHora(r.ts)));
-  })), /*#__PURE__*/React.createElement("div", {
-    style: S.card
+  })), /*#__PURE__*/React.createElement(CartaoSuaSemana, {
+    user: user,
+    registros: registros,
+    faltas: faltas
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...S.card,
+      padding: 18
+    }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      ...S.display,
-      fontSize: 14,
+      fontSize: 11,
+      fontWeight: 800,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
       color: C.cinza
     }
   }, "Banco de horas (10 dias)"), /*#__PURE__*/React.createElement("div", {
@@ -12967,16 +13549,16 @@ function TelaEspelho({
       ...S.card,
       marginTop: 12,
       padding: 12,
-      borderLeft: "4px solid " + C.amarelo,
+      borderLeft: "4px solid " + C.bordaForte,
       textAlign: "left"
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
-      color: C.amarelo,
+      color: C.branco,
       fontWeight: 700
     }
-  }, "\u23F0 Jornada de trabalho"), /*#__PURE__*/React.createElement("p", {
+  }, "Jornada de trabalho"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12,
       color: C.branco,
@@ -13925,7 +14507,7 @@ function CartaoReuniao({
     style: {
       ...S.display,
       fontSize: 15,
-      color: C.amarelo
+      color: C.branco
     }
   }, fase === "saida" ? "📌 Antes de ir: reunião " + rotulo : "📌 Reunião " + rotulo), alvo.reunioes.map((r, iR) => /*#__PURE__*/React.createElement("div", {
     key: r.id,
@@ -13963,7 +14545,7 @@ function CartaoReuniao({
   }, b.min + " min · " + b.titulo))), (pauta[iR] || []).length ? /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 12.5,
-      color: C.amarelo,
+      color: C.branco,
       marginTop: 8
     }
   }, "J\xE1 na mesa: ", (pauta[iR] || []).join(" e "), ".") : null, impedimentosDoDia(respostas, diaIso, r.id).length ? /*#__PURE__*/React.createElement("div", {
@@ -14643,7 +15225,7 @@ function RespostasDoTime({
   }, "Foco:"), " ", l.r.foco) : null, l.r.impedimento ? /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 12.5,
-      color: C.amarelo,
+      color: C.branco,
       whiteSpace: "pre-wrap"
     }
   }, /*#__PURE__*/React.createElement("b", null, "Precisa de ajuda:"), " ", l.r.impedimento) : null)))));
@@ -14705,7 +15287,7 @@ function FormCombinado({
   }, "Registrar um combinado desta etapa"), veioDe && texto.trim() ? /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 11.5,
-      color: C.amarelo,
+      color: C.branco,
       margin: "0 0 6px",
       lineHeight: 1.5
     }
@@ -14972,7 +15554,7 @@ function TelaTime({
     style: {
       ...S.display,
       fontSize: 14,
-      color: C.amarelo
+      color: C.branco
     }
   }, "PR\xD3XIMA REUNI\xC3O"), prox.reunioes.map(r => /*#__PURE__*/React.createElement("div", {
     key: r.id,
@@ -15760,7 +16342,7 @@ function AbaAnjo({
     style: {
       ...S.display,
       fontSize: 14,
-      color: C.amarelo
+      color: C.branco
     }
   }, "DIN\xC2MICA DO ANJO"), anjo && anjo.protegido ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -16414,7 +16996,7 @@ function TelaGame({
     style: {
       ...S.display,
       fontSize: 15,
-      color: C.amarelo
+      color: C.branco
     }
   }, "\uD83C\uDFC6 Ranking da equipe"), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -16479,7 +17061,7 @@ function TelaGame({
       style: {
         ...S.display,
         fontSize: 18,
-        color: C.amarelo
+        color: C.branco
       }
     }, r.pontos, " pts"));
   }))), /*#__PURE__*/React.createElement("div", {
@@ -16573,7 +17155,7 @@ function TelaGame({
     style: {
       ...S.display,
       fontSize: 52,
-      color: C.amarelo,
+      color: C.branco,
       lineHeight: 1.1
     }
   }, g.total), /*#__PURE__*/React.createElement("div", {
@@ -16638,7 +17220,7 @@ function TelaGame({
     style: {
       ...S.display,
       fontSize: 15,
-      color: C.amarelo
+      color: C.branco
     }
   }, "Extrato de pontos"), g.linhas.map((l, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
@@ -16667,7 +17249,7 @@ function TelaGame({
     }
   }, /*#__PURE__*/React.createElement("b", null, "Total"), /*#__PURE__*/React.createElement("b", {
     style: {
-      color: C.amarelo
+      color: C.branco
     }
   }, g.total, " pts"))), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -16678,7 +17260,7 @@ function TelaGame({
     style: {
       ...S.display,
       fontSize: 15,
-      color: C.amarelo
+      color: C.branco
     }
   }, "Conquistas \xB7 ", badges.filter(b => b.conquistada).length, "/", badges.length), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -16886,7 +17468,7 @@ function TelaBanco({
     style: {
       ...S.display,
       fontSize: 15,
-      color: C.amarelo
+      color: C.branco
     }
   }, "Converter horas extras em folga"), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -17078,7 +17660,7 @@ function TelaFeedback({
     style: {
       ...S.display,
       fontSize: 24,
-      color: C.amarelo
+      color: C.branco
     }
   }, v), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -17138,7 +17720,7 @@ function GateConsentimentoLGPD({
     style: {
       ...S.display,
       fontSize: 22,
-      color: C.amarelo
+      color: C.branco
     }
   }, "\uD83D\uDD10 Consentimento de dados \u2014 LGPD"), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -17159,7 +17741,7 @@ function GateConsentimentoLGPD({
     }
   }, /*#__PURE__*/React.createElement("b", {
     style: {
-      color: C.amarelo
+      color: C.branco
     }
   }, "O que coletamos ao bater ponto:"), /*#__PURE__*/React.createElement("ul", {
     style: {
@@ -17169,19 +17751,19 @@ function GateConsentimentoLGPD({
     }
   }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("b", null, "Confirma\xE7\xE3o de identidade pela biometria do seu pr\xF3prio celular"), " (Face ID ou impress\xE3o digital). A checagem \xE9 feita ", /*#__PURE__*/React.createElement("b", null, "localmente pelo aparelho"), ": sua face e sua digital ", /*#__PURE__*/React.createElement("b", null, "nunca saem do sensor do celular"), " \u2014 a empresa ", /*#__PURE__*/React.createElement("b", null, "n\xE3o recebe nem armazena"), " imagem facial nem impress\xE3o digital. Guardamos apenas o identificador p\xFAblico da credencial e a confirma\xE7\xE3o de que o aparelho autenticou voc\xEA."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("b", null, "Geolocaliza\xE7\xE3o"), " (latitude/longitude) \u2014 pra confirmar que a batida ocorreu no local de trabalho autorizado (cerca geogr\xE1fica)."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("b", null, "Data, hora e sequ\xEAncia (NSR)"), " de cada marca\xE7\xE3o \u2014 exig\xEAncia da Portaria MTP 671/2021.")), /*#__PURE__*/React.createElement("b", {
     style: {
-      color: C.amarelo
+      color: C.branco
     }
   }, "Finalidade:"), " registro eletr\xF4nico de jornada, apura\xE7\xE3o de horas, banco de horas, folha e cumprimento de obriga\xE7\xF5es trabalhistas. N\xE3o vendemos nem compartilhamos seus dados com terceiros para fins de marketing.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("b", {
     style: {
-      color: C.amarelo
+      color: C.branco
     }
   }, "Por quanto tempo guardamos:"), " os registros de ponto por ", /*#__PURE__*/React.createElement("b", null, "5 anos"), " (prazo legal); a ", /*#__PURE__*/React.createElement("b", null, "credencial biom\xE9trica"), " (identificador p\xFAblico, sem imagem) enquanto durar o v\xEDnculo ou at\xE9 voc\xEA remov\xEA-la na aba \uD83D\uDD10 LGPD. A geolocaliza\xE7\xE3o fica vinculada s\xF3 \xE0 marca\xE7\xE3o correspondente.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("b", {
     style: {
-      color: C.amarelo
+      color: C.branco
     }
   }, "C\xE2meras e imagem:"), " a loja tem circuito interno de c\xE2meras para seguran\xE7a patrimonial e a empresa produz conte\xFAdo para redes sociais. O detalhamento e a autoriza\xE7\xE3o de uso da sua imagem (opcional e revog\xE1vel) ficam na aba \uD83D\uDD10 LGPD.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("b", {
     style: {
-      color: C.amarelo
+      color: C.branco
     }
   }, "Seus direitos:"), " voc\xEA pode revogar este consentimento a qualquer momento na aba \uD83D\uDD10 LGPD (a revoga\xE7\xE3o impede novas batidas pelo app, mas n\xE3o apaga registros j\xE1 exigidos por lei). Encarregado de dados (DPO): ", /*#__PURE__*/React.createElement("b", null, "dpo@renovartech.com.br"), ".", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
     style: {
@@ -17308,7 +17890,7 @@ function SecaoDireitoImagem({
     style: {
       ...S.display,
       fontSize: 15,
-      color: C.amarelo
+      color: C.branco
     }
   }, "\uD83D\uDCF8 Termo de imagem e c\xE2meras (CFTV)"), /*#__PURE__*/React.createElement(Detalhes, {
     titulo: "Ler o termo na \xEDntegra"
@@ -17513,7 +18095,7 @@ function SecaoCodigoConduta({
     style: {
       ...S.display,
       fontSize: 15,
-      color: C.amarelo
+      color: C.branco
     }
   }, "\uD83D\uDCDC C\xF3digo de conduta \u2014 regras internas ", /*#__PURE__*/React.createElement("span", {
     style: {
@@ -17627,7 +18209,7 @@ function SecaoBiometria({
     style: {
       ...S.display,
       fontSize: 15,
-      color: C.amarelo
+      color: C.branco
     }
   }, "\uD83D\uDD10 Biometria do seu aparelho (Face ID / digital)"), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -17767,7 +18349,7 @@ function TelaLGPD({
     }
   }), /*#__PURE__*/React.createElement("span", null, "Li e ", /*#__PURE__*/React.createElement("b", {
     style: {
-      color: C.amarelo
+      color: C.branco
     }
   }, "consinto"), " com o tratamento descrito acima."))), /*#__PURE__*/React.createElement(SecaoCodigoConduta, {
     aceite: aceiteConduta,
@@ -17782,7 +18364,7 @@ function TelaLGPD({
       marginTop: 16,
       fontSize: 13,
       color: C.cinza,
-      borderLeft: `4px solid ${C.amarelo}`
+      borderLeft: `4px solid ${C.dourado}`
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -17957,7 +18539,7 @@ function BlocoPagamentoEmergencia({
     style: {
       ...S.display,
       fontSize: 13,
-      color: C.amarelo,
+      color: C.branco,
       marginTop: 14
     }
   }, "\uD83D\uDCB3 Como receber (conta e Pix)"), /*#__PURE__*/React.createElement("div", {
@@ -18011,7 +18593,7 @@ function BlocoPagamentoEmergencia({
     style: {
       ...S.display,
       fontSize: 13,
-      color: C.amarelo,
+      color: C.branco,
       marginTop: 14
     }
   }, "\uD83D\uDE91 Contato de emerg\xEAncia"), /*#__PURE__*/React.createElement("div", {
@@ -18110,7 +18692,7 @@ function TelaMeuCadastro({
     style: {
       ...S.display,
       fontSize: 13,
-      color: C.amarelo,
+      color: C.branco,
       marginTop: 14
     }
   }, "\uD83C\uDFE0 Endere\xE7o"), /*#__PURE__*/React.createElement(BlocoEndereco, {
@@ -19484,7 +20066,7 @@ function SecaoEquipe({
     style: {
       ...S.display,
       fontSize: 13,
-      color: C.amarelo,
+      color: C.branco,
       marginTop: 16
     }
   }, "\u2795 Convidar novo colaborador"), /*#__PURE__*/React.createElement("p", {
@@ -19599,7 +20181,7 @@ function SecaoEquipe({
   }, /*#__PURE__*/React.createElement("code", {
     style: {
       fontSize: 12,
-      color: C.amarelo,
+      color: C.branco,
       wordBreak: "break-all",
       flex: 1
     }
@@ -19804,13 +20386,13 @@ function ModalConfirm({
       ...S.card,
       maxWidth: 460,
       width: "100%",
-      borderLeft: `4px solid ${C.amarelo}`
+      borderLeft: `4px solid ${C.dourado}`
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.display,
       fontSize: 16,
-      color: C.amarelo
+      color: C.branco
     }
   }, titulo), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -20512,7 +21094,7 @@ function SecaoRescisao({
     style: {
       ...S.display,
       fontSize: 14,
-      color: C.amarelo
+      color: C.branco
     }
   }, nome(resultado.userId) + " · " + resultado.motivoLabel + " · desligamento " + fmtData(resultado.dataDeslig)), h("table", {
     style: {
@@ -20755,7 +21337,7 @@ function SecaoExames({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 12.5,
-      color: C.amarelo,
+      color: C.branco,
       lineHeight: 1.5,
       flex: 1,
       minWidth: 220
@@ -22163,7 +22745,7 @@ function SecaoContabilidade({
   }, "Cancelar")))), aPagar.length > 0 && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12,
-      color: C.amarelo,
+      color: C.branco,
       margin: "10px 0 0",
       lineHeight: 1.6
     }
@@ -22279,7 +22861,7 @@ function CardHoleriteItem({
     style: {
       ...S.display,
       fontSize: 16,
-      color: C.amarelo
+      color: C.branco
     }
   }, EMPRESA.nome, " \xB7 compet\xEAncia ", f.competencia.slice(0, 7)), /*#__PURE__*/React.createElement("span", {
     style: {
@@ -22462,7 +23044,7 @@ function CardHoleriteItem({
     style: {
       ...S.display,
       fontSize: 13,
-      color: C.amarelo
+      color: C.branco
     }
   }, "Passo a passo para assinar no gov.br"), /*#__PURE__*/React.createElement("ol", {
     style: {
@@ -22690,7 +23272,7 @@ function FormCompra({
     style: {
       ...S.display,
       fontSize: 16,
-      color: C.amarelo
+      color: C.branco
     }
   }, "Anotar uma compra"), gestor && /*#__PURE__*/React.createElement("label", {
     style: {
@@ -22982,7 +23564,7 @@ function CartaoCompra({
   }, "Sim, autorizo o desconto")), faltaAceite && !onAceitar && c.status === "aprovada" && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12.5,
-      color: C.amarelo,
+      color: C.branco,
       margin: "8px 0 0"
     }
   }, "S\xF3 desconta depois que ", nome || "a pessoa", " confirmar no app que autoriza."), children, podeCancelar && onCancelar && /*#__PURE__*/React.createElement("button", {
@@ -23033,7 +23615,7 @@ function TelaCompras({
       ...S.card,
       marginTop: 14,
       fontSize: 14,
-      color: C.amarelo
+      color: C.branco
     }
   }, "Essa tela ainda n\xE3o foi ligada. Pe\xE7a para o gestor ativar.") : /*#__PURE__*/React.createElement(FormCompra, {
     usuarios: [],
@@ -23119,7 +23701,7 @@ function SecaoCompras({
   }, "Cada parcela entra sozinha na folha do m\xEAs certo. S\xF3 desconta se voc\xEA aprovou e a pessoa autorizou."), !ligado && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 13.5,
-      color: C.amarelo,
+      color: C.branco,
       marginTop: 10
     }
   }, "Ainda n\xE3o est\xE1 ligado: rode o SQL das compras (Diagn\xF3stico do sistema \u2192 Copiar SQL)."), msg && /*#__PURE__*/React.createElement("p", {
@@ -23496,7 +24078,7 @@ function SecaoConformidade({
     }
   }, /*#__PURE__*/React.createElement("b", {
     style: {
-      color: C.amarelo
+      color: C.branco
     }
   }, a.jaVale ? "Lei em vigor desde " : "Lei muda em ", fmtData(a.desde)), " (", a.base, "): ", a.problemas.join("; "), ".", /*#__PURE__*/React.createElement("span", {
     style: {
@@ -24660,7 +25242,7 @@ function SecaoDiagnostico({
   }, "SQL copiado. Cole no SQL Editor do Supabase, rode e toque em \u201CConferir de novo\u201D."), copiado === "erro" && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12,
-      color: C.amarelo,
+      color: C.branco,
       margin: "10px 0 0",
       lineHeight: 1.6
     }
@@ -25610,7 +26192,7 @@ function TelaGestor({
     style: {
       ...S.display,
       fontSize: 18,
-      color: C.amarelo
+      color: C.branco
     }
   }, r.g.total, " pts")))), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -25983,7 +26565,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.12.24-1';
+window.__APP_VERSAO = '2026.12.24-4';
 (function () {
   var instalado = false;
   try {
