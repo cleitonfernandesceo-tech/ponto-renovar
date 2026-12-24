@@ -4232,16 +4232,19 @@ function pdfPacoteContador(pc, empresa = EMPRESA) {
    marrom escuro (superfícies secundárias: inputs/painéis internos), branco (texto).
    As chaves mantêm os nomes antigos pra não tocar o arquivo inteiro:
    preto=fundo navy · carvao=card navy · grafite=marrom secundário · amarelo=LARANJA de destaque */
-/* Contrastes verificados (WCAG 2.1 AA — mínimo 4.5 para texto normal, 3.0 para texto grande/UI):
-   branco/fundo 16.2 · branco/card 14.8 · cinza/card 6.2 · laranja/card 6.1 · verde/card 6.9 ·
-   vermelho/card 5.7 · texto escuro sobre botão laranja 7.2.
+/* Contrastes recalculados na auditoria de 24/12/2026 (WCAG 2.1 AA — mínimo 4.5
+   para texto normal, 3.0 para texto grande/UI):
+   branco/fundo 16,23 · branco/card 14,43 · cinza/card 11,83 · laranja/card 5,20 ·
+   verde/card 7,02 · vermelho/card 5,86 · texto escuro sobre botão laranja 6,27
+   (base do gradiente 4,80). Contorno de controle bordaForte #40757a/card 3,12
+   (antes #2f5558 = 1,98, abaixo dos 3,0 de UI essencial).
    O vermelho anterior (#E5484D) reprovava em AA (4.05 no card) — trocado por #F87171. */
 /* Paleta. As chaves antigas seguem valendo em todas as telas: o que mudou e
    que "grafite" deixou de ser marrom (era um tom terroso, provavel engano de
    digitacao) e virou o azul-ardosia do tema; e entraram tokens de borda,
    sombra e vidro pra nao ficar cor solta espalhada pelo arquivo. */
 /* PADRAO-CINEMA-1812: cores pedidas pelo dono em 18/12/2026, nao desfazer sem perguntar */
-const C = { preto: "#04181a", carvao: "#0a2427", grafite: "#0f2f33", amarelo: "#ff5a1f", vermelho: "#F87171", verde: "#35C26E", cinza: "#bfe3e3", branco: "#e8f4f4", azul: "#4C9AFF", dourado: "#F5C36B", borda: "#0f2f33", bordaForte: "#2f5558", vidro: "rgba(255,255,255,0.04)", sombra: "0 10px 28px rgba(0,0,0,0.30)", sombraForte: "0 18px 44px rgba(0,0,0,0.45)",
+const C = { preto: "#04181a", carvao: "#0a2427", grafite: "#0f2f33", amarelo: "#ff5a1f", vermelho: "#F87171", verde: "#35C26E", cinza: "#bfe3e3", branco: "#e8f4f4", azul: "#4C9AFF", dourado: "#F5C36B", borda: "#0f2f33", bordaForte: "#40757a", vidro: "rgba(255,255,255,0.04)", sombra: "0 10px 28px rgba(0,0,0,0.30)", sombraForte: "0 18px 44px rgba(0,0,0,0.45)",
   /* Camada de relevo. Um lugar so pra definir "3D": luz no topo (como se a luz
      viesse de cima), corte escuro no pe, e duas sombras de distancia diferente
      — perto pra dar contato e longe pra dar altura. Mudar aqui muda o app todo. */
@@ -4344,7 +4347,7 @@ function EditorFotoPerfil({ user, token, demo, onSalvarFoto }) {
     finally { setOcupado(false); }
   };
   const temFoto = !!(user.fotoPath || user.fotoUrl);
-  const rotulo = { ...S.btnGhost, display: "inline-flex", alignItems: "center", cursor: "pointer", fontSize: 13, padding: "8px 14px" };
+  const rotulo = { ...S.btnGhost, display: "inline-flex", alignItems: "center", cursor: "pointer", fontSize: 13, padding: "12px 16px", minHeight: 44, boxSizing: "border-box" };
   return React.createElement("div", { style: { display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", margin: "12px 0 4px" } },
     React.createElement(AvatarFoto, { pessoa: previa ? { ...user, fotoUrl: previa.url, fotoPath: null } : user, token, tamanho: 72 }),
     React.createElement("div", { style: { flex: 1, minWidth: 220 } },
@@ -6614,11 +6617,11 @@ function AppInterno() {
           .topo-logo span { margin-left: 4px; }
           .topo-empresa { display: none !important; }
           .topo-status { grid-area: status; margin-top: 0 !important; overflow: hidden; text-align: center; }
-          .topo-status span { font-size: 10px !important; white-space: nowrap; }
+          .topo-status span { font-size: 11px !important; white-space: nowrap; }
           .perfil { grid-area: perfil; margin-top: 0 !important; border-top: none !important; padding-top: 0 !important; display: flex; align-items: center; gap: 8px; }
           .perfil > div:first-child > div:last-child { display: none; }
           .perfil > div:first-child > div:first-child { width: 32px !important; height: 32px !important; font-size: 12px; }
-          .perfil > button { width: auto !important; min-height: 38px !important; padding: 0 12px !important; font-size: 12px !important; }
+          .perfil > button { width: auto !important; min-height: 44px !important; padding: 0 12px !important; font-size: 12px !important; }
           /* o menu vira uma fita de atalhos que rola de lado, em vez de ocupar a tela toda */
           .sidebar .menu {
             grid-area: menu; flex-direction: row !important; flex-wrap: nowrap !important;
@@ -6632,7 +6635,7 @@ function AppInterno() {
           .sidebar .menu::-webkit-scrollbar { display: none; }
           .sidebar .menu button {
             flex: 0 0 auto !important; min-width: 0 !important; width: auto !important;
-            white-space: nowrap; padding: 0 14px !important; min-height: 42px !important;
+            white-space: nowrap; padding: 0 14px !important; min-height: 48px !important;
             font-size: 13px !important; border-radius: 999px !important;
             scroll-snap-align: center; text-align: center !important;
           }
@@ -6645,7 +6648,7 @@ function AppInterno() {
           /* nenhuma grade de duas colunas cabe num celular: viram uma coluna sozinhas */
           .conteudo div[style*="grid-template-columns"] { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important; }
           .conteudo div[style*="grid-template-columns"] > * { min-width: 0; }
-          table { font-size: 11.5px !important; }
+          table { font-size: 12px !important; }
           /* tabela larga rola de lado (como as demais) em vez de quebrar palavra no meio ("COLAB ORADO R") */
           .conteudo table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
           .conteudo th, .conteudo td { overflow-wrap: normal; word-break: normal; }
@@ -6969,7 +6972,7 @@ function Login({ onSupabase, onDemo, onReset }) {
     } finally { setCarregando(false); }
   };
   return (
-    <div style={{ ...S.app, display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div style={{ ...S.app, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
       <div style={{ ...S.card, width: 440, maxWidth: "100%", boxSizing: "border-box", textAlign: "center", padding: 36 }}>
         <div style={{ ...S.display, fontSize: "clamp(26px, 9vw, 34px)", color: C.amarelo, lineHeight: 1 }}>PONTO<span style={{ color: C.branco }}>RENOVAR</span></div>
         <div style={{ fontSize: 13, color: C.cinza, marginTop: 8 }}>Entre com sua conta corporativa</div>
@@ -6979,9 +6982,9 @@ function Login({ onSupabase, onDemo, onReset }) {
           <label htmlFor="campo-senha" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Senha</label>
           <input id="campo-senha" name="password" autoComplete="current-password" type="password" aria-label="Senha" style={{ ...S.input, fontSize: 14 }} placeholder="Senha" value={senha}
             onChange={e => { setSenha(e.target.value); setErro(null); }} onKeyDown={e => e.key === "Enter" && entrar()} />
-          <label style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 12.5, color: C.cinza, textAlign: "left", cursor: "pointer" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 12.5, color: C.cinza, textAlign: "left", cursor: "pointer", minHeight: 44 }}>
             <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} aria-label="Manter conectado neste aparelho"
-              style={{ width: 17, height: 17, flex: "0 0 auto", accentColor: C.amarelo, cursor: "pointer" }} />
+              style={{ width: 22, height: 22, flex: "0 0 auto", accentColor: C.amarelo, cursor: "pointer" }} />
             <span>Manter conectado neste aparelho <span style={{ opacity: 0.7 }}>— desmarque se for um computador compartilhado</span></span>
           </label>
           <button style={{ ...S.btn, width: "100%", opacity: carregando || segundosBloqueio > 0 ? 0.6 : 1 }} disabled={carregando || segundosBloqueio > 0} onClick={entrar}>
@@ -7013,7 +7016,7 @@ function Login({ onSupabase, onDemo, onReset }) {
               <div style={{ fontSize: 11, color: C.cinza, marginBottom: 8 }}>⚡ Demonstração — dados 100% fictícios, nada é gravado de verdade:</div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
                 {USUARIOS_SEED.map(u => (
-                  <button key={u.id} style={{ ...S.btnGhost, fontSize: 11, padding: "6px 10px" }} onClick={() => onDemo(u)}>
+                  <button key={u.id} style={{ ...S.btnGhost, fontSize: 12, padding: "10px 14px" }} onClick={() => onDemo(u)}>
                     {u.avatar} {u.nome.split(" ")[0]}{u.papel === "gestor" ? " (gestor)" : ""}
                   </button>
                 ))}
@@ -7139,7 +7142,7 @@ function CartaoBemEstar({ userId }) {
         {Array.from({ length: meta }, (_, i) => (
           <button key={i} className="pr-copo" aria-pressed={i < copos} aria-label={`Marcar ${i + 1} copo(s) de \u00e1gua`}
             onClick={() => setCopos(aguaGravar(userId, i < copos ? i : i + 1))}
-            style={{ width: 26, height: 34, borderRadius: "6px 6px 11px 11px", cursor: "pointer", border: "1px solid " + (i < copos ? C.agua : C.bordaForte),
+            style={{ width: 36, height: 44, borderRadius: "6px 6px 11px 11px", cursor: "pointer", border: "1px solid " + (i < copos ? C.agua : C.bordaForte),
               background: i < copos ? "linear-gradient(180deg, rgba(56,189,248,0.30), #0EA5E9)" : "linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.20))",
               boxShadow: i < copos ? "inset 0 1px 0 rgba(255,255,255,0.55), 0 8px 16px -8px rgba(56,189,248,0.85)" : "inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -2px 6px rgba(0,0,0,0.35)" }} />
         ))}
@@ -7251,6 +7254,9 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
   const temLancheHoje = expHoje.lancheMin > 0;
   const lanchePreHoje = temLancheHoje && lanchePreAssinalado(dataISO(new Date()));
   const [avisoLanche, setAvisoLanche] = useState(null);
+  /* Card Jornada recolhido no celular (decisao do dono 24/12): o botao de bater
+     ponto sobe pra primeira dobra; o texto continua a um toque. Desktop aberto. */
+  const [jornadaAberta, setJornadaAberta] = useState(() => typeof window === "undefined" || !window.matchMedia("(max-width: 820px)").matches);
 
   let rotuloBatida = `Registrar ${proxTipo}`;
   if (temLancheHoje) {
@@ -7288,8 +7294,12 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
   return (
     <div>
       <h1 style={{ ...S.display, fontSize: 26, margin: 0 }}>Registro de ponto</h1>
-      <div style={{ ...S.card, marginTop: 12, padding: 12, borderLeft: "4px solid " + C.amarelo, textAlign: "left" }}>
-        <div style={{ fontSize: 13, color: C.amarelo, fontWeight: 700 }}>⏰ Jornada de trabalho</div>
+      <details className="pr-jornada" open={jornadaAberta} onToggle={(e) => setJornadaAberta(e.currentTarget.open)}
+        style={{ ...S.card, marginTop: 12, padding: 12, borderLeft: "4px solid " + C.amarelo, textAlign: "left" }}>
+        <summary style={{ fontSize: 13, color: C.amarelo, fontWeight: 700, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ flex: 1 }}>⏰ Jornada de trabalho</span>
+          <span aria-hidden="true">{jornadaAberta ? "▴" : "▾"}</span>
+        </summary>
         <p style={{ fontSize: 12, color: C.branco, margin: "4px 0 0", lineHeight: 1.5 }}>
           {lanchePreHoje && "☕ Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às " + (jornada42h(dataISO(new Date())) ? "18h24 (aviso às 18h14)" : "18h (aviso às 17h50)") + ". "}
           {jornada42h(dataISO(new Date()))
@@ -7298,7 +7308,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
             ? "A partir de 16/12/2026 (fim da escala 6x1): segunda a sexta das 8h30 às 18h24 e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)."
             : "A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche). Até 01/11 vigora: seg-sex 9h às 18h; sáb 8h às 12h."}
         </p>
-      </div>
+      </details>
       <CartaoMomento nome={user.nome} doDia={doDia} />
       <CartaoReuniao user={user} doDia={doDia} onAbrirRoteiro={onAbrirRoteiro} acoes={acoes} respostas={respostas}
         salas={salas} presencas={presencas} presencaNoBanco={presencaNoBanco} onEntrarSala={onEntrarSala} />
@@ -7368,16 +7378,19 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
         </div>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16, marginTop: 18 }}>
-        <div style={{ ...S.card, textAlign: "center", padding: 34 }}>
+        <div className="pr-ponto-card" style={{ ...S.card, textAlign: "center", padding: 34 }}>
           <RelogioVivo />
           {!fluxoPonto && (
             <div>
               <button
                 style={{
                   ...S.btn,
-                  marginTop: 24,
+                  display: "block",
+                  width: "100%",
+                  maxWidth: 420,
+                  margin: "24px auto 0",
                   fontSize: 18,
-                  padding: "16px 34px",
+                  padding: "16px 20px",
                   opacity: batidaRecente ? 0.45 : 1,
                   transform: batidaRecente ? "scale(0.98)" : "none",
                   transition: "transform 0.08s ease, opacity 0.12s ease, box-shadow 0.12s ease",
@@ -7943,7 +7956,7 @@ function CartaoReuniao({ user, doDia, onAbrirRoteiro, acoes = [], respostas = []
           <p style={{ fontSize: 12.5, color: C.cinza, margin: "4px 0 8px", lineHeight: 1.6 }}>{r.resumo}</p>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {r.blocos.map((b, i) => (
-              <span key={i} style={{ ...S.tag, fontSize: 11 }}>{b.min + " min · " + b.titulo}</span>
+              <span key={i} style={{ ...S.tag(C.grafite, C.cinza), fontSize: 11 }}>{b.min + " min · " + b.titulo}</span>
             ))}
           </div>
           {(pauta[iR] || []).length ? (
@@ -8026,7 +8039,7 @@ function Roteiro({ ritual, rodape, children }) {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
         {ritual.blocos.map((b, i) => (
           <button key={i} onClick={() => irPara(i)}
-            style={{ ...S.tag, fontSize: 11, cursor: "pointer", border: "1px solid " + (i === idx ? C.amarelo : C.borda), color: i === idx ? C.amarelo : C.cinza, background: "transparent" }}>
+            style={{ ...S.tag(C.grafite, C.cinza), fontSize: 11, cursor: "pointer", border: "1px solid " + (i === idx ? C.amarelo : C.borda), color: i === idx ? C.amarelo : C.cinza, background: "transparent" }}>
             {(i + 1) + ". " + b.titulo}
           </button>
         ))}
@@ -8245,7 +8258,7 @@ function RespostasDoTime({ user, usuarios, respostas, respostasNoBanco, hojeIso,
           <div key={l.nome} style={{ border: "1px solid " + C.borda, borderRadius: 12, padding: "10px 12px" }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <b style={{ fontSize: 13, color: C.branco }}>{l.nome}</b>
-              {l.eu ? <span style={{ ...S.tag, fontSize: 11 }}>você</span> : null}
+              {l.eu ? <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 11 }}>você</span> : null}
             </div>
             {!l.r || respostaVazia(l.r) ? (
               <div style={{ fontSize: 12, color: C.cinza, marginTop: 6 }}>ainda não escreveu — dá para responder na hora, em voz alta.</div>
@@ -8454,7 +8467,7 @@ function TelaTime({ user, usuarios, acoes, onCriar, onAlternar, acoesNoBanco, sa
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
             {RITUAIS.map((r) => (
               <button key={r.id} onClick={() => setRitualId(r.id)}
-                style={{ ...S.tag, cursor: "pointer", fontSize: 12, background: "transparent", border: "1px solid " + (r.id === ritualId ? C.amarelo : C.borda), color: r.id === ritualId ? C.amarelo : C.cinza }}>
+                style={{ ...S.tag(C.grafite, C.cinza), cursor: "pointer", fontSize: 12, background: "transparent", border: "1px solid " + (r.id === ritualId ? C.amarelo : C.borda), color: r.id === ritualId ? C.amarelo : C.cinza }}>
                 {r.icone + " " + r.nome}
               </button>
             ))}

@@ -34,9 +34,9 @@
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://unpkg.com;
-  style-src 'self' 'unsafe-inline';
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' data: blob:;
-  font-src 'self' data:;
+  font-src 'self' data: https://fonts.gstatic.com;
   connect-src 'self' https://bdbxjdkjeeobaxulfqkb.supabase.co https://*.supabase.co https://viacep.com.br;
   media-src 'self' blob:;
   object-src 'none';
@@ -55,6 +55,9 @@
      e o atributo defer é IGNORADO em script sem src (regra do HTML). Com defer aqui,
      o React carregaria DEPOIS do código do app e a página abriria em branco com
      "React is not defined". Já aconteceu — manter síncrono. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://bdbxjdkjeeobaxulfqkb.supabase.co" crossorigin>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -130,10 +133,10 @@ tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
 tbody tr:hover{background:rgba(255,90,31,.06)}
 
 /* --- barra de rolagem discreta --- */
-*{scrollbar-width:thin;scrollbar-color:#2f5558 transparent}
+*{scrollbar-width:thin;scrollbar-color:#40757a transparent}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#2f5558;border-radius:999px;border:2px solid #04181a}
+::-webkit-scrollbar-thumb{background:#40757a;border-radius:999px;border:2px solid #04181a}
 ::-webkit-scrollbar-thumb:hover{background:#ff5a1f}
 
 /* --- entrada suave da tela, respeitando quem pediu menos animacao --- */
@@ -239,6 +242,25 @@ tbody tr:hover{background:rgba(255,90,31,.06)}
 .pr-detalhes-corpo p:last-child{margin-bottom:0}
 .pr-detalhes-corpo ul{margin:0;padding-left:18px}
 .pr-detalhes-corpo li+li{margin-top:6px}
+
+/* --- quick wins estetica 24/12/2026 (auditoria padrao novo) ---
+   O login nao recebia o CSS que so existia dentro do app logado (fontes,
+   alvo de toque, input 16px anti-zoom iOS). Estas regras valem desde a
+   primeira tela. Paleta cinema mantida (excecao aprovada pelo dono). */
+:root{
+  --ren-bg:#04181a;--ren-card:#0a2427;--ren-input:#0f2f33;--ren-acao:#ff5a1f;
+  --ren-texto:#e8f4f4;--ren-texto-2:#bfe3e3;--ren-borda-controle:#40757a;
+  --ren-raio-card:18px;--ren-raio-botao:14px;--ren-toque:48px;
+}
+button,select{min-height:44px}
+.pr-detalhes>summary{min-height:44px;box-sizing:border-box}
+.pr-jornada>summary{list-style:none}
+.pr-jornada>summary::-webkit-details-marker{display:none}
+@media (max-width:820px){
+  button{min-height:48px}
+  input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{min-height:46px;font-size:16px !important}
+  .pr-ponto-card{padding:20px !important}
+}
 
 /* --- impressao de relatorio: papel branco e sem botoes --- */
 @media print{
@@ -6242,9 +6264,12 @@ function pdfPacoteContador(pc, empresa = EMPRESA) {
    marrom escuro (superfícies secundárias: inputs/painéis internos), branco (texto).
    As chaves mantêm os nomes antigos pra não tocar o arquivo inteiro:
    preto=fundo navy · carvao=card navy · grafite=marrom secundário · amarelo=LARANJA de destaque */
-/* Contrastes verificados (WCAG 2.1 AA — mínimo 4.5 para texto normal, 3.0 para texto grande/UI):
-   branco/fundo 16.2 · branco/card 14.8 · cinza/card 6.2 · laranja/card 6.1 · verde/card 6.9 ·
-   vermelho/card 5.7 · texto escuro sobre botão laranja 7.2.
+/* Contrastes recalculados na auditoria de 24/12/2026 (WCAG 2.1 AA — mínimo 4.5
+   para texto normal, 3.0 para texto grande/UI):
+   branco/fundo 16,23 · branco/card 14,43 · cinza/card 11,83 · laranja/card 5,20 ·
+   verde/card 7,02 · vermelho/card 5,86 · texto escuro sobre botão laranja 6,27
+   (base do gradiente 4,80). Contorno de controle bordaForte #40757a/card 3,12
+   (antes #2f5558 = 1,98, abaixo dos 3,0 de UI essencial).
    O vermelho anterior (#E5484D) reprovava em AA (4.05 no card) — trocado por #F87171. */
 /* Paleta. As chaves antigas seguem valendo em todas as telas: o que mudou e
    que "grafite" deixou de ser marrom (era um tom terroso, provavel engano de
@@ -6263,7 +6288,7 @@ const C = {
   azul: "#4C9AFF",
   dourado: "#F5C36B",
   borda: "#0f2f33",
-  bordaForte: "#2f5558",
+  bordaForte: "#40757a",
   vidro: "rgba(255,255,255,0.04)",
   sombra: "0 10px 28px rgba(0,0,0,0.30)",
   sombraForte: "0 18px 44px rgba(0,0,0,0.45)",
@@ -6534,7 +6559,9 @@ function EditorFotoPerfil({
     alignItems: "center",
     cursor: "pointer",
     fontSize: 13,
-    padding: "8px 14px"
+    padding: "12px 16px",
+    minHeight: 44,
+    boxSizing: "border-box"
   };
   return React.createElement("div", {
     style: {
@@ -10560,11 +10587,11 @@ function AppInterno() {
           .topo-logo span { margin-left: 4px; }
           .topo-empresa { display: none !important; }
           .topo-status { grid-area: status; margin-top: 0 !important; overflow: hidden; text-align: center; }
-          .topo-status span { font-size: 10px !important; white-space: nowrap; }
+          .topo-status span { font-size: 11px !important; white-space: nowrap; }
           .perfil { grid-area: perfil; margin-top: 0 !important; border-top: none !important; padding-top: 0 !important; display: flex; align-items: center; gap: 8px; }
           .perfil > div:first-child > div:last-child { display: none; }
           .perfil > div:first-child > div:first-child { width: 32px !important; height: 32px !important; font-size: 12px; }
-          .perfil > button { width: auto !important; min-height: 38px !important; padding: 0 12px !important; font-size: 12px !important; }
+          .perfil > button { width: auto !important; min-height: 44px !important; padding: 0 12px !important; font-size: 12px !important; }
           /* o menu vira uma fita de atalhos que rola de lado, em vez de ocupar a tela toda */
           .sidebar .menu {
             grid-area: menu; flex-direction: row !important; flex-wrap: nowrap !important;
@@ -10578,7 +10605,7 @@ function AppInterno() {
           .sidebar .menu::-webkit-scrollbar { display: none; }
           .sidebar .menu button {
             flex: 0 0 auto !important; min-width: 0 !important; width: auto !important;
-            white-space: nowrap; padding: 0 14px !important; min-height: 42px !important;
+            white-space: nowrap; padding: 0 14px !important; min-height: 48px !important;
             font-size: 13px !important; border-radius: 999px !important;
             scroll-snap-align: center; text-align: center !important;
           }
@@ -10591,7 +10618,7 @@ function AppInterno() {
           /* nenhuma grade de duas colunas cabe num celular: viram uma coluna sozinhas */
           .conteudo div[style*="grid-template-columns"] { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important; }
           .conteudo div[style*="grid-template-columns"] > * { min-width: 0; }
-          table { font-size: 11.5px !important; }
+          table { font-size: 12px !important; }
           /* tabela larga rola de lado (como as demais) em vez de quebrar palavra no meio ("COLAB ORADO R") */
           .conteudo table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
           .conteudo th, .conteudo td { overflow-wrap: normal; word-break: normal; }
@@ -11602,7 +11629,9 @@ function Login({
       ...S.app,
       display: "flex",
       alignItems: "center",
-      justifyContent: "center"
+      justifyContent: "center",
+      padding: 16,
+      boxSizing: "border-box"
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -11685,7 +11714,8 @@ function Login({
       fontSize: 12.5,
       color: C.cinza,
       textAlign: "left",
-      cursor: "pointer"
+      cursor: "pointer",
+      minHeight: 44
     }
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
@@ -11693,8 +11723,8 @@ function Login({
     onChange: e => setLembrar(e.target.checked),
     "aria-label": "Manter conectado neste aparelho",
     style: {
-      width: 17,
-      height: 17,
+      width: 22,
+      height: 22,
       flex: "0 0 auto",
       accentColor: C.amarelo,
       cursor: "pointer"
@@ -11828,8 +11858,8 @@ function Login({
     key: u.id,
     style: {
       ...S.btnGhost,
-      fontSize: 11,
-      padding: "6px 10px"
+      fontSize: 12,
+      padding: "10px 14px"
     },
     onClick: () => onDemo(u)
   }, u.avatar, " ", u.nome.split(" ")[0], u.papel === "gestor" ? " (gestor)" : ""))))), /*#__PURE__*/React.createElement("div", {
@@ -12065,8 +12095,8 @@ function CartaoBemEstar({
     "aria-label": `Marcar ${i + 1} copo(s) de \u00e1gua`,
     onClick: () => setCopos(aguaGravar(userId, i < copos ? i : i + 1)),
     style: {
-      width: 26,
-      height: 34,
+      width: 36,
+      height: 44,
       borderRadius: "6px 6px 11px 11px",
       cursor: "pointer",
       border: "1px solid " + (i < copos ? C.agua : C.bordaForte),
@@ -12308,6 +12338,9 @@ function TelaPonto({
   const temLancheHoje = expHoje.lancheMin > 0;
   const lanchePreHoje = temLancheHoje && lanchePreAssinalado(dataISO(new Date()));
   const [avisoLanche, setAvisoLanche] = useState(null);
+  /* Card Jornada recolhido no celular (decisao do dono 24/12): o botao de bater
+     ponto sobe pra primeira dobra; o texto continua a um toque. Desktop aberto. */
+  const [jornadaAberta, setJornadaAberta] = useState(() => typeof window === "undefined" || !window.matchMedia("(max-width: 820px)").matches);
   let rotuloBatida = `Registrar ${proxTipo}`;
   if (temLancheHoje) {
     const rotulosSequenciais = ["Registrar Entrada (08:30)", "Registrar Saída para Almoço", "Registrar Retorno do Almoço", "Registrar Início do Lanche da Tarde", "Registrar Retorno do Lanche da Tarde", "Registrar Saída Final (" + fmtMin(expHoje.saidaMin ?? 18 * 60) + ")"];
@@ -12336,7 +12369,10 @@ function TelaPonto({
       fontSize: 26,
       margin: 0
     }
-  }, "Registro de ponto"), /*#__PURE__*/React.createElement("div", {
+  }, "Registro de ponto"), /*#__PURE__*/React.createElement("details", {
+    className: "pr-jornada",
+    open: jornadaAberta,
+    onToggle: e => setJornadaAberta(e.currentTarget.open),
     style: {
       ...S.card,
       marginTop: 12,
@@ -12344,13 +12380,24 @@ function TelaPonto({
       borderLeft: "4px solid " + C.amarelo,
       textAlign: "left"
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("summary", {
     style: {
       fontSize: 13,
       color: C.amarelo,
-      fontWeight: 700
+      fontWeight: 700,
+      cursor: "pointer",
+      minHeight: 44,
+      display: "flex",
+      alignItems: "center",
+      gap: 8
     }
-  }, "\u23F0 Jornada de trabalho"), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1
+    }
+  }, "\u23F0 Jornada de trabalho"), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, jornadaAberta ? "▴" : "▾")), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12,
       color: C.branco,
@@ -12569,6 +12616,7 @@ function TelaPonto({
       marginTop: 18
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "pr-ponto-card",
     style: {
       ...S.card,
       textAlign: "center",
@@ -12577,9 +12625,12 @@ function TelaPonto({
   }, /*#__PURE__*/React.createElement(RelogioVivo, null), !fluxoPonto && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btn,
-      marginTop: 24,
+      display: "block",
+      width: "100%",
+      maxWidth: 420,
+      margin: "24px auto 0",
       fontSize: 18,
-      padding: "16px 34px",
+      padding: "16px 20px",
       opacity: batidaRecente ? 0.45 : 1,
       transform: batidaRecente ? "scale(0.98)" : "none",
       transition: "transform 0.08s ease, opacity 0.12s ease, box-shadow 0.12s ease",
@@ -13906,7 +13957,7 @@ function CartaoReuniao({
   }, r.blocos.map((b, i) => /*#__PURE__*/React.createElement("span", {
     key: i,
     style: {
-      ...S.tag,
+      ...S.tag(C.grafite, C.cinza),
       fontSize: 11
     }
   }, b.min + " min · " + b.titulo))), (pauta[iR] || []).length ? /*#__PURE__*/React.createElement("div", {
@@ -14026,7 +14077,7 @@ function Roteiro({
     key: i,
     onClick: () => irPara(i),
     style: {
-      ...S.tag,
+      ...S.tag(C.grafite, C.cinza),
       fontSize: 11,
       cursor: "pointer",
       border: "1px solid " + (i === idx ? C.amarelo : C.borda),
@@ -14554,7 +14605,7 @@ function RespostasDoTime({
     }
   }, l.nome), l.eu ? /*#__PURE__*/React.createElement("span", {
     style: {
-      ...S.tag,
+      ...S.tag(C.amarelo, "#04181a"),
       fontSize: 11
     }
   }, "voc\xEA") : null), !l.r || respostaVazia(l.r) ? /*#__PURE__*/React.createElement("div", {
@@ -14979,7 +15030,7 @@ function TelaTime({
     key: r.id,
     onClick: () => setRitualId(r.id),
     style: {
-      ...S.tag,
+      ...S.tag(C.grafite, C.cinza),
       cursor: "pointer",
       fontSize: 12,
       background: "transparent",
@@ -25932,7 +25983,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.12.22-2';
+window.__APP_VERSAO = '2026.12.24-1';
 (function () {
   var instalado = false;
   try {
