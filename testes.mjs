@@ -39,7 +39,7 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   mensagemAmigavel, limparTexto, emailValido, uuidValido, dataValida, numeroValido, validarArquivo,
   nomeArquivoSeguro, FOTO_PERFIL, validarFotoPerfil, caminhoFotoPerfil, fotoPathValido, fmtData, dataLocal, addMeses, GEO_MOTIVOS, codigoGeoParaMotivo,\n  alertasConformidade, produtivasDoDia, CONF,
   agendaRH, urgenciaAgenda, prazoEmPalavras, AGENDA_JANELA_DIAS, legendaLembretes, telaInicial,
-  resumoBancoSemana, diagnosticoPush,
+  resumoBancoSemana, diagnosticoPush, resumoSemanaPonto, proximoPassoPonto,
   custoDaEquipe, REGIMES_EMPRESA, STATUS_CANDIDATO, TIPOS_DOCUMENTO, DOCS_ADMISSAO, STATUS_EXAME,
   sortearAnjos, anjoPeriodoPadrao, ANJO_DIAS_PADRAO,
   numerosDoMes, compAnterior, compExtenso, ataNova, participantesDoDia, combinadosDaReuniao,
@@ -1621,6 +1621,50 @@ secao("Foto de perfil");
   t("foto: escrita so na propria pasta (RLS)", mig.includes("(storage.foldername(name))[1] = auth.uid()::text"));
   t("foto: RPC so mexe na linha de quem chamou", mig.includes("update public.usuarios set foto_path = p_path where id = v_uid") && mig.includes("revoke all on function public.definir_minha_foto(text) from public, anon"));
   t("foto: trava impede trocar a foto de outro", mig.includes("so o proprio colaborador troca a sua foto"));
+}
+
+// ---------- Sua semana + proximo passo (premium 24/12 noite) ----------
+secao("Sua semana e próximo passo (somente leitura)");
+{
+  // Semana de segunda 21/12/2026 a domingo 27/12/2026; "hoje" = quinta 24/12.
+  const reg = (d, h, tipo) => ({ userId: "u", tipo, ts: `2026-12-${d}T${h}:00`, nsr: Number(d) * 100 + Number(h.slice(0, 2)) });
+  const semanaRegs = [
+    reg("21", "08:30", "entrada"), reg("21", "12:00", "saida"), reg("21", "13:00", "entrada"), reg("21", "18:24", "saida"),
+    reg("22", "08:30", "entrada"), // marca impar em dia passado
+    // 23 sem marcacao (alerta), 24 hoje aguardando, 25 previsto, 26 sab folga, 27 dom folga
+  ];
+  const sem = m.resumoSemanaPonto("u", semanaRegs, [], "2026-12-24");
+  t("semana: segunda a domingo da semana corrente", sem.inicio === "2026-12-21" && sem.fim === "2026-12-27" && sem.dias.length === 7);
+  t("semana: dia completo nao alarma", sem.dias[0].estado === "completo" && !sem.dias[0].alerta && sem.dias[0].quantidade === 4);
+  t("semana: marca impar passada alarma", sem.dias[1].estado === "incompleto" && sem.dias[1].alerta);
+  t("semana: dia passado sem marcacao alarma", sem.dias[2].estado === "sem_marcacao" && sem.dias[2].alerta);
+  t("semana: hoje sem marcacao aguarda, sem alarme", sem.dias[3].estado === "aguardando" && !sem.dias[3].alerta && sem.dias[3].ehHoje);
+  t("semana: futuro e previsto, sab/dom sem expediente sao folga", sem.dias[4].estado === "previsto" && sem.dias[5].estado === "folga" && sem.dias[6].estado === "folga");
+  t("semana: conta alertas e dias com marcacao", sem.alertas === 2 && sem.diasComMarcacao === 2);
+  const semFalta = m.resumoSemanaPonto("u", semanaRegs, [{ userId: "u", data: "2026-12-23", justificada: true, motivo: "atestado" }], "2026-12-24");
+  t("semana: falta justificada nao alarma", semFalta.dias[2].estado === "falta_justificada" && !semFalta.dias[2].alerta && semFalta.alertas === 1);
+  const semFaltaInj = m.resumoSemanaPonto("u", semanaRegs, [{ userId: "u", data: "2026-12-23", justificada: false, motivo: "sem justificativa" }], "2026-12-24");
+  t("semana: falta sem justificativa alarma", semFaltaInj.dias[2].estado === "falta" && semFaltaInj.dias[2].alerta);
+  const hojeImpar = m.resumoSemanaPonto("u", [reg("24", "08:30", "entrada")], [], "2026-12-24");
+  t("semana: hoje com marca impar e jornada em curso, sem alarme", hojeImpar.dias[3].estado === "em_jornada" && !hojeImpar.dias[3].alerta);
+  t("semana: registro de outra pessoa nao entra", m.resumoSemanaPonto("outro", semanaRegs, [], "2026-12-24").diasComMarcacao === 0);
+  t("semana: entrada invalida nao quebra", m.resumoSemanaPonto("u", null, null, "2026-12-24").dias.length === 7);
+  const expQui = m.expedienteDoDia(new Date("2026-12-24T10:00:00"));
+  const p0 = m.proximoPassoPonto({ doDia: [], expediente: expQui, agora: new Date("2026-12-24T07:00:00"), rotuloBatida: "Registrar Entrada (08:30)" });
+  t("passo: antes do expediente aponta a entrada", p0.titulo.includes("registrar entrada") && p0.texto.includes("08:30"));
+  const p1 = m.proximoPassoPonto({ doDia: [], expediente: expQui, agora: new Date("2026-12-24T10:00:00"), rotuloBatida: "Registrar Entrada (08:30)" });
+  t("passo: sem marcacao em horario de expediente atenta", p1.tom === "atencao" && p1.titulo.includes("sem marcação"));
+  const p2 = m.proximoPassoPonto({ doDia: [{ tipo: "entrada", ts: "2026-12-24T08:30:00" }], expediente: expQui, agora: new Date("2026-12-24T10:00:00"), rotuloBatida: "Registrar Saída para Almoço" });
+  t("passo: marca impar e jornada em curso", p2.titulo === "Você está em jornada" && p2.texto.includes("almoço"));
+  const p3 = m.proximoPassoPonto({ doDia: [{ tipo: "entrada", ts: "2026-12-24T08:30:00" }, { tipo: "saida", ts: "2026-12-24T18:24:00" }], expediente: expQui, agora: new Date("2026-12-24T19:00:00"), rotuloBatida: "Registrar Entrada" });
+  t("passo: par fechado no fim do expediente encerra o dia", p3.titulo === "Dia encerrado" && p3.tom === "ok");
+  const p4 = m.proximoPassoPonto({ doDia: [], expediente: m.expedienteDoDia(new Date("2026-12-27T10:00:00")), agora: new Date("2026-12-27T10:00:00"), rotuloBatida: "Registrar Entrada" });
+  t("passo: domingo sem expediente nao cobra batida", p4.titulo === "Sem expediente hoje" && p4.tom === "neutro");
+  t("tela: Sua semana clicavel e proximo passo existem", src.includes("data-sua-semana") && src.includes("data-proximo-passo") && src.includes("CartaoSuaSemana") && src.includes("aria-pressed={ativo}"));
+  t("login: rotulos visiveis, autocomplete e 16px", src.includes('htmlFor="campo-email"') && src.includes('autoComplete="username"') && src.includes('autoComplete="current-password"') && src.includes("fontSize: 16, minHeight: 52"));
+  t("login: erro em caixa com role=alert, sem emoji cru", src.includes('id="erro-login" role="alert"') && !src.includes("🔒 Acesso protegido"));
+  const htmlSemana = readFileSync("index.html", "utf8");
+  t("css: input 16px tambem no desktop e reduced-motion completo", htmlSemana.includes("select,textarea{font-size:16px}") && htmlSemana.includes("animation-iteration-count:1 !important"));
 }
 
 console.log(`\n${"═".repeat(62)}`);
