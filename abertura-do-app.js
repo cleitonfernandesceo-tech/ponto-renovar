@@ -10,7 +10,7 @@
 
    Arquivo gerado pelo mesmo molde nos apps da Renovar. Para mudar so este app, mexa no bloco A abaixo. */
 /* efeito 3D cinema - 20/12/2026, pedido do dono (Cleiton), NAO DESFAZER sem perguntar:
-   abertura encurtada para 1,5 s e com profundidade sutil (so transform/opacity). */
+   abertura de 1,5 s e com profundidade sutil (so transform/opacity). */
 (function () {
   var A = {
     chave: "abertura-ponto-renovar",
@@ -47,7 +47,7 @@
     ".ab-sai{opacity:0;transform:scale(1.04);pointer-events:none}" +
     ".ab-centro{position:relative;perspective:600px;text-align:center;padding:0 24px}" +
     ".ab-poeira{position:absolute;inset:-50%;opacity:0;pointer-events:none;background-image:" + A.poeira + ";background-size:340px 340px;" +
-    "animation:ab-aparece 1.6s ease .2s forwards,ab-deriva 9s linear infinite}" +
+    "animation:ab-aparece .9s ease .1s 1 forwards}" +
     ".ab-marca{display:block;margin:0 auto;width:" + A.tamanho + "px;max-width:60vw;height:auto;overflow:visible;filter:drop-shadow(0 0 18px " + A.brilho + ");" +
     "animation:ab-entra .7s cubic-bezier(.2,.8,.2,1) both}" +
     ".ab-traco{stroke-dasharray:1;stroke-dashoffset:1;animation:ab-traca var(--d,.8s) cubic-bezier(.6,0,.2,1) var(--t,0s) forwards}" +
@@ -56,8 +56,8 @@
     "background:" + A.corNome + ";-webkit-background-clip:text;background-clip:text;color:transparent;" +
     "animation:ab-nome .6s cubic-bezier(.2,.8,.2,1) .6s forwards}" +
     ".ab-lema{margin-top:10px;font-size:14px;color:" + A.corLema + ";opacity:0;animation:ab-aparece .4s ease .9s forwards}" +
-    ".ab-pular{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));right:20px;background:rgba(255,255,255,.08);color:" + A.corLema + ";" +
-    "border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 16px;min-height:44px;min-width:64px;font:inherit;font-size:13px;cursor:pointer}" +
+    ".ab-pular{position:absolute;right:20px;background:rgba(255,255,255,.08);color:" + A.corLema + ";" +
+    "border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:10px 18px;min-height:52px;min-width:76px;bottom:calc(24px + env(safe-area-inset-bottom));font:inherit;font-size:13px;cursor:pointer}" +
     "@keyframes ab-aparece{from{opacity:0}to{opacity:1}}" +
     "@keyframes ab-deriva{from{transform:translate3d(0,0,0)}to{transform:translate3d(-40px,-20px,0)}}" +
     "@keyframes ab-entra{from{transform:perspective(600px) translateZ(-90px) rotateX(14deg);opacity:0}to{transform:none;opacity:1}}" +
@@ -71,7 +71,8 @@
 
   var raiz = d.createElement("div");
   raiz.className = "ab";
-  raiz.setAttribute("role", "presentation");
+  raiz.setAttribute("role", "dialog");
+  raiz.setAttribute("aria-label", "Abertura do Ponto Renovar");
   raiz.innerHTML =
     '<div class="ab-poeira" aria-hidden="true"></div>' +
     '<div class="ab-centro">' + A.marca +
