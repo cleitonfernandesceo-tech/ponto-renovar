@@ -1741,6 +1741,43 @@ function cenaDiaPonto(dia) {
   return { etapas, feitas, progresso: feitas / etapas.length, selo, alerta: !!d.alerta };
 }
 
+
+/* EFEITO-3D-TOQUE-UNIFICACAO-GESTOR-20261224-2315 (Cleiton 24/12 23:15:
+   "os efeitos 3d nao estao funcionando"). Causa provada no codigo anterior:
+   (1) @media (hover:none) zerava o transform do cartao/relogio/botao, ou
+   seja, no celular o 3D era desligado por regra; (2) as variaveis
+   --pr-rx/--pr-ry do tilt nunca eram escritas por JS, entao nem no desktop
+   o cartao inclinava; (3) a cena do dia animava uma vez na montagem, antes
+   da pessoa rolar ate ela, com rotateX de 5 graus. Correcao: inclinacao por
+   toque/arrasto (touch-action pan-y, rolagem vertical livre), cena que monta
+   ao entrar na tela e a cada toque numa etapa, e botao de unificacao
+   Ponto -> Renovar Conteudo somente para gestor/admin (fail-closed). */
+const URL_RENOVAR_CONTEUDO = "https://renovar-conteudo.pages.dev/";
+function podeAbrirConteudo(user) {
+  return !!user && (user.papel === "gestor" || user.papel === "admin");
+}
+function inclinacaoToque(x, y, largura, altura) {
+  const nums = [x, y, largura, altura].map(Number);
+  if (nums.some((n) => !Number.isFinite(n)) || largura <= 0 || altura <= 0) return null;
+  const px = Math.min(1, Math.max(0, x / largura));
+  const py = Math.min(1, Math.max(0, y / altura));
+  const r2d = (n) => Math.round(n * 100) / 100;
+  return { rx: r2d((0.5 - py) * 12), ry: r2d((px - 0.5) * 16), luzX: Math.round(px * 100) };
+}
+function passoInicialCena(cena) {
+  const etapas = cena && Array.isArray(cena.etapas) ? cena.etapas : [];
+  const atual = etapas.findIndex((e) => e && (e.estado === "atual" || e.estado === "alerta"));
+  if (atual >= 0) return Math.min(3, atual);
+  const feitas = Number(cena && cena.feitas) || 0;
+  return Math.min(3, Math.max(0, feitas - 1));
+}
+function textoPassoCena(cena, passo) {
+  const etapas = cena && Array.isArray(cena.etapas) ? cena.etapas : [];
+  const p = Math.min(3, Math.max(0, Number(passo) || 0));
+  const nome = (etapas[p] && etapas[p].nome) || "dia";
+  return "Passo " + (p + 1) + " de 4 — " + nome.charAt(0).toLowerCase() + nome.slice(1);
+}
+
 /* ---------- correcao de marcacao (Portaria 671/2021) ----------------------
    A marcacao original nunca e apagada nem reescrita: ela e o registro fiel do
    coletor e continua indo inteira pro AFD. O que existe aqui e um PEDIDO de
@@ -6807,6 +6844,7 @@ function AppInterno() {
             {menu.map(([k, label]) => { const ativo = k === "pedidos" ? emPedidos : tela === k; return (
               <button key={k} onClick={() => setTela(k)} style={{ ...S.btnGhost, textAlign: "left", background: ativo ? C.grafite : "transparent", borderColor: ativo ? C.bordaForte : "#2f5558" }}>{label}</button>
             ); })}
+            <BotaoAbrirConteudo user={user} variante="menu" />
             <button aria-expanded={maisAberto || emMais} onClick={() => setMaisAberto((v) => !v)} style={{ ...S.btnGhost, textAlign: "left", background: "transparent", borderColor: "#2f5558", color: C.cinza }}>{(maisAberto || emMais) ? "▾ Mais" : "▸ Mais"}</button>
             {(maisAberto || emMais) && MAIS_TELAS.map(([k, label]) => (
               <button key={k} onClick={() => setTela(k)} style={{ ...S.btnGhost, textAlign: "left", fontSize: 13, background: tela === k ? C.grafite : "transparent", borderColor: tela === k ? C.bordaForte : "#2f5558" }}>{label}</button>
@@ -6926,6 +6964,7 @@ function AppInterno() {
           {user.papel === "gestor" && (
             <button type="button" role="menuitem" className={tela === "gestor" ? "ativo" : ""} onClick={() => { setTela("gestor"); setMaisAberto(false); }}>Painel do gestor</button>
           )}
+          <BotaoAbrirConteudo user={user} variante="mais" />
           {MAIS_TELAS.map(([k, label]) => (
             <button key={k} type="button" role="menuitem" className={tela === k ? "ativo" : ""} onClick={() => { setTela(k); setMaisAberto(false); }}>{label}</button>
           ))}
@@ -7396,17 +7435,77 @@ function RelogioVivo() {
    um dia na semana remonta a pilha entrada/intervalo/saida/fechado com anel
    de progresso e selo do estado real. Somente leitura, abaixo do botao de
    bater ponto: utilidade primeiro, cena sem atrapalhar a batida. */
+/* Botao de unificacao Ponto -> Renovar Conteudo (Cleiton 24/12 23:15):
+   aparece SOMENTE para gestor/admin pelo papel real; funcionario, papel
+   desconhecido, carregando ou erro nao renderizam nada (fail-closed, nao e
+   CSS escondendo). Mesma aba, sem compartilhar sessao/token: o outro app
+   pode pedir login de novo, e o texto avisa isso. */
+function BotaoAbrirConteudo({ user, variante }) {
+  if (!podeAbrirConteudo(user)) return null;
+  return (
+    <a className={"pr-abrir-conteudo pr-abrir-conteudo-" + (variante || "menu")} href={URL_RENOVAR_CONTEUDO}>
+      <span>Abrir Renovar Conteúdo</span>
+      <small>Pode pedir login de novo</small>
+    </a>
+  );
+}
+
+/* Inclinacao do cartao Hoje no toque/arrasto e no mouse. Nunca luta com o
+   botao de bater ponto nem com campo/link (alvo interativo = nao inclina),
+   nao bloqueia a rolagem vertical (touch-action: pan-y no CSS; rolar gera
+   pointercancel e o cartao volta suave) e respeita reduced-motion. */
+function aplicarInclinacaoCartao(e) {
+  const el = e.currentTarget;
+  if (e.target && e.target.closest && e.target.closest("button,a,input,select,textarea,summary,[role='button']")) return;
+  if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (e.type === "pointermove" && e.pointerType !== "mouse" && !e.buttons) return;
+  const r = el.getBoundingClientRect();
+  const inc = inclinacaoToque(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+  if (!inc) return;
+  el.classList.add("pr-inclinando");
+  el.style.setProperty("--pr-rx", inc.rx + "deg");
+  el.style.setProperty("--pr-ry", inc.ry + "deg");
+  el.style.setProperty("--pr-luz-x", inc.luzX + "%");
+}
+function soltarInclinacaoCartao(e) {
+  const el = e.currentTarget;
+  el.classList.remove("pr-inclinando");
+  el.style.setProperty("--pr-rx", "0deg");
+  el.style.setProperty("--pr-ry", "0deg");
+}
+
+/* Cena do dia que FUNCIONA no toque: monta camada a camada quando entra na
+   tela (IntersectionObserver, uma vez por dia) e cada etapa e um botao
+   grande: tocar encaixa ate aquela parte e separa as seguintes, com o
+   progresso em palavras ("Passo 2 de 4 — pausa") e a palavra do capitulo
+   trocando. O selo de cada camada continua sendo o estado real do dia;
+   tocar so muda a leitura, nao grava nem inventa marcacao. O pacote so
+   fecha em dia completo e no ultimo passo. */
 function CenaDiaPonto({ dia, nomeEstado }) {
   const cena = cenaDiaPonto(dia);
   const graus = Math.round(cena.progresso * 360);
+  const [passo, setPasso] = useState(() => passoInicialCena(cena));
+  const [tocou, setTocou] = useState(false);
+  const [montar, setMontar] = useState(false);
+  const raizRef = useRef(null);
+  useEffect(() => {
+    const el = raizRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setMontar(true); return; }
+    const obs = new IntersectionObserver((entradas) => {
+      if (entradas.some((en) => en.isIntersecting)) { setMontar(true); obs.disconnect(); }
+    }, { threshold: 0.3 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const etapaAtual = cena.etapas[passo] || cena.etapas[0];
   return (
-    <div className="pr-cena-dia" data-cena-dia key={dia.data + "-" + dia.estado + "-" + dia.quantidade}
+    <div ref={raizRef} className={"pr-cena-dia" + (montar ? " montar" : "") + (tocou ? " tocou" : "")} data-cena-dia
       aria-label={"Cena do dia: " + nomeEstado}>
-      <div className="pr-cena-dia-palavra" aria-hidden="true">{dia.rotulo}</div>
+      <div key={"palavra-" + passo} className="pr-cena-dia-palavra" aria-hidden="true">{etapaAtual.nome}</div>
       <div className="pr-cena-dia-topo">
         <div>
           <div className="pr-cena-dia-eyebrow">Como foi o dia, passo a passo</div>
-          <div className="pr-cena-dia-titulo">{nomeEstado}</div>
+          <div key={"titulo-" + passo} className="pr-cena-dia-titulo">{nomeEstado}</div>
         </div>
         <div className="pr-cena-dia-anel" role="img"
           aria-label={cena.feitas + " de 4 partes do dia prontas"}
@@ -7414,17 +7513,28 @@ function CenaDiaPonto({ dia, nomeEstado }) {
           <span>{cena.feitas} de 4</span>
         </div>
       </div>
+      <div className="pr-cena-progresso" aria-live="polite">
+        <b>{textoPassoCena(cena, passo)}</b>
+        <span>Toque numa parte para montar o dia</span>
+        <span className="pr-cena-progresso-barra" aria-hidden="true">
+          {cena.etapas.map((e, i) => <i key={e.id} className={i <= passo ? "cheio" : ""} />)}
+        </span>
+      </div>
       <div className="pr-cena-dia-pilha">
         {cena.etapas.map((e, i) => (
-          <div key={e.id} className={"pr-cena-camada estado-" + e.estado} style={{ "--i": i }}>
+          <button key={e.id} type="button" aria-pressed={passo === i}
+            aria-label={"Passo " + (i + 1) + " de 4: " + e.nome + ". " + e.detalhe}
+            onClick={() => { setPasso(i); setTocou(true); setMontar(true); }}
+            className={"pr-cena-camada estado-" + e.estado + (i <= passo ? " encaixada" : " separada") + (i === passo ? " passo-atual" : "")}
+            style={{ "--i": i }}>
             <span className="pr-cena-camada-numero">{e.numero}</span>
             <span className="pr-cena-camada-texto"><b>{e.nome}</b><small>{e.detalhe}</small></span>
             <span className="pr-cena-camada-selo">
               {e.estado === "feito" ? "✓ pronto" : e.estado === "atual" ? "agora" : e.estado === "alerta" ? "faltou" : e.estado === "previsto" ? "ainda não" : "esperando"}
             </span>
-          </div>
+          </button>
         ))}
-        <div className={"pr-cena-pacote" + (dia.estado === "completo" ? " fechado" : "")} aria-hidden="true">
+        <div className={"pr-cena-pacote" + (dia.estado === "completo" && passo === 3 ? " fechado" : "")} aria-hidden="true">
           <span className="pr-cena-pacote-tampa" />
           <b>{cena.selo}</b>
           <small>entrada · pausa · saída</small>
@@ -7478,7 +7588,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
           );
         })}
       </div>
-      <CenaDiaPonto dia={dia} nomeEstado={nomeEstado[dia.estado]} />
+      <CenaDiaPonto key={dia.data} dia={dia} nomeEstado={nomeEstado[dia.estado]} />
       <div aria-live="polite" style={{ marginTop: 14, background: "rgba(255,255,255,0.03)", border: "1px solid " + C.borda, borderLeft: "3px solid " + corEstado(dia), borderRadius: 14, padding: "12px 14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
           <b style={{ fontSize: 14 }}>{dataLonga.charAt(0).toUpperCase() + dataLonga.slice(1)}{dia.ehHoje ? " · hoje" : ""}</b>
@@ -7614,7 +7724,10 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
         </div>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16, marginTop: 14 }}>
-        <div className="pr-ponto-card" style={{ ...S.card, textAlign: "center", padding: 22 }}>
+        <div className="pr-ponto-card" style={{ ...S.card, textAlign: "center", padding: 22 }}
+          onPointerDown={aplicarInclinacaoCartao} onPointerMove={aplicarInclinacaoCartao}
+          onPointerUp={soltarInclinacaoCartao} onPointerCancel={soltarInclinacaoCartao}
+          onPointerLeave={soltarInclinacaoCartao}>
           <RelogioVivo />
           {!fluxoPonto && (
             <div>
@@ -7645,6 +7758,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
               >
                 {batidaRecente ? `Aguarde ${batidaRecente}s` : rotuloBatida}
               </button>
+              <p aria-hidden="true" style={{ fontSize: 11.5, color: C.cinza, margin: "10px 0 0" }}>Toque e arraste o cartão de leve para inclinar</p>
               {avisoLanche && (
                 <div role="alert" style={{ marginTop: 14, background: "#3A1A1A", border: "1px solid " + C.vermelho, borderRadius: 10, padding: 12, textAlign: "left" }}>
                   <div style={{ color: C.branco, fontWeight: 700, fontSize: 13.5 }}>Ponto registrado — lembrete do lanche</div>
@@ -7680,7 +7794,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
             </div>
           )}
           {fluxoPonto === "comprovante" && comprovante && (
-            <div style={{ marginTop: 20, background: C.grafite, borderRadius: 12, padding: 18, textAlign: "left" }}>
+            <div className="pr-comprovante" style={{ marginTop: 20, background: C.grafite, borderRadius: 12, padding: 18, textAlign: "left" }}>
               <div className="pr-sucesso" role="status" style={{ ...S.display, color: comprovante.pendente ? C.dourado : C.verde, fontSize: 20, lineHeight: 1.3 }}>
                 {comprovante.pendente ? "⏳ Ponto guardado no celular" : "✓ Pronto! Ponto batido às " + fmtHora(comprovante.ts)}
               </div>

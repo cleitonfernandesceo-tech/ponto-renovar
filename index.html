@@ -357,12 +357,12 @@ body{font-size:15px;line-height:1.5}
 .pr-ponto-card{animation:prSobe .25s ease-out backwards}
 [data-proximo-passo]{animation:prSobe .45s cubic-bezier(.2,.7,.25,1) .07s backwards}
 [data-sua-semana]{animation:prSobe .3s ease-out backwards}
-/* Toque sem hover: profundidade estatica, sem tilt. */
+/* Toque sem hover: profundidade MANTIDA (correcao 24/12 23:15 — antes
+   este bloco zerava o transform e o Cleiton nao via 3D nenhum no celular).
+   O cartao inclina pelo toque via --pr-rx/--pr-ry; em repouso fica plano
+   com as camadas de sombra/luz. */
 @media (hover:none){
-  .pr-ponto-card{transform:none}
-  .pr-relogio,.pr-anel,.pr-login-card h1{transform:none}
-  .pr-ponto-card button:not(:disabled){transform:none}
-  .pr-ponto-card button:not(:disabled):active{transform:translateY(2px) scale(.99)}
+  .pr-ponto-card button:not(:disabled):active{transform:translateZ(10px) translateY(2px) scale(.99)}
 }
 @media (prefers-reduced-motion:reduce){
   .pr-ponto-card,[data-proximo-passo],[data-sua-semana],.pr-login-card,.pr-login::before{animation:none !important}
@@ -436,7 +436,8 @@ body{font-size:15px;line-height:1.5}
 .estado-atual .pr-cena-camada-selo{background:#FF5A1F;border-color:#FF5A1F;color:#1A0E06}
 .estado-alerta .pr-cena-camada-selo{border-color:rgba(255,107,107,.8);color:#FFC4C4}
 @keyframes prCenaEncaixa{
-  from{opacity:0;transform:perspective(1000px) translate3d(0,-46px,-70px) rotateX(20deg) rotateZ(-1.4deg)}
+  from{opacity:.15;transform:perspective(1000px) translate3d(0,-42px,-120px) rotateX(34deg) rotateZ(-2.4deg) scale(.96)}
+  65%{opacity:1;transform:perspective(1000px) translate3d(0,4px,12px) rotateX(1deg) rotateZ(.4deg)}
   to{opacity:1;transform:perspective(1000px) rotateX(5deg) translateZ(calc(var(--i)*7px))}
 }
 .pr-cena-pacote{
@@ -533,6 +534,84 @@ body{font-size:15px;line-height:1.5}
 @keyframes prSucesso{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .pr-sucesso{animation:prSucesso .35s ease-out 1 backwards}
 @media (prefers-reduced-motion:reduce){.pr-sucesso{animation:none !important}.pr-skip{transition:none}}
+
+
+/* =====================================================================
+   EFEITO-3D-TOQUE-UNIFICACAO-GESTOR-20261224-2315 (Cleiton 24/12 23:15:
+   "os efeitos 3d nao estao funcionando, pode deixar mais legal inspirado
+   nos da tabacaria, hamburger e do link"). Diagnostico: o bloco
+   hover:none acima zerava o 3D no celular e o tilt nao tinha JS. Agora:
+   cartao Hoje inclina no toque/arrasto com luz seguindo o dedo (rolagem
+   vertical livre, pan-y), cena do dia monta camada a camada ao entrar na
+   tela e a cada toque numa etapa (separada -> encaixada, 380-450ms),
+   progresso em palavras, palavra do capitulo troca com mascara rapida,
+   pacote fecha so dia completo no ultimo passo, sucesso encaixa em
+   420ms sem atrasar o registro. Sem som, sem scroll sequestrado, sem
+   marquee, sem texto invisivel. Reduced-motion: tudo estatico e legivel.
+   ===================================================================== */
+.pr-ponto-card{touch-action:pan-y;cursor:grab}
+.pr-ponto-card.pr-inclinando{transition:transform .08s linear,box-shadow .2s ease;cursor:grabbing;will-change:transform}
+.pr-ponto-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s ease;
+  background:radial-gradient(55% 42% at var(--pr-luz-x,50%) 12%,rgba(127,209,192,.26),transparent 65%);
+}
+.pr-ponto-card.pr-inclinando::after{opacity:1}
+.pr-cena-progresso{position:relative;z-index:2;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pr-cena-progresso b{font-size:15px;color:#fff}
+.pr-cena-progresso>span{font-size:12px;color:rgba(232,244,244,.78)}
+.pr-cena-progresso-barra{display:flex;gap:4px;flex:1 1 90px;min-width:90px}
+.pr-cena-progresso-barra i{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.14);transition:background .3s ease,transform .3s ease}
+.pr-cena-progresso-barra i.cheio{background:linear-gradient(90deg,#006766,#7FD1C0);transform:translateY(-1px)}
+button.pr-cena-camada{
+  width:100%;min-height:60px;font:inherit;color:#E8F4F4;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform .38s cubic-bezier(.16,.84,.24,1),opacity .3s ease,border-color .25s ease,box-shadow .3s ease;
+}
+.pr-cena-camada{animation:none}
+.pr-cena-dia.montar .pr-cena-camada.encaixada{animation:prCenaEncaixa .45s cubic-bezier(.16,.84,.24,1) backwards;animation-delay:calc(var(--i)*80ms)}
+.pr-cena-dia.tocou .pr-cena-camada.encaixada{animation-delay:0ms}
+.pr-cena-camada.separada{
+  transform:perspective(1000px) translate3d(0,10px,-52px) rotateX(15deg) rotateZ(.9deg);
+  opacity:.52;filter:saturate(.45);
+}
+.pr-cena-camada.passo-atual{
+  border-color:rgba(255,90,31,.95);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 26px 42px -20px rgba(0,0,0,.95),0 0 0 1px rgba(255,90,31,.35);
+}
+button.pr-cena-camada:active{transform:perspective(1000px) translate3d(0,2px,-8px) rotateX(7deg) scale(.99)}
+button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px}
+.pr-cena-dia-titulo{animation:prMascaraTitulo .38s cubic-bezier(.16,.84,.24,1) backwards}
+@keyframes prMascaraTitulo{from{clip-path:inset(0 100% 0 0);transform:translateY(8px)}to{clip-path:inset(0 0 0 0);transform:none}}
+.pr-cena-dia-palavra{animation:prPalavraTroca .38s cubic-bezier(.16,.84,.24,1) backwards}
+@keyframes prPalavraTroca{from{opacity:0;transform:translate3d(26px,-10px,0) rotateZ(2deg)}to{opacity:1;transform:none}}
+.pr-semana-dias button:active{transform:perspective(700px) translate3d(0,2px,-6px) scale(.96)}
+.pr-comprovante{animation:prEncaixaSucesso .42s cubic-bezier(.16,.84,.24,1) backwards;transform-origin:50% 0}
+@keyframes prEncaixaSucesso{
+  from{opacity:0;transform:perspective(900px) translate3d(0,-26px,-70px) rotateX(22deg) scale(.97)}
+  65%{opacity:1;transform:perspective(900px) translate3d(0,3px,8px) rotateX(-2deg)}
+  to{opacity:1;transform:none}
+}
+/* Botao de unificacao (so gestor renderiza; ver BotaoAbrirConteudo) */
+.pr-abrir-conteudo{
+  display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:56px;
+  padding:10px 14px;border-radius:14px;text-decoration:none;color:#fff;
+  background:linear-gradient(140deg,#006766,#0a3d3e);border:1px solid rgba(127,209,192,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 16px 30px -16px rgba(0,103,102,.85);
+  font-weight:800;font-size:15px;line-height:1.25;box-sizing:border-box;
+  transition:transform .25s cubic-bezier(.16,.84,.24,1),box-shadow .25s ease;
+}
+.pr-abrir-conteudo small{font-size:11.5px;font-weight:600;color:rgba(232,244,244,.82)}
+.pr-abrir-conteudo:active{transform:translateY(2px) scale(.99)}
+.pr-abrir-conteudo:focus-visible{outline:3px solid #FFB38A;outline-offset:2px}
+.pr-abrir-conteudo-menu{margin:4px 0}
+.pr-mobile-mais .pr-abrir-conteudo-mais{grid-column:1/-1;min-height:60px}
+@media (prefers-reduced-motion:reduce){
+  .pr-ponto-card.pr-inclinando,.pr-ponto-card::after,.pr-cena-camada,.pr-cena-progresso-barra i,
+  .pr-abrir-conteudo{transition:none !important}
+  .pr-ponto-card,.pr-cena-camada.separada,button.pr-cena-camada:active{transform:none !important}
+  .pr-cena-camada.separada{opacity:.85;filter:none}
+  .pr-cena-dia.montar .pr-cena-camada.encaixada,.pr-cena-dia-titulo,.pr-cena-dia-palavra,.pr-comprovante{animation:none !important}
+}
 
 /* --- impressao de relatorio: papel branco e sem botoes --- */
 @media print{
@@ -3386,6 +3465,46 @@ function cenaDiaPonto(dia) {
     selo,
     alerta: !!d.alerta
   };
+}
+
+/* EFEITO-3D-TOQUE-UNIFICACAO-GESTOR-20261224-2315 (Cleiton 24/12 23:15:
+   "os efeitos 3d nao estao funcionando"). Causa provada no codigo anterior:
+   (1) @media (hover:none) zerava o transform do cartao/relogio/botao, ou
+   seja, no celular o 3D era desligado por regra; (2) as variaveis
+   --pr-rx/--pr-ry do tilt nunca eram escritas por JS, entao nem no desktop
+   o cartao inclinava; (3) a cena do dia animava uma vez na montagem, antes
+   da pessoa rolar ate ela, com rotateX de 5 graus. Correcao: inclinacao por
+   toque/arrasto (touch-action pan-y, rolagem vertical livre), cena que monta
+   ao entrar na tela e a cada toque numa etapa, e botao de unificacao
+   Ponto -> Renovar Conteudo somente para gestor/admin (fail-closed). */
+const URL_RENOVAR_CONTEUDO = "https://renovar-conteudo.pages.dev/";
+function podeAbrirConteudo(user) {
+  return !!user && (user.papel === "gestor" || user.papel === "admin");
+}
+function inclinacaoToque(x, y, largura, altura) {
+  const nums = [x, y, largura, altura].map(Number);
+  if (nums.some(n => !Number.isFinite(n)) || largura <= 0 || altura <= 0) return null;
+  const px = Math.min(1, Math.max(0, x / largura));
+  const py = Math.min(1, Math.max(0, y / altura));
+  const r2d = n => Math.round(n * 100) / 100;
+  return {
+    rx: r2d((0.5 - py) * 12),
+    ry: r2d((px - 0.5) * 16),
+    luzX: Math.round(px * 100)
+  };
+}
+function passoInicialCena(cena) {
+  const etapas = cena && Array.isArray(cena.etapas) ? cena.etapas : [];
+  const atual = etapas.findIndex(e => e && (e.estado === "atual" || e.estado === "alerta"));
+  if (atual >= 0) return Math.min(3, atual);
+  const feitas = Number(cena && cena.feitas) || 0;
+  return Math.min(3, Math.max(0, feitas - 1));
+}
+function textoPassoCena(cena, passo) {
+  const etapas = cena && Array.isArray(cena.etapas) ? cena.etapas : [];
+  const p = Math.min(3, Math.max(0, Number(passo) || 0));
+  const nome = etapas[p] && etapas[p].nome || "dia";
+  return "Passo " + (p + 1) + " de 4 — " + nome.charAt(0).toLowerCase() + nome.slice(1);
 }
 
 /* ---------- correcao de marcacao (Portaria 671/2021) ----------------------
@@ -11166,6 +11285,9 @@ function AppInterno() {
         borderColor: ativo ? C.bordaForte : "#2f5558"
       }
     }, label);
+  }), /*#__PURE__*/React.createElement(BotaoAbrirConteudo, {
+    user: user,
+    variante: "menu"
   }), /*#__PURE__*/React.createElement("button", {
     "aria-expanded": maisAberto || emMais,
     onClick: () => setMaisAberto(v => !v),
@@ -11689,7 +11811,10 @@ function AppInterno() {
       setTela("gestor");
       setMaisAberto(false);
     }
-  }, "Painel do gestor"), MAIS_TELAS.map(([k, label]) => /*#__PURE__*/React.createElement("button", {
+  }, "Painel do gestor"), /*#__PURE__*/React.createElement(BotaoAbrirConteudo, {
+    user: user,
+    variante: "mais"
+  }), MAIS_TELAS.map(([k, label]) => /*#__PURE__*/React.createElement("button", {
     key: k,
     type: "button",
     role: "menuitem",
@@ -12962,25 +13087,96 @@ function RelogioVivo() {
    um dia na semana remonta a pilha entrada/intervalo/saida/fechado com anel
    de progresso e selo do estado real. Somente leitura, abaixo do botao de
    bater ponto: utilidade primeiro, cena sem atrapalhar a batida. */
+/* Botao de unificacao Ponto -> Renovar Conteudo (Cleiton 24/12 23:15):
+   aparece SOMENTE para gestor/admin pelo papel real; funcionario, papel
+   desconhecido, carregando ou erro nao renderizam nada (fail-closed, nao e
+   CSS escondendo). Mesma aba, sem compartilhar sessao/token: o outro app
+   pode pedir login de novo, e o texto avisa isso. */
+function BotaoAbrirConteudo({
+  user,
+  variante
+}) {
+  if (!podeAbrirConteudo(user)) return null;
+  return /*#__PURE__*/React.createElement("a", {
+    className: "pr-abrir-conteudo pr-abrir-conteudo-" + (variante || "menu"),
+    href: URL_RENOVAR_CONTEUDO
+  }, /*#__PURE__*/React.createElement("span", null, "Abrir Renovar Conte\xFAdo"), /*#__PURE__*/React.createElement("small", null, "Pode pedir login de novo"));
+}
+
+/* Inclinacao do cartao Hoje no toque/arrasto e no mouse. Nunca luta com o
+   botao de bater ponto nem com campo/link (alvo interativo = nao inclina),
+   nao bloqueia a rolagem vertical (touch-action: pan-y no CSS; rolar gera
+   pointercancel e o cartao volta suave) e respeita reduced-motion. */
+function aplicarInclinacaoCartao(e) {
+  const el = e.currentTarget;
+  if (e.target && e.target.closest && e.target.closest("button,a,input,select,textarea,summary,[role='button']")) return;
+  if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (e.type === "pointermove" && e.pointerType !== "mouse" && !e.buttons) return;
+  const r = el.getBoundingClientRect();
+  const inc = inclinacaoToque(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+  if (!inc) return;
+  el.classList.add("pr-inclinando");
+  el.style.setProperty("--pr-rx", inc.rx + "deg");
+  el.style.setProperty("--pr-ry", inc.ry + "deg");
+  el.style.setProperty("--pr-luz-x", inc.luzX + "%");
+}
+function soltarInclinacaoCartao(e) {
+  const el = e.currentTarget;
+  el.classList.remove("pr-inclinando");
+  el.style.setProperty("--pr-rx", "0deg");
+  el.style.setProperty("--pr-ry", "0deg");
+}
+
+/* Cena do dia que FUNCIONA no toque: monta camada a camada quando entra na
+   tela (IntersectionObserver, uma vez por dia) e cada etapa e um botao
+   grande: tocar encaixa ate aquela parte e separa as seguintes, com o
+   progresso em palavras ("Passo 2 de 4 — pausa") e a palavra do capitulo
+   trocando. O selo de cada camada continua sendo o estado real do dia;
+   tocar so muda a leitura, nao grava nem inventa marcacao. O pacote so
+   fecha em dia completo e no ultimo passo. */
 function CenaDiaPonto({
   dia,
   nomeEstado
 }) {
   const cena = cenaDiaPonto(dia);
   const graus = Math.round(cena.progresso * 360);
+  const [passo, setPasso] = useState(() => passoInicialCena(cena));
+  const [tocou, setTocou] = useState(false);
+  const [montar, setMontar] = useState(false);
+  const raizRef = useRef(null);
+  useEffect(() => {
+    const el = raizRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setMontar(true);
+      return;
+    }
+    const obs = new IntersectionObserver(entradas => {
+      if (entradas.some(en => en.isIntersecting)) {
+        setMontar(true);
+        obs.disconnect();
+      }
+    }, {
+      threshold: 0.3
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const etapaAtual = cena.etapas[passo] || cena.etapas[0];
   return /*#__PURE__*/React.createElement("div", {
-    className: "pr-cena-dia",
+    ref: raizRef,
+    className: "pr-cena-dia" + (montar ? " montar" : "") + (tocou ? " tocou" : ""),
     "data-cena-dia": true,
-    key: dia.data + "-" + dia.estado + "-" + dia.quantidade,
     "aria-label": "Cena do dia: " + nomeEstado
   }, /*#__PURE__*/React.createElement("div", {
+    key: "palavra-" + passo,
     className: "pr-cena-dia-palavra",
     "aria-hidden": "true"
-  }, dia.rotulo), /*#__PURE__*/React.createElement("div", {
+  }, etapaAtual.nome), /*#__PURE__*/React.createElement("div", {
     className: "pr-cena-dia-topo"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "pr-cena-dia-eyebrow"
   }, "Como foi o dia, passo a passo"), /*#__PURE__*/React.createElement("div", {
+    key: "titulo-" + passo,
     className: "pr-cena-dia-titulo"
   }, nomeEstado)), /*#__PURE__*/React.createElement("div", {
     className: "pr-cena-dia-anel",
@@ -12990,10 +13186,27 @@ function CenaDiaPonto({
       background: "conic-gradient(#7FD1C0 " + graus + "deg, rgba(255,255,255,.12) " + graus + "deg)"
     }
   }, /*#__PURE__*/React.createElement("span", null, cena.feitas, " de 4"))), /*#__PURE__*/React.createElement("div", {
-    className: "pr-cena-dia-pilha"
-  }, cena.etapas.map((e, i) => /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-progresso",
+    "aria-live": "polite"
+  }, /*#__PURE__*/React.createElement("b", null, textoPassoCena(cena, passo)), /*#__PURE__*/React.createElement("span", null, "Toque numa parte para montar o dia"), /*#__PURE__*/React.createElement("span", {
+    className: "pr-cena-progresso-barra",
+    "aria-hidden": "true"
+  }, cena.etapas.map((e, i) => /*#__PURE__*/React.createElement("i", {
     key: e.id,
-    className: "pr-cena-camada estado-" + e.estado,
+    className: i <= passo ? "cheio" : ""
+  })))), /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-dia-pilha"
+  }, cena.etapas.map((e, i) => /*#__PURE__*/React.createElement("button", {
+    key: e.id,
+    type: "button",
+    "aria-pressed": passo === i,
+    "aria-label": "Passo " + (i + 1) + " de 4: " + e.nome + ". " + e.detalhe,
+    onClick: () => {
+      setPasso(i);
+      setTocou(true);
+      setMontar(true);
+    },
+    className: "pr-cena-camada estado-" + e.estado + (i <= passo ? " encaixada" : " separada") + (i === passo ? " passo-atual" : ""),
     style: {
       "--i": i
     }
@@ -13004,7 +13217,7 @@ function CenaDiaPonto({
   }, /*#__PURE__*/React.createElement("b", null, e.nome), /*#__PURE__*/React.createElement("small", null, e.detalhe)), /*#__PURE__*/React.createElement("span", {
     className: "pr-cena-camada-selo"
   }, e.estado === "feito" ? "✓ pronto" : e.estado === "atual" ? "agora" : e.estado === "alerta" ? "faltou" : e.estado === "previsto" ? "ainda não" : "esperando"))), /*#__PURE__*/React.createElement("div", {
-    className: "pr-cena-pacote" + (dia.estado === "completo" ? " fechado" : ""),
+    className: "pr-cena-pacote" + (dia.estado === "completo" && passo === 3 ? " fechado" : ""),
     "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("span", {
     className: "pr-cena-pacote-tampa"
@@ -13164,6 +13377,7 @@ function CartaoSuaSemana({
       }
     }, d.quantidade ? d.quantidade + (d.quantidade === 1 ? " batida" : " batidas") : "sem batida"));
   })), /*#__PURE__*/React.createElement(CenaDiaPonto, {
+    key: dia.data,
     dia: dia,
     nomeEstado: nomeEstado[dia.estado]
   }), /*#__PURE__*/React.createElement("div", {
@@ -13508,7 +13722,12 @@ function TelaPonto({
       ...S.card,
       textAlign: "center",
       padding: 22
-    }
+    },
+    onPointerDown: aplicarInclinacaoCartao,
+    onPointerMove: aplicarInclinacaoCartao,
+    onPointerUp: soltarInclinacaoCartao,
+    onPointerCancel: soltarInclinacaoCartao,
+    onPointerLeave: soltarInclinacaoCartao
   }, /*#__PURE__*/React.createElement(RelogioVivo, null), !fluxoPonto && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btn,
@@ -13531,7 +13750,14 @@ function TelaPonto({
     onMouseDown: e => !batidaRecente && e.currentTarget.style.setProperty('transform', 'scale(0.96)'),
     onMouseUp: e => !batidaRecente && e.currentTarget.style.setProperty('transform', 'scale(1)'),
     onMouseLeave: e => !batidaRecente && e.currentTarget.style.setProperty('transform', 'scale(1)')
-  }, batidaRecente ? `Aguarde ${batidaRecente}s` : rotuloBatida), avisoLanche && /*#__PURE__*/React.createElement("div", {
+  }, batidaRecente ? `Aguarde ${batidaRecente}s` : rotuloBatida), /*#__PURE__*/React.createElement("p", {
+    "aria-hidden": "true",
+    style: {
+      fontSize: 11.5,
+      color: C.cinza,
+      margin: "10px 0 0"
+    }
+  }, "Toque e arraste o cart\xE3o de leve para inclinar"), avisoLanche && /*#__PURE__*/React.createElement("div", {
     role: "alert",
     style: {
       marginTop: 14,
@@ -13613,6 +13839,7 @@ function TelaPonto({
     token: token,
     demo: demo
   })), fluxoPonto === "comprovante" && comprovante && /*#__PURE__*/React.createElement("div", {
+    className: "pr-comprovante",
     style: {
       marginTop: 20,
       background: C.grafite,
@@ -27065,7 +27292,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.12.25-4';
+window.__APP_VERSAO = '2026.12.25-5';
 (function () {
   var instalado = false;
   try {

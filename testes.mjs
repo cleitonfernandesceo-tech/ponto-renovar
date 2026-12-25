@@ -40,6 +40,7 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   nomeArquivoSeguro, FOTO_PERFIL, validarFotoPerfil, caminhoFotoPerfil, fotoPathValido, fmtData, dataLocal, addMeses, GEO_MOTIVOS, codigoGeoParaMotivo,\n  alertasConformidade, produtivasDoDia, CONF,
   agendaRH, urgenciaAgenda, prazoEmPalavras, AGENDA_JANELA_DIAS, legendaLembretes, telaInicial,
   resumoBancoSemana, diagnosticoPush, resumoSemanaPonto, proximoPassoPonto, cenaDiaPonto,
+  URL_RENOVAR_CONTEUDO, podeAbrirConteudo, inclinacaoToque, passoInicialCena, textoPassoCena,
   custoDaEquipe, REGIMES_EMPRESA, STATUS_CANDIDATO, TIPOS_DOCUMENTO, DOCS_ADMISSAO, STATUS_EXAME,
   sortearAnjos, anjoPeriodoPadrao, ANJO_DIAS_PADRAO,
   numerosDoMes, compAnterior, compExtenso, ataNova, participantesDoDia, combinadosDaReuniao,
@@ -1696,6 +1697,57 @@ secao("Sua semana e próximo passo (somente leitura)");
   t("mobile polegar: alvos grandes e conteudo fora de tras da barra", htmlSemana.includes(".pr-mobile-nav button{min-height:56px") && htmlSemana.includes("calc(112px + env(safe-area-inset-bottom") && htmlSemana.includes(".perfil>button{width:auto !important;min-height:48px") && htmlSemana.includes("#root>div{animation:prSobe .25s ease backwards}") && !htmlSemana.includes("#root>div{animation:prSobe .25s ease both}"));
   t("leigo: cena curta (450ms) e fade do cartao 250ms nao atrasam o toque", htmlSemana.includes("animation:prCenaEncaixa .45s") && htmlSemana.includes(".pr-ponto-card{animation:prSobe .25s"));
   t("css: input 16px tambem no desktop e reduced-motion completo", htmlSemana.includes("select,textarea{font-size:16px}") && htmlSemana.includes("animation-iteration-count:1 !important"));
+  // ---------- 3D que funciona no toque + unificacao so gestor (24/12 23:15) ----------
+  t("unificacao: gestor e admin veem o botao", m.podeAbrirConteudo({ papel: "gestor" }) && m.podeAbrirConteudo({ papel: "admin" }));
+  t("unificacao: funcionario nao ve", !m.podeAbrirConteudo({ papel: "colaborador" }));
+  t("unificacao: papel ausente/desconhecido/carregando nao ve (fail-closed)",
+    !m.podeAbrirConteudo(null) && !m.podeAbrirConteudo(undefined) && !m.podeAbrirConteudo({}) &&
+    !m.podeAbrirConteudo({ papel: "desconhecido" }) && !m.podeAbrirConteudo({ papel: "" }) && !m.podeAbrirConteudo("gestor"));
+  t("unificacao: href certo, mesma aba, aviso de login, sem token na URL",
+    m.URL_RENOVAR_CONTEUDO === "https://renovar-conteudo.pages.dev/" &&
+    src.includes("Abrir Renovar Conteúdo") && src.includes("Pode pedir login de novo") &&
+    src.includes("href={URL_RENOVAR_CONTEUDO}") && !src.includes("renovar-conteudo.pages.dev/?") &&
+    src.includes("if (!podeAbrirConteudo(user)) return null;"));
+  t("unificacao: botao no menu desktop e no Mais do celular (polegar)",
+    src.includes('<BotaoAbrirConteudo user={user} variante="menu" />') &&
+    src.includes('<BotaoAbrirConteudo user={user} variante="mais" />') &&
+    htmlSemana.includes(".pr-mobile-mais .pr-abrir-conteudo-mais{grid-column:1/-1;min-height:60px}"));
+  const incCentro = m.inclinacaoToque(150, 100, 300, 200);
+  t("tilt toque: centro fica plano", incCentro.rx === 0 && incCentro.ry === 0 && incCentro.luzX === 50);
+  const incCanto = m.inclinacaoToque(300, 0, 300, 200);
+  t("tilt toque: canto inclina visivel e limitado (6/8 graus)", incCanto.rx === 6 && incCanto.ry === 8 && incCanto.luzX === 100);
+  const incFora = m.inclinacaoToque(9999, -9999, 300, 200);
+  t("tilt toque: fora do cartao satura sem exagerar", incFora.rx === 6 && incFora.ry === 8);
+  t("tilt toque: entrada invalida nao quebra", m.inclinacaoToque("x", 0, 300, 200) === null && m.inclinacaoToque(0, 0, 0, 200) === null);
+  t("tilt toque: JS escreve as variaveis e nao luta com o CTA",
+    src.includes('el.style.setProperty("--pr-rx"') && src.includes('el.style.setProperty("--pr-ry"') &&
+    src.includes('closest("button,a,input,select,textarea,summary') &&
+    src.includes("onPointerDown={aplicarInclinacaoCartao}") && src.includes("onPointerCancel={soltarInclinacaoCartao}"));
+  t("tilt toque: celular nao zera mais o 3D e rolagem vertical livre",
+    htmlSemana.includes("EFEITO-3D-TOQUE-UNIFICACAO-GESTOR-20261224-2315") &&
+    !htmlSemana.includes(".pr-ponto-card{transform:none}") &&
+    htmlSemana.includes(".pr-ponto-card{touch-action:pan-y;cursor:grab}") &&
+    htmlSemana.includes(".pr-ponto-card.pr-inclinando::after{opacity:1}"));
+  t("cena toque: passo inicial aponta a etapa atual/alerta ou a ultima feita",
+    m.passoInicialCena(cenaHoje) === 0 && m.passoInicialCena(cenaJornada) === 1 &&
+    m.passoInicialCena(cenaCompleta) === 3 && m.passoInicialCena(null) === 0);
+  t("cena toque: progresso em palavras passo a passo",
+    m.textoPassoCena(cenaJornada, 1) === "Passo 2 de 4 — pausa" &&
+    m.textoPassoCena(cenaCompleta, 3) === "Passo 4 de 4 — dia completo" &&
+    m.textoPassoCena(null, 99) === "Passo 4 de 4 — dia");
+  t("cena toque: etapa e botao grande, encaixa/separa e monta ao entrar na tela",
+    src.includes('className={"pr-cena-camada estado-" + e.estado + (i <= passo ? " encaixada" : " separada")') &&
+    src.includes("IntersectionObserver") && src.includes("aria-pressed={passo === i}") &&
+    htmlSemana.includes("button.pr-cena-camada{") && htmlSemana.includes("min-height:60px") &&
+    htmlSemana.includes(".pr-cena-dia.montar .pr-cena-camada.encaixada{animation:prCenaEncaixa .45s") &&
+    htmlSemana.includes(".pr-cena-camada.separada{"));
+  t("cena toque: pacote so fecha dia completo no ultimo passo",
+    src.includes('dia.estado === "completo" && passo === 3 ? " fechado"'));
+  t("sucesso: encaixe curto 420ms sem atrasar registro, reduced-motion estatico",
+    src.includes('className="pr-comprovante"') &&
+    htmlSemana.includes(".pr-comprovante{animation:prEncaixaSucesso .42s") &&
+    htmlSemana.includes(".pr-cena-dia.montar .pr-cena-camada.encaixada,.pr-cena-dia-titulo,.pr-cena-dia-palavra,.pr-comprovante{animation:none !important}") &&
+    htmlSemana.includes(".pr-cena-camada.separada{opacity:.85;filter:none}"));
 }
 
 console.log(`\n${"═".repeat(62)}`);
