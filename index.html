@@ -393,7 +393,7 @@ body{font-size:15px;line-height:1.5}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -18px 34px -24px rgba(0,0,0,.9),0 26px 48px -28px rgba(0,0,0,.9);
 }
 .pr-cena-dia-palavra{
-  position:absolute;z-index:0;right:6px;top:-8px;font-family:Oswald,Inter,sans-serif;
+  position:absolute;z-index:0;right:14px;top:12px;font-family:Oswald,Inter,sans-serif;
   font-size:40px;line-height:1;font-weight:700;letter-spacing:-.03em;text-transform:uppercase;
   color:transparent;-webkit-text-stroke:1px rgba(127,209,192,.16);pointer-events:none;
 }
@@ -777,6 +777,165 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
   .pr-detalhes>summary{color:#111}
   .pr-detalhes-corpo{color:#333}
 }
+/* =====================================================================
+   PONTO-VIDEOCLIP-SEM-BUG-3D-20261225-0034 + GAVETAS-ANTI-POLUICAO-20261225-0036
+   Cleiton 25/12 00:34 (Conteudo muito bom; Ponto melhorar, conferir bugs
+   3D, gostando de parecer videoclipe) e 00:36 (gavetas de botoes e de
+   informacoes contra poluicao visual). Cortes ritmados 350-550ms,
+   capitulo trocando, camera leve, luz 1 passagem atras do texto,
+   camadas encaixando com overshoot, pacote so com selo real. Tela limpa:
+   estado essencial + acao principal + proximo passo; secundario na gaveta
+   (baixo no celular, lateral no desktop). Sem som, sem rolagem
+   sequestrada, sem texto invisivel, sem movimento continuo competindo.
+   Bugs corrigidos aqui: capitulo cortado no topo, camada
+   separada apagada (.52/saturate .45/-52px), fio de luz sobre o texto
+   (z-index 3), larguras desalinhadas pelo translateZ de 7px, CTA sem
+   feedback de toque, relogio do login deslocado no reduced-motion.
+   ===================================================================== */
+/* Corte de aba: camera desliza 450ms (transform GPU; gaveta vai por portal, fixed nao prende) */
+.pr-corte-aba{position:relative;animation:prCorteAba .45s cubic-bezier(.16,.84,.24,1) backwards}
+.pr-corte-aba>*:not(.pr-capitulo-aba){position:relative;z-index:1}
+@keyframes prCorteAba{from{transform:translate3d(14px,0,0) scale(.995);opacity:.35}to{transform:none;opacity:1}}
+.pr-capitulo-aba{position:absolute;z-index:0;top:-4px;right:2px;pointer-events:none;
+  font-family:Oswald,Inter,sans-serif;font-size:30px;line-height:1;font-weight:700;
+  letter-spacing:.03em;text-transform:uppercase;color:transparent;
+  -webkit-text-stroke:1px rgba(127,209,192,.20);animation:prPalavraTroca .5s cubic-bezier(.2,1.2,.3,1) backwards}
+@media (max-width:820px){.pr-capitulo-aba{font-size:23px;top:0}}
+/* Camera leve dentro da cena + capitulo dentro da caixa, sem corte */
+.pr-videoclip-cena{animation:prCameraCena .55s cubic-bezier(.16,.84,.24,1) backwards}
+@keyframes prCameraCena{from{transform:scale(.985) translateY(7px)}to{transform:none}}
+.pr-cena-dia-palavra{top:12px;right:14px;max-width:72%;text-align:right;
+  font-size:clamp(24px,7vw,36px);-webkit-text-stroke:1px rgba(127,209,192,.15)}
+/* Luz atras do conteudo legivel, nunca lavando texto/botao */
+.pr-etapa4-fio{z-index:0}
+.pr-cena-dia-topo,.pr-cena-progresso,.pr-cena-dia-pilha,.pr-cena-nota-alerta{position:relative;z-index:2}
+.pr-ponto-card::before{z-index:0}
+.pr-ponto-card::after{background:radial-gradient(55% 42% at var(--pr-luz-x,50%) var(--pr-luz-y,18%),rgba(127,209,192,.26),transparent 65%)}
+.pr-ponto-card>*{position:relative;z-index:1}
+.pr-ponto-card{user-select:none;-webkit-user-select:none}
+.pr-ponto-card .pr-comprovante,.pr-ponto-card input{user-select:text;-webkit-user-select:text}
+/* Camadas alinhadas e separada legivel (profundidade sem apagar) */
+.pr-cena-camada{box-sizing:border-box;transform:perspective(1000px) rotateX(5deg) translateZ(calc(var(--i)*3px))}
+.pr-cena-camada.estado-aguardando,.pr-cena-camada.estado-previsto{opacity:.88;filter:saturate(.85)}
+.pr-cena-camada.separada{opacity:.84;filter:saturate(.88);
+  transform:perspective(1000px) translate3d(0,6px,-26px) rotateX(8deg) rotateZ(.5deg) scale(.99)}
+.pr-ponto-card button.pr-hoje-camada{transform:perspective(800px) rotateX(5deg) translateZ(calc(var(--i)*3px))}
+.pr-ponto-card button.pr-hoje-camada.separada{opacity:.84;filter:saturate(.88);
+  transform:perspective(800px) translate3d(0,5px,-22px) rotateX(8deg)}
+@keyframes prCenaEncaixa{
+  from{opacity:.25;transform:perspective(1000px) translate3d(-16px,-38px,-110px) rotateX(30deg) rotateY(-4deg) rotateZ(-2deg) scale(.97)}
+  65%{opacity:1;transform:perspective(1000px) translate3d(0,4px,10px) rotateX(1deg) rotateZ(.3deg)}
+  to{opacity:1;transform:perspective(1000px) rotateX(5deg) translateZ(calc(var(--i)*3px))}
+}
+/* CTA bater ponto: afunda no toque de verdade (CSS, sem inline/mouse-only) */
+.pr-ponto-card button.pr-cta-bater{transform:translateZ(26px);
+  transition:transform .09s ease,opacity .12s ease,box-shadow .12s ease;touch-action:manipulation}
+.pr-ponto-card button.pr-cta-bater:active:not(:disabled){transform:translateZ(10px) translateY(3px) scale(.97)}
+.pr-ponto-card button.pr-cta-bater.aguardando{transform:translateZ(14px) scale(.985)}
+/* Login: titulo com mascara rapida, relogio com marcas e segundos */
+.pr-login-titulo{animation:prMascaraTitulo .55s cubic-bezier(.2,1.2,.3,1) backwards}
+.pr-login-relogio-marca{position:absolute;inset:0;pointer-events:none}
+.pr-login-relogio-marca i{position:absolute;left:calc(50% - 1px);top:5px;width:2px;height:6px;
+  border-radius:999px;background:rgba(191,227,227,.55)}
+.pr-login-relogio-marca.marca-forte i{height:9px;width:3px;left:calc(50% - 1.5px);background:rgba(232,244,244,.9)}
+.pr-login-relogio-segundo{position:absolute;bottom:50%;left:calc(50% - .75px);width:1.5px;height:42%;
+  border-radius:999px;background:#FF5A1F;transform-origin:50% 100%}
+/* Semana: selo com simbolo do estado real, nunca circulo vazio de loading */
+.pr-semana-dia-selo{font-size:10.5px}
+/* ---------- Gavetas anti-poluicao ---------- */
+.pr-gaveta-botao{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
+  padding:12px 16px;border-radius:16px;cursor:pointer;text-align:left;color:#E8F4F4;font:inherit;
+  background:linear-gradient(140deg,rgba(0,103,102,.38),rgba(11,29,31,.94));
+  border:1px solid rgba(127,209,192,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 32px -20px rgba(0,0,0,.9);
+  transition:transform .25s cubic-bezier(.2,1.3,.3,1),border-color .2s ease;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.pr-gaveta-botao:active{transform:translate3d(1px,2px,0) scale(.99)}
+.pr-gaveta-botao:focus-visible{outline:3px solid #FFB38A;outline-offset:2px}
+.pr-gaveta-botao-icone{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;
+  background:rgba(127,209,192,.16);color:#7FD1C0;font-size:19px}
+.pr-gaveta-botao-texto{flex:1;min-width:0}
+.pr-gaveta-botao-texto b{display:block;font-size:16px;line-height:1.25}
+.pr-gaveta-botao-texto small{display:block;font-size:13px;color:#bfe3e3;line-height:1.4;margin-top:1px}
+.pr-gaveta-botao-seta{flex:0 0 auto;font-size:26px;line-height:1;color:#7FD1C0}
+.pr-gaveta-fundo{position:fixed;inset:0;z-index:190;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(2,12,13,.68);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  animation:prGavetaFundo .3s ease-out backwards}
+@keyframes prGavetaFundo{from{opacity:0}to{opacity:1}}
+.pr-gaveta-painel{position:relative;display:flex;flex-direction:column;width:100%;max-width:640px;
+  max-height:min(88dvh,88vh);box-sizing:border-box;color:#E8F4F4;
+  background:linear-gradient(165deg,#0B2427,#04181A 72%);
+  border:1px solid rgba(127,209,192,.38);border-bottom:0;border-radius:24px 24px 0 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 -24px 60px -18px rgba(0,0,0,.95);
+  padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));
+  animation:prGavetaSobe .42s cubic-bezier(.2,1.25,.3,1) backwards}
+@keyframes prGavetaSobe{
+  from{opacity:.4;transform:perspective(900px) translate3d(0,64px,-60px) rotateX(7deg)}
+  70%{opacity:1;transform:perspective(900px) translate3d(0,-4px,8px) rotateX(-1deg)}
+  to{opacity:1;transform:none}}
+.pr-gaveta-alca{flex:0 0 auto;width:52px;height:5px;border-radius:999px;margin:2px auto 10px;
+  background:rgba(191,227,227,.5)}
+.pr-gaveta-topo{flex:0 0 auto;display:flex;align-items:center;gap:12px}
+.pr-gaveta-titulo{flex:1;min-width:0;margin:0;font-family:Oswald,Inter,sans-serif;font-size:21px;
+  line-height:1.15;font-weight:700;color:#fff}
+.pr-gaveta-fechar{flex:0 0 auto;min-height:52px;padding:10px 16px;border-radius:14px;cursor:pointer;
+  border:1px solid rgba(127,209,192,.45);background:rgba(255,255,255,.06);color:#fff;
+  font:inherit;font-size:15px;font-weight:800;touch-action:manipulation}
+.pr-gaveta-fechar:active,.pr-gaveta-voltar:active,.pr-gaveta-item:active{transform:translateY(2px) scale(.99)}
+.pr-gaveta-fechar:focus-visible,.pr-gaveta-voltar:focus-visible,.pr-gaveta-item:focus-visible{
+  outline:3px solid #FFB38A;outline-offset:2px}
+.pr-gaveta-corpo{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;margin-top:14px;padding-right:2px}
+.pr-gaveta-corpo>*{animation:prMaisSobe .38s cubic-bezier(.2,1.3,.3,1) backwards}
+.pr-gaveta-voltar{flex:0 0 auto;width:100%;min-height:56px;margin-top:14px;border-radius:16px;cursor:pointer;
+  border:1px solid rgba(127,209,192,.5);background:#006766;color:#fff;
+  font:inherit;font-size:16px;font-weight:800;touch-action:manipulation}
+.pr-gaveta-grupo{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:#7FD1C0;padding:16px 4px 8px}
+.pr-gaveta-grupo:first-child{padding-top:2px}
+.pr-gaveta-item{display:flex;align-items:center;width:100%;min-height:56px;padding:12px 16px;margin-top:8px;
+  border-radius:14px;border:1px solid rgba(127,209,192,.28);background:rgba(255,255,255,.04);
+  color:#fff;font:inherit;font-size:15.5px;font-weight:700;text-align:left;cursor:pointer;
+  box-sizing:border-box;touch-action:manipulation;
+  animation:prMaisSobe .38s cubic-bezier(.2,1.3,.3,1) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.pr-gaveta-item.ativo{background:#006766}
+.pr-gaveta-corpo .pr-hub-card,.pr-gaveta-corpo .pr-abrir-conteudo{width:100%;box-sizing:border-box}
+.pr-gaveta-acao{min-height:56px}
+@media (min-width:821px){
+  .pr-gaveta-fundo{justify-content:flex-end;align-items:stretch}
+  .pr-gaveta-painel{width:min(460px,94vw);max-width:none;max-height:none;height:100dvh;
+    border-radius:24px 0 0 24px;border-bottom:1px solid rgba(127,209,192,.38);border-right:0;
+    padding-top:calc(14px + env(safe-area-inset-top,0px));
+    animation:prGavetaLateral .42s cubic-bezier(.2,1.25,.3,1) backwards}
+  @keyframes prGavetaLateral{
+    from{opacity:.4;transform:perspective(900px) translate3d(72px,0,-60px) rotateY(-7deg)}
+    70%{opacity:1;transform:perspective(900px) translate3d(-4px,0,8px) rotateY(1deg)}
+    to{opacity:1;transform:none}}
+  .pr-gaveta-alca{display:none}
+  /* No desktop o Mais mora na lateral agrupada; a gaveta do Mais e do celular */
+  .pr-mais-fundo{display:none}
+}
+@media (max-width:820px){
+  .pr-gaveta-fundo .pr-mobile-mais{display:flex;flex-direction:column;position:relative;
+    left:auto;right:auto;bottom:auto;z-index:auto;grid-template-columns:none;gap:0}
+  .pr-gaveta-fundo .pr-mobile-mais button{min-height:56px}
+  .pr-gaveta-fundo .pr-mobile-mais .pr-gaveta-fechar{min-height:52px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pr-corte-aba,.pr-capitulo-aba,.pr-videoclip-cena,.pr-login-titulo,
+  .pr-gaveta-fundo,.pr-gaveta-painel,.pr-gaveta-corpo>*,.pr-gaveta-item{animation:none !important}
+  .pr-gaveta-botao,.pr-gaveta-fechar,.pr-gaveta-voltar,.pr-gaveta-item,
+  .pr-ponto-card button.pr-cta-bater{transition:none !important}
+  .pr-login-relogio-camada,.pr-login-relogio-face{transform:none !important}
+  .pr-cena-camada.separada,.pr-ponto-card button.pr-hoje-camada.separada{opacity:.9;filter:none}
+}
+@media print{
+  .pr-gaveta-fundo{position:static;background:none;backdrop-filter:none}
+  .pr-gaveta-painel{position:static;max-height:none;box-shadow:none;border:0;color:#111;background:#fff}
+  .pr-gaveta-alca,.pr-gaveta-fechar,.pr-gaveta-voltar,.pr-gaveta-botao,.pr-capitulo-aba{display:none !important}
+  .pr-gaveta-corpo{overflow:visible}
+}
+
 </style>
 <script>
 /* Anti-clickjacking possível numa página estática: X-Frame-Options e CSP frame-ancestors
@@ -3646,21 +3805,53 @@ function inclinacaoToque(x, y, largura, altura) {
   return {
     rx: r2d((0.5 - py) * 12),
     ry: r2d((px - 0.5) * 16),
-    luzX: Math.round(px * 100)
+    luzX: Math.round(px * 100),
+    luzY: Math.round(py * 100)
   };
 }
 function passoInicialCena(cena) {
   const etapas = cena && Array.isArray(cena.etapas) ? cena.etapas : [];
+  if (!etapas.length) return 0;
   const atual = etapas.findIndex(e => e && (e.estado === "atual" || e.estado === "alerta"));
-  if (atual >= 0) return Math.min(3, atual);
+  if (atual >= 0) return Math.min(etapas.length - 1, atual);
   const feitas = Number(cena && cena.feitas) || 0;
-  return Math.min(3, Math.max(0, feitas - 1));
+  return Math.min(etapas.length - 1, Math.max(0, feitas - 1));
 }
 function textoPassoCena(cena, passo) {
   const etapas = cena && Array.isArray(cena.etapas) ? cena.etapas : [];
-  const p = Math.min(3, Math.max(0, Number(passo) || 0));
+  const total = etapas.length || 4;
+  const p = Math.min(total - 1, Math.max(0, Number(passo) || 0));
   const nome = etapas[p] && etapas[p].nome || "dia";
-  return "Passo " + (p + 1) + " de 4 — " + nome.charAt(0).toLowerCase() + nome.slice(1);
+  return "Passo " + (p + 1) + " de " + total + " — " + nome.charAt(0).toLowerCase() + nome.slice(1);
+}
+/* Rotulo curto do dia na semana pelo estado REAL (bug 25/12: folga, feriado e
+   dia futuro apareciam como "sem batida", acusando quem nao devia nada). */
+function rotuloDiaSemana(dia) {
+  if (!dia) return "";
+  if (dia.quantidade) return dia.quantidade + (dia.quantidade === 1 ? " batida" : " batidas");
+  return {
+    folga: "folga",
+    previsto: "ainda não",
+    aguardando: "bater hoje",
+    em_jornada: "trabalhando",
+    falta: "conferir",
+    falta_justificada: "avisada",
+    incompleto: "conferir",
+    sem_marcacao: "conferir",
+    completo: "completo"
+  }[dia.estado] || "conferir";
+}
+function simboloDiaSemana(dia) {
+  if (!dia) return "";
+  if (dia.estado === "completo") return "✓";
+  if (dia.alerta) return "!";
+  return {
+    folga: "–",
+    previsto: "·",
+    aguardando: "◔",
+    em_jornada: "◑",
+    falta_justificada: "–"
+  }[dia.estado] || "○";
 }
 
 /* EFEITO-PACOTE-ETAPA4-ESPALHADO-20261225-0012 (Cleiton 25/12 00:12: efeitos
@@ -11452,6 +11643,35 @@ function AppInterno() {
   const emPedidos = tela === "pedidos" || PEDIDOS_TELAS.some(([k]) => k === tela);
   const emMais = MAIS_TELAS.some(([k]) => k === tela);
   const menu = [["ponto", "Bater ponto"], ["espelho", "Meus horários"], ["pedidos", "Meus pedidos"], ["holerite", "Contracheque"], ...(user.papel === "gestor" ? [["gestor", "Painel do gestor"]] : [])];
+  const capituloAba = {
+    ponto: "Hoje",
+    espelho: "Horários",
+    pedidos: "Pedidos",
+    holerite: "Pagamento",
+    gestor: "Gestor",
+    justificar: "Pedidos",
+    atestados: "Pedidos",
+    ferias: "Pedidos",
+    banco: "Pedidos",
+    compras: "Pedidos",
+    cadastro: "Meu ponto",
+    premio: "Meu ponto",
+    game: "Meu ponto",
+    time: "Meu ponto",
+    feedback: "Ajuda",
+    lgpd: "Ajuda"
+  }[tela] || "Ponto Renovar";
+  const fecharMais = () => {
+    setMaisAberto(false);
+    setTimeout(() => {
+      const b = document.querySelector('.pr-mobile-nav button[aria-haspopup="dialog"]');
+      if (b) b.focus();
+    }, 0);
+  };
+  const irPara = k => {
+    setTela(k);
+    setMaisAberto(false);
+  };
   return /*#__PURE__*/React.createElement("div", {
     style: S.app
   }, /*#__PURE__*/React.createElement("a", {
@@ -11629,8 +11849,22 @@ function AppInterno() {
       borderColor: "#2f5558",
       color: C.cinza
     }
-  }, maisAberto || emMais ? "▾ Mais" : "▸ Mais"), (maisAberto || emMais) && MAIS_TELAS.map(([k, label]) => /*#__PURE__*/React.createElement("button", {
+  }, maisAberto || emMais ? "▾ Mais" : "▸ Mais"), (maisAberto || emMais) && MAIS_TELAS.map(([k, label], i) => /*#__PURE__*/React.createElement("span", {
     key: k,
+    style: {
+      display: "contents"
+    }
+  }, (i === 0 || i === 4) && /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
+    style: {
+      fontSize: 10.5,
+      fontWeight: 800,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
+      color: C.cinza,
+      padding: "8px 4px 0"
+    }
+  }, i === 0 ? "Meu ponto" : "Ajuda"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setTela(k),
     style: {
       ...S.btnGhost,
@@ -11639,7 +11873,7 @@ function AppInterno() {
       background: tela === k ? C.grafite : "transparent",
       borderColor: tela === k ? C.bordaForte : "#2f5558"
     }
-  }, label))), /*#__PURE__*/React.createElement("div", {
+  }, label)))), /*#__PURE__*/React.createElement("div", {
     className: "perfil",
     style: {
       marginTop: 26,
@@ -11916,13 +12150,21 @@ function AppInterno() {
       fontSize: 13,
       color: C.cinza
     }
-  }, "\u23F3 Salvando no banco\u2026"), PEDIDOS_TELAS.some(([k]) => k === tela) && /*#__PURE__*/React.createElement("button", {
+  }, "\u23F3 Salvando no banco\u2026"), /*#__PURE__*/React.createElement("div", {
+    key: tela,
+    className: "pr-corte-aba",
+    "data-videoclip": tela
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pr-capitulo-aba",
+    "aria-hidden": "true"
+  }, capituloAba), PEDIDOS_TELAS.some(([k]) => k === tela) && /*#__PURE__*/React.createElement("button", {
     className: "no-print",
     style: {
       ...S.btnGhost,
       marginBottom: 12,
       padding: "6px 12px",
-      fontSize: 12
+      fontSize: 12,
+      minHeight: 48
     },
     onClick: () => setTela("pedidos")
   }, "\u2190 Meus pedidos"), tela === "pedidos" && /*#__PURE__*/React.createElement(TelaPedidos, {
@@ -12131,44 +12373,83 @@ function AppInterno() {
         confirmarESocial
       }
     }
-  }))), maisAberto && /*#__PURE__*/React.createElement("div", {
-    className: "pr-mobile-mais pr-mais-etapa4 no-print",
-    role: "menu",
+  })))), maisAberto && /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-fundo pr-mais-fundo no-print",
+    "data-gaveta-aberta": "mais",
+    onMouseDown: e => {
+      if (e.target === e.currentTarget) fecharMais();
+    }
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "pr-gaveta-painel pr-mobile-mais pr-mais-etapa4",
+    role: "dialog",
+    "aria-modal": "true",
     "aria-label": "Mais op\xE7\xF5es",
-    "data-etapa4": "mais"
-  }, podeAbrirConteudo(user) && /*#__PURE__*/React.createElement("div", {
-    className: "pr-mais-hub-rotulo",
+    "data-etapa4": "mais",
+    "data-gaveta": "mais",
+    onKeyDown: e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        fecharMais();
+      } else prenderFocoGaveta(e, e.currentTarget);
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pr-gaveta-alca",
     "aria-hidden": "true"
-  }, "Seus apps \xB7 \xE1rea do gestor"), user.papel === "gestor" && /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-topo"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "pr-gaveta-titulo"
+  }, "Mais"), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    role: "menuitem",
+    className: "pr-gaveta-fechar",
+    autoFocus: true,
+    onClick: fecharMais,
+    "aria-label": "Fechar Mais"
+  }, "\u2715 Fechar")), /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-corpo"
+  }, user.papel === "gestor" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-grupo",
+    "aria-hidden": "true"
+  }, "Gestor"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
     className: "pr-hub-card" + (tela === "gestor" ? " ativo" : ""),
     style: {
       "--i": 0
     },
-    onClick: () => {
-      setTela("gestor");
-      setMaisAberto(false);
-    }
-  }, /*#__PURE__*/React.createElement("span", null, "Painel do gestor"), /*#__PURE__*/React.createElement("small", null, "Equipe, pedidos e folha")), /*#__PURE__*/React.createElement(BotaoAbrirConteudo, {
+    onClick: () => irPara("gestor")
+  }, /*#__PURE__*/React.createElement("span", null, "Painel do gestor"), /*#__PURE__*/React.createElement("small", null, "Equipe, pedidos e folha")), /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-grupo",
+    "aria-hidden": "true"
+  }, "Apps \xB7 \xE1rea do gestor"), /*#__PURE__*/React.createElement(BotaoAbrirConteudo, {
     user: user,
     variante: "mais"
-  }), MAIS_TELAS.map(([k, label], i) => /*#__PURE__*/React.createElement("button", {
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-grupo",
+    "aria-hidden": "true"
+  }, "Meu ponto"), MAIS_TELAS.slice(0, 4).map(([k, label], i) => /*#__PURE__*/React.createElement("button", {
     key: k,
     type: "button",
-    role: "menuitem",
-    className: tela === k ? "ativo" : "",
+    className: "pr-gaveta-item" + (tela === k ? " ativo" : ""),
     style: {
       "--i": i + 2
     },
-    onClick: () => {
-      setTela(k);
-      setMaisAberto(false);
-    }
-  }, label)), /*#__PURE__*/React.createElement("button", {
+    onClick: () => irPara(k)
+  }, label)), /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-grupo",
+    "aria-hidden": "true"
+  }, "Ajuda"), MAIS_TELAS.slice(4).map(([k, label], i) => /*#__PURE__*/React.createElement("button", {
+    key: k,
     type: "button",
-    onClick: () => setMaisAberto(false)
-  }, "Fechar")), /*#__PURE__*/React.createElement("nav", {
+    className: "pr-gaveta-item" + (tela === k ? " ativo" : ""),
+    style: {
+      "--i": i + 6
+    },
+    onClick: () => irPara(k)
+  }, label))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "pr-gaveta-voltar",
+    onClick: fecharMais
+  }, "\u2190 Voltar"))), /*#__PURE__*/React.createElement("nav", {
     className: "pr-mobile-nav no-print",
     "aria-label": "Menu principal do celular"
   }, /*#__PURE__*/React.createElement("button", {
@@ -12208,7 +12489,7 @@ function AppInterno() {
     type: "button",
     className: maisAberto || emMais || tela === "gestor" ? "ativo" : "",
     "aria-expanded": maisAberto,
-    "aria-haspopup": "menu",
+    "aria-haspopup": "dialog",
     onClick: () => setMaisAberto(v => !v)
   }, "Mais")));
 }
@@ -12472,6 +12753,7 @@ function TelaConvite({
       color: C.cinza
     }
   }, "Renovar Tech \xB7 Jornada"), /*#__PURE__*/React.createElement("h1", {
+    className: "pr-login-titulo",
     style: {
       ...S.display,
       fontSize: "clamp(30px, 9vw, 40px)",
@@ -12760,7 +13042,7 @@ function Login({
     type: "email",
     placeholder: "voce@renovartech.com.br",
     value: email,
-    autoFocus: true,
+    autoFocus: typeof window !== "undefined" && window.matchMedia("(pointer: fine) and (hover: hover) and (min-width: 821px)").matches,
     "aria-invalid": !!erro,
     "aria-describedby": erro ? "erro-login" : undefined,
     onChange: e => {
@@ -13438,6 +13720,107 @@ function RelogioVivo() {
    desconhecido, carregando ou erro nao renderizam nada (fail-closed, nao e
    CSS escondendo). Mesma aba, sem compartilhar sessao/token: o outro app
    pode pedir login de novo, e o texto avisa isso. */
+
+/* Gaveta anti-poluicao (Cleiton 25/12 00:36): tela limpa so com estado
+   essencial + acao principal; botoes secundarios e detalhes moram aqui.
+   Celular: sobe de baixo como pacote videoclipe (300-450ms); desktop: lateral.
+   Fundo escurecido fecha no toque fora, Escape fecha, foco preso dentro e
+   volta pro botao que abriu, rolagem dentro da gaveta (overscroll contido),
+   safe-area, fechar/voltar grandes. Nunca esconde bater ponto, estado de
+   hoje, proximo passo, alerta importante nem valor principal. */
+function prenderFocoGaveta(e, painel) {
+  if (e.key !== "Tab" || !painel) return;
+  const focaveis = [...painel.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex='-1'])")].filter(el => el.offsetParent !== null || el === document.activeElement);
+  if (!focaveis.length) return;
+  const primeiro = focaveis[0],
+    ultimo = focaveis[focaveis.length - 1];
+  if (e.shiftKey && document.activeElement === primeiro) {
+    e.preventDefault();
+    ultimo.focus();
+  } else if (!e.shiftKey && document.activeElement === ultimo) {
+    e.preventDefault();
+    primeiro.focus();
+  }
+}
+function GavetaPonto({
+  id,
+  titulo,
+  rotulo,
+  descricao,
+  children
+}) {
+  const [aberta, setAberta] = useState(false);
+  const botaoRef = useRef(null);
+  const painelRef = useRef(null);
+  const fechar = () => {
+    setAberta(false);
+    setTimeout(() => {
+      if (botaoRef.current) botaoRef.current.focus();
+    }, 0);
+  };
+  useEffect(() => {
+    if (!aberta) return;
+    const alvo = painelRef.current && painelRef.current.querySelector(".pr-gaveta-fechar");
+    if (alvo) alvo.focus();
+    const tecla = e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        fechar();
+      } else prenderFocoGaveta(e, painelRef.current);
+    };
+    document.addEventListener("keydown", tecla, true);
+    return () => document.removeEventListener("keydown", tecla, true);
+  }, [aberta]);
+  const painelGaveta = aberta ? /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-fundo",
+    "data-gaveta-aberta": id,
+    onMouseDown: e => {
+      if (e.target === e.currentTarget) fechar();
+    }
+  }, /*#__PURE__*/React.createElement("section", {
+    ref: painelRef,
+    className: "pr-gaveta-painel",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "gaveta-titulo-" + id
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pr-gaveta-alca",
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-topo"
+  }, /*#__PURE__*/React.createElement("h2", {
+    id: "gaveta-titulo-" + id,
+    className: "pr-gaveta-titulo"
+  }, titulo), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "pr-gaveta-fechar",
+    onClick: fechar,
+    "aria-label": "Fechar " + titulo
+  }, "\u2715 Fechar")), /*#__PURE__*/React.createElement("div", {
+    className: "pr-gaveta-corpo"
+  }, children), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "pr-gaveta-voltar",
+    onClick: fechar
+  }, "\u2190 Voltar"))) : null;
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    ref: botaoRef,
+    type: "button",
+    className: "pr-gaveta-botao",
+    "data-gaveta": id,
+    "aria-haspopup": "dialog",
+    "aria-expanded": aberta,
+    onClick: () => setAberta(true)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pr-gaveta-botao-icone",
+    "aria-hidden": "true"
+  }, "\u25A4"), /*#__PURE__*/React.createElement("span", {
+    className: "pr-gaveta-botao-texto"
+  }, /*#__PURE__*/React.createElement("b", null, rotulo), descricao ? /*#__PURE__*/React.createElement("small", null, descricao) : null), /*#__PURE__*/React.createElement("span", {
+    className: "pr-gaveta-botao-seta",
+    "aria-hidden": "true"
+  }, "\u203A")), painelGaveta && (typeof document !== "undefined" && typeof ReactDOM !== "undefined" && ReactDOM.createPortal ? ReactDOM.createPortal(painelGaveta, document.body) : painelGaveta));
+}
 function BotaoAbrirConteudo({
   user,
   variante
@@ -13464,6 +13847,15 @@ function aplicarInclinacaoCartao(e) {
   if (e.target && e.target.closest && e.target.closest("button,a,input,select,textarea,summary,[role='button']")) return;
   if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (e.type === "pointermove" && e.pointerType !== "mouse" && !e.buttons) return;
+  /* Um dedo so manda: segundo toque nao sobrescreve nem solta a inclinacao. */
+  const dono = el.dataset.prPointerId;
+  if (e.type === "pointerdown") {
+    if (dono != null && dono !== "" && dono !== String(e.pointerId)) return;
+    el.dataset.prPointerId = String(e.pointerId);
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {/* navegador antigo: segue sem capture */}
+  } else if (dono != null && dono !== "" && dono !== String(e.pointerId)) return;
   const r = el.getBoundingClientRect();
   const inc = inclinacaoToque(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
   if (!inc) return;
@@ -13471,9 +13863,13 @@ function aplicarInclinacaoCartao(e) {
   el.style.setProperty("--pr-rx", inc.rx + "deg");
   el.style.setProperty("--pr-ry", inc.ry + "deg");
   el.style.setProperty("--pr-luz-x", inc.luzX + "%");
+  el.style.setProperty("--pr-luz-y", inc.luzY + "%");
 }
 function soltarInclinacaoCartao(e) {
   const el = e.currentTarget;
+  const dono = el.dataset.prPointerId;
+  if (e && e.pointerId != null && dono != null && dono !== "" && dono !== String(e.pointerId)) return;
+  delete el.dataset.prPointerId;
   el.classList.remove("pr-inclinando");
   el.style.setProperty("--pr-rx", "0deg");
   el.style.setProperty("--pr-ry", "0deg");
@@ -13496,6 +13892,14 @@ function CenaDiaPonto({
   const [tocou, setTocou] = useState(false);
   const [montar, setMontar] = useState(false);
   const raizRef = useRef(null);
+  const assinaturaDia = dia.data + "|" + cena.feitas + "|" + cena.etapas.map(e => e.estado + ":" + e.detalhe).join("|");
+  const assinaturaAnterior = useRef(assinaturaDia);
+  useEffect(() => {
+    if (assinaturaAnterior.current === assinaturaDia) return;
+    assinaturaAnterior.current = assinaturaDia;
+    setPasso(passoInicialCena(cenaDiaPonto(dia)));
+    setTocou(false);
+  }, [assinaturaDia]);
   useEffect(() => {
     const el = raizRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
@@ -13516,7 +13920,7 @@ function CenaDiaPonto({
   const etapaAtual = cena.etapas[passo] || cena.etapas[0];
   return /*#__PURE__*/React.createElement("div", {
     ref: raizRef,
-    className: "pr-cena-dia pr-etapa4-semana" + (montar ? " montar" : "") + (tocou ? " tocou" : ""),
+    className: "pr-cena-dia pr-etapa4-semana pr-videoclip-cena" + (montar ? " montar" : "") + (tocou ? " tocou" : ""),
     "data-cena-dia": true,
     "data-etapa4": "semana",
     "aria-label": "Cena do dia: " + nomeEstado
@@ -13601,6 +14005,17 @@ function CenaEtapa4({
     feitas
   }));
   const [tocou, setTocou] = useState(false);
+  const assinaturaCena = id + "|" + feitas + "|" + (cena && cena.fechado ? "fechado" : "aberto") + "|" + etapas.map(e => e.estado + ":" + e.detalhe).join("|");
+  const assinaturaAnterior = useRef(assinaturaCena);
+  useEffect(() => {
+    if (assinaturaAnterior.current === assinaturaCena) return;
+    assinaturaAnterior.current = assinaturaCena;
+    setPasso(passoInicialCena({
+      etapas,
+      feitas
+    }));
+    setTocou(false);
+  }, [assinaturaCena]);
   const [montar, setMontar] = useState(false);
   const raizRef = useRef(null);
   useEffect(() => {
@@ -13626,7 +14041,7 @@ function CenaEtapa4({
   const seloCamada = e => e.estado === "feito" ? "✓ pronto" : e.estado === "atual" ? "agora" : e.estado === "alerta" ? "faltou" : e.estado === "previsto" ? "ainda não" : "esperando";
   return /*#__PURE__*/React.createElement("div", {
     ref: raizRef,
-    className: "pr-cena-dia pr-etapa4" + (montar ? " montar" : "") + (tocou ? " tocou" : ""),
+    className: "pr-cena-dia pr-etapa4 pr-videoclip-cena" + (montar ? " montar" : "") + (tocou ? " tocou" : ""),
     "data-etapa4": id,
     "aria-label": titulo + ": " + (cena ? cena.progressoTexto : "")
   }, montar && /*#__PURE__*/React.createElement("div", {
@@ -13703,10 +14118,15 @@ function CamadasHojePonto({
     feitas
   });
   const [passo, setPasso] = useState(null);
+  const assinaturaHoje = (nomes || []).join("|") + "#" + feitas;
+  useEffect(() => {
+    setPasso(null);
+  }, [assinaturaHoje]);
   const passoAtual = passo == null ? Math.min(cena.total - 1, Math.max(0, cena.feitas)) : passo;
   return /*#__PURE__*/React.createElement("div", {
-    className: "pr-hoje-camadas",
-    "data-etapa4": "hoje"
+    className: "pr-hoje-camadas pr-videoclip-cena",
+    "data-etapa4": "hoje",
+    "data-videoclip": "hoje"
   }, /*#__PURE__*/React.createElement("div", {
     className: "pr-hoje-camadas-topo",
     "aria-live": "polite"
@@ -13744,9 +14164,14 @@ function CamadasHojePonto({
    junta as camadas, ponteiros mostram a hora de verdade. */
 function RelogioCamadasLogin() {
   const [separado, setSeparado] = useState(false);
-  const agora = new Date();
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setAgora(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
   const grauHora = (agora.getHours() % 12 + agora.getMinutes() / 60) * 30;
-  const grauMinuto = agora.getMinutes() * 6;
+  const grauMinuto = (agora.getMinutes() + agora.getSeconds() / 60) * 6;
+  const grauSegundo = agora.getSeconds() * 6;
   return /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-etapa4": "login",
@@ -13763,7 +14188,15 @@ function RelogioCamadasLogin() {
   }), /*#__PURE__*/React.createElement("span", {
     className: "pr-login-relogio-face",
     "aria-hidden": "true"
-  }, /*#__PURE__*/React.createElement("span", {
+  }, Array.from({
+    length: 12
+  }, (_, i) => /*#__PURE__*/React.createElement("span", {
+    key: i,
+    className: "pr-login-relogio-marca" + (i % 3 === 0 ? " marca-forte" : ""),
+    style: {
+      transform: "rotate(" + i * 30 + "deg)"
+    }
+  }, /*#__PURE__*/React.createElement("i", null))), /*#__PURE__*/React.createElement("span", {
     className: "pr-login-relogio-hora",
     style: {
       transform: "rotate(" + grauHora + "deg)"
@@ -13772,6 +14205,11 @@ function RelogioCamadasLogin() {
     className: "pr-login-relogio-minuto",
     style: {
       transform: "rotate(" + grauMinuto + "deg)"
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "pr-login-relogio-segundo",
+    style: {
+      transform: "rotate(" + grauSegundo + "deg)"
     }
   }), /*#__PURE__*/React.createElement("span", {
     className: "pr-login-relogio-centro"
@@ -13943,7 +14381,7 @@ function CartaoSuaSemana({
       style: {
         background: corEstado(d)
       }
-    }, d.estado === "completo" ? "✓" : d.alerta ? "!" : ""), /*#__PURE__*/React.createElement("span", {
+    }, simboloDiaSemana(d)), /*#__PURE__*/React.createElement("span", {
       style: {
         display: "block",
         fontSize: 10,
@@ -13951,12 +14389,17 @@ function CartaoSuaSemana({
         marginTop: 3,
         lineHeight: 1.15
       }
-    }, d.quantidade ? d.quantidade + (d.quantidade === 1 ? " batida" : " batidas") : "sem batida"));
+    }, rotuloDiaSemana(d)));
   })), /*#__PURE__*/React.createElement(CenaDiaPonto, {
     key: dia.data,
     dia: dia,
     nomeEstado: nomeEstado[dia.estado]
-  }), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement(GavetaPonto, {
+    id: "semana-dia",
+    titulo: "Detalhes de " + dataLonga,
+    rotulo: "Ver detalhes do dia",
+    descricao: nomeEstado[dia.estado] + " · horário de trabalho: " + dia.expediente
+  }, /*#__PURE__*/React.createElement("div", {
     "aria-live": "polite",
     style: {
       marginTop: 14,
@@ -14049,7 +14492,7 @@ function CartaoSuaSemana({
       lineHeight: 1.55,
       margin: "10px 0 0"
     }
-  }, "Aqui voc\xEA s\xF3 v\xEA os hor\xE1rios j\xE1 batidos. Se algum estiver errado, fale com seu gestor para corrigir."));
+  }, "Aqui voc\xEA s\xF3 v\xEA os hor\xE1rios j\xE1 batidos. Se algum estiver errado, fale com seu gestor para corrigir.")));
 }
 function TelaPonto({
   user,
@@ -14103,9 +14546,9 @@ function TelaPonto({
   const temLancheHoje = expHoje.lancheMin > 0;
   const lanchePreHoje = temLancheHoje && lanchePreAssinalado(dataISO(new Date()));
   const [avisoLanche, setAvisoLanche] = useState(null);
-  /* Card Jornada recolhido no celular (decisao do dono 24/12): o botao de bater
-     ponto sobe pra primeira dobra; o texto continua a um toque. Desktop aberto. */
-  const [jornadaAberta, setJornadaAberta] = useState(() => typeof window === "undefined" || !window.matchMedia("(max-width: 820px)").matches);
+  /* Jornada e lembretes moram na gaveta "Ver detalhes da jornada" (25/12):
+     tela limpa, botao de bater ponto na primeira dobra, detalhe a um toque. */
+
   let rotuloBatida = proxTipo === "ENTRADA" ? "Bater entrada" : "Bater saída";
   if (temLancheHoje) {
     const rotulosSequenciais = ["Bater entrada", "Bater saída para o almoço", "Bater volta do almoço", "Bater saída para o lanche", "Bater volta do lanche", "Bater saída"];
@@ -14306,6 +14749,8 @@ function TelaPonto({
     onPointerCancel: soltarInclinacaoCartao,
     onPointerLeave: soltarInclinacaoCartao
   }, /*#__PURE__*/React.createElement(RelogioVivo, null), !fluxoPonto && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "pr-cta-bater" + (batidaRecente ? " aguardando" : ""),
     style: {
       ...S.btn,
       display: "block",
@@ -14317,16 +14762,11 @@ function TelaPonto({
       fontWeight: 800,
       padding: "16px 20px",
       opacity: batidaRecente ? 0.45 : 1,
-      transform: batidaRecente ? "scale(0.98)" : "none",
-      transition: "transform 0.08s ease, opacity 0.12s ease, box-shadow 0.12s ease",
       boxShadow: batidaRecente ? "inset 0 2px 6px rgba(0,0,0,0.25), 0 4px 12px rgba(255,90,31,0.18)" : "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.20), 0 8px 20px rgba(255,90,31,0.26), 0 18px 36px -14px rgba(255,90,31,0.38)"
     },
     disabled: !!batidaRecente,
     onClick: acionarBatidaPrincipal,
-    "aria-label": batidaRecente ? `Aguarde ${batidaRecente} segundos para registrar novamente` : `${rotuloBatida} agora`,
-    onMouseDown: e => !batidaRecente && e.currentTarget.style.setProperty('transform', 'scale(0.96)'),
-    onMouseUp: e => !batidaRecente && e.currentTarget.style.setProperty('transform', 'scale(1)'),
-    onMouseLeave: e => !batidaRecente && e.currentTarget.style.setProperty('transform', 'scale(1)')
+    "aria-label": batidaRecente ? `Aguarde ${batidaRecente} segundos para registrar novamente` : `${rotuloBatida} agora`
   }, batidaRecente ? `Aguarde ${batidaRecente}s` : rotuloBatida), /*#__PURE__*/React.createElement("p", {
     "aria-hidden": "true",
     style: {
@@ -14605,42 +15045,50 @@ function TelaPonto({
     acoes: acoes,
     onAlternar: onAlternarCombinado,
     onAbrirRoteiro: onAbrirRoteiro
-  }))), /*#__PURE__*/React.createElement("details", {
-    className: "pr-jornada",
-    open: jornadaAberta,
-    onToggle: e => setJornadaAberta(e.currentTarget.open),
+  }))), /*#__PURE__*/React.createElement(GavetaPonto, {
+    id: "hoje-detalhes",
+    titulo: "Detalhes da jornada",
+    rotulo: "Ver detalhes da jornada",
+    descricao: "Hor\xE1rios de trabalho e avisos de lembrete"
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
-      ...S.card,
-      marginTop: 12,
-      padding: 12,
-      borderLeft: "4px solid " + C.bordaForte,
-      textAlign: "left"
+      fontSize: 15,
+      lineHeight: 1.65
     }
-  }, /*#__PURE__*/React.createElement("summary", {
+  }, /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 13.5,
+      fontSize: 15,
       color: C.branco,
-      fontWeight: 700,
-      cursor: "pointer",
-      minHeight: 44,
-      display: "flex",
-      alignItems: "center",
-      gap: 8
+      margin: 0,
+      lineHeight: 1.65
     }
-  }, /*#__PURE__*/React.createElement("span", {
+  }, lanchePreHoje && "Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às " + (jornada42h(dataISO(new Date())) ? "18h24 (aviso às 18h14)" : "18h (aviso às 17h50)") + ". ", jornada42h(dataISO(new Date())) ? "Segunda a sexta das 8h30 às 18h24 (8h24 trabalhadas), com 1h de almoço e 30min de lanche da tarde das 17h às 17h30. Sem expediente aos sábados — 42h por semana." : horarioLanche(dataISO(new Date())) ? "A partir de 16/12/2026 (fim da escala 6x1): segunda a sexta das 8h30 às 18h24 e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)." : "A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche). Até 01/11 vigora: seg-sex 9h às 18h; sáb 8h às 12h.")), (notifStatus === "default" || notifStatus === "unsupported") && /*#__PURE__*/React.createElement("div", {
     style: {
-      flex: 1
+      display: "flex",
+      gap: 10,
+      alignItems: "center",
+      marginTop: 10,
+      flexWrap: "wrap"
     }
-  }, "Seus hor\xE1rios de trabalho (toque para ver)"), /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, jornadaAberta ? "▴" : "▾")), /*#__PURE__*/React.createElement("p", {
+  }, notifStatus === "default" ? /*#__PURE__*/React.createElement("button", {
+    style: {
+      ...S.btnGhost,
+      fontSize: 12,
+      padding: "8px 14px"
+    },
+    onClick: onPedirNotif
+  }, "Ativar aviso de lembrete no celular") : !appInstalado() && /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 12,
-      color: C.branco,
-      margin: "4px 0 0",
-      lineHeight: 1.5
+      color: C.cinza
     }
-  }, lanchePreHoje && "Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às " + (jornada42h(dataISO(new Date())) ? "18h24 (aviso às 18h14)" : "18h (aviso às 17h50)") + ". ", jornada42h(dataISO(new Date())) ? "Segunda a sexta das 8h30 às 18h24 (8h24 trabalhadas), com 1h de almoço e 30min de lanche da tarde das 17h às 17h30. Sem expediente aos sábados — 42h por semana." : horarioLanche(dataISO(new Date())) ? "A partir de 16/12/2026 (fim da escala 6x1): segunda a sexta das 8h30 às 18h24 e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)." : "A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche). Até 01/11 vigora: seg-sex 9h às 18h; sáb 8h às 12h.")), /*#__PURE__*/React.createElement(CartaoMomento, {
+  }, "Para receber aviso do celular, adicione o app \xE0 tela de in\xEDcio.")), (notifStatus === "denied" || notifStatus === "unsupported") && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 11,
+      color: C.cinza,
+      margin: "8px 0 0"
+    }
+  }, legendaLembretes(notifStatus, appInstalado()))), /*#__PURE__*/React.createElement(CartaoMomento, {
     nome: user.nome,
     doDia: doDia
   }), /*#__PURE__*/React.createElement(CartaoReuniao, {
@@ -14681,33 +15129,7 @@ function TelaPonto({
       marginTop: 6,
       lineHeight: 1.6
     }
-  }, GEO_MOTIVOS.permissao_negada.comoResolver)), (notifStatus === "default" || notifStatus === "unsupported") && /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 10,
-      alignItems: "center",
-      marginTop: 10,
-      flexWrap: "wrap"
-    }
-  }, notifStatus === "default" ? /*#__PURE__*/React.createElement("button", {
-    style: {
-      ...S.btnGhost,
-      fontSize: 12,
-      padding: "8px 14px"
-    },
-    onClick: onPedirNotif
-  }, "Ativar aviso de lembrete no celular") : !appInstalado() && /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12,
-      color: C.cinza
-    }
-  }, "Para receber aviso do celular, adicione o app \xE0 tela de in\xEDcio.")), (notifStatus === "denied" || notifStatus === "unsupported") && /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 11,
-      color: C.cinza,
-      margin: "8px 0 0"
-    }
-  }, legendaLembretes(notifStatus, appInstalado())), emAlerta.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, GEO_MOTIVOS.permissao_negada.comoResolver)), emAlerta.length > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.card,
       marginTop: 14,
@@ -14778,7 +15200,7 @@ function TelaPedidos({
       display: "grid",
       gap: 10
     }
-  }, itens.map(([k, label], i) => /*#__PURE__*/React.createElement("button", {
+  }, itens.slice(0, 3).map(([k, label], i) => /*#__PURE__*/React.createElement("button", {
     key: k,
     className: "pr-pedido-item",
     style: {
@@ -14795,7 +15217,35 @@ function TelaPedidos({
   }, /*#__PURE__*/React.createElement("b", null, label), /*#__PURE__*/React.createElement("small", null, descricoes[k] || "")), /*#__PURE__*/React.createElement("span", {
     className: "pr-pedido-item-seta",
     "aria-hidden": "true"
-  }, "\u203A")))));
+  }, "\u203A"))), /*#__PURE__*/React.createElement(GavetaPonto, {
+    id: "pedidos-mais",
+    titulo: "Mais a\xE7\xF5es",
+    rotulo: "Mais a\xE7\xF5es",
+    descricao: "Banco de horas e minhas compras"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gap: 10
+    }
+  }, itens.slice(3).map(([k, label], i) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: "pr-pedido-item pr-gaveta-acao",
+    style: {
+      ...S.card,
+      textAlign: "left",
+      cursor: "pointer",
+      color: C.branco,
+      padding: "16px 18px",
+      "--i": i + 3,
+      minHeight: 60
+    },
+    onClick: () => onIr(k)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pr-pedido-item-texto"
+  }, /*#__PURE__*/React.createElement("b", null, label), /*#__PURE__*/React.createElement("small", null, descricoes[k] || "")), /*#__PURE__*/React.createElement("span", {
+    className: "pr-pedido-item-seta",
+    "aria-hidden": "true"
+  }, "\u203A")))))));
 }
 function TelaEspelho({
   user,
@@ -14859,13 +15309,7 @@ function TelaEspelho({
       flexWrap: "wrap"
     },
     className: "no-print"
-  }, /*#__PURE__*/React.createElement("button", {
-    style: S.btnGhost,
-    onClick: exportarAFD
-  }, "\u2B07 Exportar AFD (leiaute 003)"), /*#__PURE__*/React.createElement("button", {
-    style: S.btnGhost,
-    onClick: exportarAEJ
-  }, "\u2B07 Exportar AEJ (leiaute 001)"), /*#__PURE__*/React.createElement("select", {
+  }, /*#__PURE__*/React.createElement("select", {
     style: {
       ...S.input,
       width: "auto",
@@ -14883,25 +15327,35 @@ function TelaEspelho({
   }, "\uD83D\uDDA8 Espelho em PDF"))), /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.card,
-      marginTop: 12,
-      padding: 12,
-      borderLeft: "4px solid " + C.bordaForte,
-      textAlign: "left"
+      marginTop: 14,
+      display: "flex",
+      gap: 22,
+      flexWrap: "wrap"
     }
+  }, [["Dias com marcação", String(totais.dias)], ["Trabalhado", hmm(totais.trab)], ["Previsto", hmm(totais.prev)], ["Saldo do mês", hmm(totais.saldo)]].map(([rot, val]) => /*#__PURE__*/React.createElement("div", {
+    key: rot
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 13,
-      color: C.branco,
-      fontWeight: 700
+      fontSize: 11,
+      color: C.cinza
     }
-  }, "Jornada de trabalho"), /*#__PURE__*/React.createElement("p", {
+  }, rot), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 12,
-      color: C.branco,
-      margin: "4px 0 0",
-      lineHeight: 1.5
+      ...S.display,
+      fontSize: 20,
+      color: rot === "Saldo do mês" ? totais.saldo >= 0 ? C.verde : C.vermelho : C.branco
     }
-  }, "A partir de 02/11/2026: segunda a sexta das 8h30 \xE0s 18h00 (com 1h de almo\xE7o e 30min de lanche da tarde das 15h \xE0s 17h \u2014 total 8h trabalhadas); s\xE1bado das 8h \xE0s 12h (4h, sem almo\xE7o e sem lanche). Dias anteriores seguem as regras contratuais da \xE9poca sem recalcular o passado.")), /*#__PURE__*/React.createElement("div", {
+  }, val)))), /*#__PURE__*/React.createElement("div", {
+    className: "no-print",
+    style: {
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement(GavetaPonto, {
+    id: "horarios-dias",
+    titulo: "Dias do m\xEAs",
+    rotulo: "Ver dias do m\xEAs",
+    descricao: "Marca\xE7\xF5es de cada dia, saldo e pedir corre\xE7\xE3o"
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.card,
       marginTop: 14
@@ -15069,28 +15523,61 @@ function TelaEspelho({
         margin: 0
       }
     }, "Hor\xE1rio de hoje: ", expedienteDoDia(new Date()).rotulo, ". Desde 16/12/2026 (fim da escala 6x1, EC 141/2026): segunda a sexta 8:30 \xE0s 18:24, sem expediente aos s\xE1bados (42h por semana). De 02/11 a 15/12/2026: seg-sex 8:30 \xE0s 18:00 e s\xE1bado 8:00 \xE0s 12:00. De 02/10 a 01/11/2026: seg-sex 9:00 \xE0s 18:00 e s\xE1bado 8:00 \xE0s 12:00. At\xE9 01/10/2026: seg-sex 8:00 \xE0s 18:00 e s\xE1bado 8:00 \xE0s 13:00. Domingos e feriados: fechado. Com um \xFAnico par entrada/sa\xEDda no dia, a 1h de intervalo \xE9 descontada da presen\xE7a. Horas al\xE9m da jornada do dia entram no banco de horas (acordo individual escrito, CLT art. 59 \xA75\xBA) ou s\xE3o pagas como extra com adicional m\xEDnimo de 50%.")));
-  })()), /*#__PURE__*/React.createElement("div", {
+  })()))), /*#__PURE__*/React.createElement("div", {
+    className: "no-print",
+    style: {
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement(GavetaPonto, {
+    id: "horarios-mais",
+    titulo: "Mais a\xE7\xF5es e regras",
+    rotulo: "Mais a\xE7\xF5es",
+    descricao: "Exportar arquivos e regras da jornada"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "pr-gaveta-acao",
+    style: {
+      ...S.btnGhost,
+      minHeight: 56,
+      fontSize: 15,
+      textAlign: "left"
+    },
+    onClick: exportarAFD
+  }, "\u2B07 Exportar AFD (leiaute 003)"), /*#__PURE__*/React.createElement("button", {
+    className: "pr-gaveta-acao",
+    style: {
+      ...S.btnGhost,
+      minHeight: 56,
+      fontSize: 15,
+      textAlign: "left"
+    },
+    onClick: exportarAEJ
+  }, "\u2B07 Exportar AEJ (leiaute 001)")), /*#__PURE__*/React.createElement("div", {
     style: {
       ...S.card,
       marginTop: 14,
-      display: "flex",
-      gap: 22,
-      flexWrap: "wrap"
+      padding: 14,
+      borderLeft: "4px solid " + C.bordaForte,
+      textAlign: "left"
     }
-  }, [["Dias com marcação", String(totais.dias)], ["Trabalhado", hmm(totais.trab)], ["Previsto", hmm(totais.prev)], ["Saldo do mês", hmm(totais.saldo)]].map(([rot, val]) => /*#__PURE__*/React.createElement("div", {
-    key: rot
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
-      color: C.cinza
+      fontSize: 13,
+      color: C.branco,
+      fontWeight: 700
     }
-  }, rot), /*#__PURE__*/React.createElement("div", {
+  }, "Jornada de trabalho"), /*#__PURE__*/React.createElement("p", {
     style: {
-      ...S.display,
-      fontSize: 20,
-      color: rot === "Saldo do mês" ? totais.saldo >= 0 ? C.verde : C.vermelho : C.branco
+      fontSize: 12,
+      color: C.branco,
+      margin: "4px 0 0",
+      lineHeight: 1.5
     }
-  }, val)))), (() => {
+  }, "A partir de 02/11/2026: segunda a sexta das 8h30 \xE0s 18h00 (com 1h de almo\xE7o e 30min de lanche da tarde das 15h \xE0s 17h \u2014 total 8h trabalhadas); s\xE1bado das 8h \xE0s 12h (4h, sem almo\xE7o e sem lanche). Dias anteriores seguem as regras contratuais da \xE9poca sem recalcular o passado.")))), (() => {
     const chaves = Object.keys(dias);
     const ultimoDia = chaves.length ? dias[chaves[chaves.length - 1]] : [];
     const ultimoIso = ultimoDia.length ? dataISO(new Date(ultimoDia[0].ts)) : "";
@@ -24231,14 +24718,44 @@ function CardHoleriteItem({
     style: S.tag("#123B24", C.verde)
   }, "ASSINADO PELO GOV.BR") : /*#__PURE__*/React.createElement("span", {
     style: S.tag("#3A2A08", C.amarelo)
-  }, "ASSINATURA PENDENTE"), /*#__PURE__*/React.createElement("button", {
+  }, "ASSINATURA PENDENTE"))), /*#__PURE__*/React.createElement("div", {
     style: {
-      ...S.btnGhost,
-      padding: "5px 12px",
-      fontSize: 12
-    },
-    onClick: () => window.print()
-  }, "\uD83D\uDDA8 Imprimir"))), /*#__PURE__*/React.createElement("table", {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "baseline",
+      gap: 12,
+      flexWrap: "wrap",
+      marginTop: 14,
+      background: "rgba(255,255,255,0.03)",
+      border: "1px solid " + C.borda,
+      borderRadius: 14,
+      padding: "14px 16px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 800,
+      letterSpacing: "0.08em",
+      color: C.cinza
+    }
+  }, "L\xCDQUIDO A RECEBER"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      ...S.display,
+      fontSize: 32,
+      color: C.verde,
+      lineHeight: 1
+    }
+  }, brl(f.liquido))), /*#__PURE__*/React.createElement("div", {
+    className: "no-print",
+    style: {
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement(GavetaPonto, {
+    id: "pagamento-composicao",
+    titulo: "Composi\xE7\xE3o e descontos",
+    rotulo: "Ver composi\xE7\xE3o e descontos",
+    descricao: "Sal\xE1rio, faltas, INSS, IRRF, vale-transporte e compras"
+  }, /*#__PURE__*/React.createElement("table", {
     style: {
       width: "100%",
       borderCollapse: "collapse",
@@ -24276,12 +24793,32 @@ function CardHoleriteItem({
       color: C.verde,
       fontSize: 16
     }
-  }, brl(f.liquido))))), /*#__PURE__*/React.createElement(CenaEtapa4, {
+  }, brl(f.liquido))))), /*#__PURE__*/React.createElement("button", {
+    className: "pr-gaveta-acao",
+    style: {
+      ...S.btnGhost,
+      minHeight: 56,
+      width: "100%",
+      marginTop: 14,
+      fontSize: 15
+    },
+    onClick: () => window.print()
+  }, "\uD83D\uDDA8 Imprimir contracheque"))), /*#__PURE__*/React.createElement(CenaEtapa4, {
     id: "pagamento",
     eyebrow: "Seu pagamento em camadas",
     titulo: "Bruto, descontos, l\xEDquido",
     cena: cenaPagamentoPonto(f)
-  }), f.vt > 0 && (() => {
+  }), (f.vt > 0 || detalheCompras.length > 0) && /*#__PURE__*/React.createElement("div", {
+    className: "no-print",
+    style: {
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement(GavetaPonto, {
+    id: "pagamento-detalhes",
+    titulo: "Detalhes dos descontos",
+    rotulo: "Ver detalhes dos descontos",
+    descricao: "Vale-transporte e compras deste m\xEAs"
+  }, f.vt > 0 && (() => {
     const dv = dividirVT({
       salarioBase: f.salario,
       custoMensal: Math.max(vtCustoMensal, f.vt)
@@ -24301,7 +24838,7 @@ function CardHoleriteItem({
       margin: "8px 0 0",
       lineHeight: 1.6
     }
-  }, "Compras descontadas neste m\xEAs: ", detalheCompras.map(d => `${d.compra.descricao} (parcela ${d.n}/${d.de}, ${brl(d.valor)})`).join(" · ")), f.assinadoEm ? /*#__PURE__*/React.createElement("div", {
+  }, "Compras descontadas neste m\xEAs: ", detalheCompras.map(d => `${d.compra.descricao} (parcela ${d.n}/${d.de}, ${brl(d.valor)})`).join(" · ")))), f.assinadoEm ? /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 14,
       background: "#10281E",
@@ -27923,7 +28460,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.12.25-6';
+window.__APP_VERSAO = '2026.12.25-11';
 (function () {
   var instalado = false;
   try {

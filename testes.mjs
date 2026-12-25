@@ -40,7 +40,7 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   nomeArquivoSeguro, FOTO_PERFIL, validarFotoPerfil, caminhoFotoPerfil, fotoPathValido, fmtData, dataLocal, addMeses, GEO_MOTIVOS, codigoGeoParaMotivo,\n  alertasConformidade, produtivasDoDia, CONF,
   agendaRH, urgenciaAgenda, prazoEmPalavras, AGENDA_JANELA_DIAS, legendaLembretes, telaInicial,
   resumoBancoSemana, diagnosticoPush, resumoSemanaPonto, proximoPassoPonto, cenaDiaPonto,
-  URL_RENOVAR_CONTEUDO, podeAbrirConteudo, inclinacaoToque, passoInicialCena, textoPassoCena,
+  URL_RENOVAR_CONTEUDO, podeAbrirConteudo, inclinacaoToque, passoInicialCena, textoPassoCena, rotuloDiaSemana, simboloDiaSemana,
   resumoPedidosPonto, cenaPedidosPonto, cenaHorariosPonto, cenaPagamentoPonto, camadasHojePonto,
   custoDaEquipe, REGIMES_EMPRESA, STATUS_CANDIDATO, TIPOS_DOCUMENTO, DOCS_ADMISSAO, STATUS_EXAME,
   sortearAnjos, anjoPeriodoPadrao, ANJO_DIAS_PADRAO,
@@ -1685,7 +1685,7 @@ secao("Sua semana e próximo passo (somente leitura)");
   // ---------- Facil para leigo + efeito sem exagero (Cleiton 24/12 22:06) ----------
   t("leigo: marcador da rodada no publicado", htmlSemana.includes("FACIL-LEIGO-EFEITO-SEM-EXAGERO-20261224-2206"));
   t("leigo: marquee removida e nada de movimento continuo", !htmlSemana.includes("pr-marquee") && !src.includes("pr-marquee") && !htmlSemana.includes("linear infinite") && !htmlSemana.includes("ease-in-out infinite"));
-  t("leigo: frase de hoje no topo, antes do botao e da jornada recolhida", src.includes("data-hoje-leigo") && src.indexOf("data-hoje-leigo") < src.indexOf("pr-ponto-card") && src.indexOf("pr-ponto-card") < src.indexOf("Seus horários de trabalho (toque para ver)"));
+  t("leigo: frase de hoje no topo, antes do botao e da gaveta da jornada", src.includes("data-hoje-leigo") && src.indexOf("data-hoje-leigo") < src.indexOf("pr-ponto-card") && src.indexOf("pr-ponto-card") < src.indexOf('id="hoje-detalhes"') && src.includes("Ver detalhes da jornada"));
   t("leigo: botao gigante com verbo claro", src.includes("minHeight: 64") && src.includes('"Bater entrada"') && src.includes('"Bater saída para o almoço"') && src.includes('"Bater volta do almoço"') && !src.includes("Registrar ENTRADA") && !src.includes('Registrar Entrada (08:30)'));
   t("leigo: semana nomeada e estados simples", src.includes('["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]') && src.includes('incompleto: "Faltou uma batida"') && src.includes('falta_justificada: "Folga ou falta avisada"') && src.includes('aguardando: "Aguardando você bater"'));
   t("leigo: alerta sem acusar, manda falar com o gestor", src.includes("Faltou uma batida neste dia. Fale com seu gestor para corrigir") && !src.includes("Quantidade ímpar de batidas") && !src.includes("Marca ímpar"));
@@ -1812,11 +1812,12 @@ secao("Sua semana e próximo passo (somente leitura)");
     src.includes("Você pede, o gestor confere e a resposta aparece aqui.") &&
     src.indexOf("Saldo do mês") < src.indexOf('id="horarios"') &&
     src.indexOf("LÍQUIDO A RECEBER") < src.indexOf('id="pagamento"'));
-  t("etapa4 mais/gestor: hub em camadas e rotulo/link so gestor (fail-closed)",
-    src.includes('podeAbrirConteudo(user) && <div className="pr-mais-hub-rotulo"') &&
-    src.includes('className={"pr-hub-card"') && src.includes("Seus apps · área do gestor") &&
-    src.includes("área do gestor") && src.includes("if (!podeAbrirConteudo(user)) return null;") &&
-    htmlSemana.includes(".pr-mais-etapa4>*{animation:prMaisSobe .38s"));
+  t("etapa4 mais/gestor: gaveta agrupada, hub/link so gestor (fail-closed)",
+    src.includes('user.papel === "gestor" && (') && src.includes("Apps · área do gestor") &&
+    src.includes('className={"pr-hub-card"') && src.includes("área do gestor") &&
+    src.includes("if (!podeAbrirConteudo(user)) return null;") &&
+    src.includes('data-gaveta="mais"') && src.includes(">Meu ponto</div>") && src.includes(">Ajuda</div>") &&
+    htmlSemana.includes(".pr-gaveta-corpo>*{animation:prMaisSobe .38s"));
   t("etapa4 semana: camada faltando tracejada + nota, dia com selo e levanta no toque",
     htmlSemana.includes(".pr-cena-camada.estado-alerta{border-style:dashed") &&
     src.includes('className="pr-cena-nota-alerta"') && src.includes("pr-semana-dia-selo") &&
@@ -1825,6 +1826,66 @@ secao("Sua semana e próximo passo (somente leitura)");
     htmlSemana.includes(".pr-etapa4-fio,.pr-login-relogio-fio{display:none !important}") &&
     htmlSemana.includes(".pr-pacote-sucesso-camada,.pr-pacote-sucesso-selo,.pr-pedido-item,.pr-mais-etapa4>*{animation:none !important}") &&
     htmlSemana.includes(".pr-ponto-card button.pr-hoje-camada.separada{opacity:.85;filter:none}"));
+  // ---------- Videoclipe sem bug 3D + gavetas (Cleiton 25/12 00:34/00:36) ----------
+  t("videoclipe semana: folga/futuro nao sao 'sem batida', selo tem simbolo",
+    m.rotuloDiaSemana({ estado: "folga", quantidade: 0 }) === "folga" &&
+    m.rotuloDiaSemana({ estado: "previsto", quantidade: 0 }) === "ainda não" &&
+    m.rotuloDiaSemana({ estado: "aguardando", quantidade: 0 }) === "bater hoje" &&
+    m.rotuloDiaSemana({ estado: "completo", quantidade: 4 }) === "4 batidas" &&
+    m.simboloDiaSemana({ estado: "completo" }) === "✓" &&
+    m.simboloDiaSemana({ estado: "folga" }) === "–" &&
+    !src.includes(': "sem batida"}'));
+  t("videoclipe cena: passo generico sem clamp fixo de 4 etapas",
+    m.passoInicialCena({ etapas: [{ estado: "feito" }, { estado: "feito" }, { estado: "feito" }], feitas: 3 }) === 2 &&
+    m.textoPassoCena({ etapas: [{ nome: "Você pede" }, { nome: "Gestor confere" }, { nome: "Resposta chega" }] }, 2) === "Passo 3 de 3 — resposta chega" &&
+    m.inclinacaoToque(300, 200, 300, 200).luzY === 100);
+  t("videoclipe bugs CSS: capitulo dentro, separada legivel, fio atras, camadas alinhadas",
+    htmlSemana.includes("PONTO-VIDEOCLIP-SEM-BUG-3D-20261225-0034") &&
+    htmlSemana.includes(".pr-cena-dia-palavra{top:12px;right:14px") &&
+    htmlSemana.includes(".pr-cena-camada.separada{opacity:.84") &&
+    htmlSemana.includes(".pr-etapa4-fio{z-index:0}") &&
+    htmlSemana.includes("translateZ(calc(var(--i)*3px))") &&
+    !htmlSemana.includes("top:-8px"));
+  t("videoclipe CTA: feedback de toque por CSS, sem transform inline nem mouse-only",
+    src.includes('className={"pr-cta-bater"') &&
+    htmlSemana.includes(".pr-ponto-card button.pr-cta-bater:active:not(:disabled)") &&
+    !src.includes("onMouseDown={(e) => !batidaRecente"));
+  t("videoclipe tilt: um dedo manda, pointer capture e luz X/Y",
+    src.includes("el.dataset.prPointerId") && src.includes("setPointerCapture") &&
+    src.includes('el.style.setProperty("--pr-luz-y"') &&
+    htmlSemana.includes("var(--pr-luz-y,18%)") && htmlSemana.includes(".pr-ponto-card{user-select:none"));
+  t("videoclipe passo nao fica velho: cena/hoje sincronizam com estado real",
+    src.includes("assinaturaDia") && src.includes("assinaturaCena") && src.includes("assinaturaHoje") &&
+    src.includes("setPasso(passoInicialCena(cenaDiaPonto(dia)))"));
+  t("videoclipe login: relogio vivo com marcas/segundos, autofocus so ponteiro fino",
+    src.includes("pr-login-relogio-marca") && src.includes("pr-login-relogio-segundo") &&
+    src.includes("setInterval(() => setAgora(new Date()), 1000)") &&
+    src.includes('window.matchMedia("(pointer: fine) and (hover: hover) and (min-width: 821px)").matches') &&
+    src.includes('className="pr-login-titulo"'));
+  t("videoclipe corte de aba: mascara 450ms, capitulo trocando, sem transform prendendo fixed",
+    src.includes('className="pr-corte-aba"') && src.includes("pr-capitulo-aba") &&
+    htmlSemana.includes(".pr-corte-aba{position:relative;animation:prCorteAba .45s") &&
+    htmlSemana.includes("@keyframes prCorteAba{from{transform:translate3d(14px,0,0)"));
+  t("gavetas: componente acessivel (dialogo, Escape, foco preso e volta, fundo fecha)",
+    src.includes("function GavetaPonto") && src.includes('role="dialog" aria-modal="true"') &&
+    src.includes('e.key === "Escape"') && src.includes("prenderFocoGaveta") &&
+    src.includes("botaoRef.current.focus()") && src.includes("e.target === e.currentTarget") &&
+    src.includes("✕ Fechar") && src.includes("← Voltar") && src.includes("ReactDOM.createPortal(painelGaveta, document.body)"));
+  t("gavetas: hoje/semana/pedidos/horarios/pagamento com secundario dentro",
+    ["semana-dia", "hoje-detalhes", "pedidos-mais", "horarios-mais", "horarios-dias", "pagamento-composicao", "pagamento-detalhes"]
+      .every((id) => src.includes('id="' + id + '"')) &&
+    src.includes("itens.slice(0, 3)") && src.includes("itens.slice(3)") &&
+    src.indexOf('id="horarios-mais"') < src.indexOf("Exportar AFD") &&
+    src.indexOf("LÍQUIDO A RECEBER") < src.indexOf('id="pagamento-composicao"') &&
+    htmlSemana.includes("GAVETAS-ANTI-POLUICAO-20261225-0036"));
+  t("gavetas CSS: baixo no celular, lateral no desktop, safe-area, botoes grandes, reduced-motion parado",
+    htmlSemana.includes(".pr-gaveta-painel{position:relative;display:flex;flex-direction:column") &&
+    htmlSemana.includes("animation:prGavetaSobe .42s") &&
+    htmlSemana.includes("animation:prGavetaLateral .42s") &&
+    htmlSemana.includes("env(safe-area-inset-bottom,0px)") &&
+    htmlSemana.includes(".pr-gaveta-botao{display:flex;align-items:center;gap:12px;width:100%;min-height:60px") &&
+    htmlSemana.includes(".pr-gaveta-item{display:flex;align-items:center;width:100%;min-height:56px") &&
+    htmlSemana.includes(".pr-gaveta-fundo,.pr-gaveta-painel,.pr-gaveta-corpo>*,.pr-gaveta-item{animation:none !important}"));
 }
 
 console.log(`\n${"═".repeat(62)}`);

@@ -1762,20 +1762,37 @@ function inclinacaoToque(x, y, largura, altura) {
   const px = Math.min(1, Math.max(0, x / largura));
   const py = Math.min(1, Math.max(0, y / altura));
   const r2d = (n) => Math.round(n * 100) / 100;
-  return { rx: r2d((0.5 - py) * 12), ry: r2d((px - 0.5) * 16), luzX: Math.round(px * 100) };
+  return { rx: r2d((0.5 - py) * 12), ry: r2d((px - 0.5) * 16), luzX: Math.round(px * 100), luzY: Math.round(py * 100) };
 }
 function passoInicialCena(cena) {
   const etapas = cena && Array.isArray(cena.etapas) ? cena.etapas : [];
+  if (!etapas.length) return 0;
   const atual = etapas.findIndex((e) => e && (e.estado === "atual" || e.estado === "alerta"));
-  if (atual >= 0) return Math.min(3, atual);
+  if (atual >= 0) return Math.min(etapas.length - 1, atual);
   const feitas = Number(cena && cena.feitas) || 0;
-  return Math.min(3, Math.max(0, feitas - 1));
+  return Math.min(etapas.length - 1, Math.max(0, feitas - 1));
 }
 function textoPassoCena(cena, passo) {
   const etapas = cena && Array.isArray(cena.etapas) ? cena.etapas : [];
-  const p = Math.min(3, Math.max(0, Number(passo) || 0));
+  const total = etapas.length || 4;
+  const p = Math.min(total - 1, Math.max(0, Number(passo) || 0));
   const nome = (etapas[p] && etapas[p].nome) || "dia";
-  return "Passo " + (p + 1) + " de 4 — " + nome.charAt(0).toLowerCase() + nome.slice(1);
+  return "Passo " + (p + 1) + " de " + total + " — " + nome.charAt(0).toLowerCase() + nome.slice(1);
+}
+/* Rotulo curto do dia na semana pelo estado REAL (bug 25/12: folga, feriado e
+   dia futuro apareciam como "sem batida", acusando quem nao devia nada). */
+function rotuloDiaSemana(dia) {
+  if (!dia) return "";
+  if (dia.quantidade) return dia.quantidade + (dia.quantidade === 1 ? " batida" : " batidas");
+  return { folga: "folga", previsto: "ainda não", aguardando: "bater hoje", em_jornada: "trabalhando",
+    falta: "conferir", falta_justificada: "avisada", incompleto: "conferir", sem_marcacao: "conferir",
+    completo: "completo" }[dia.estado] || "conferir";
+}
+function simboloDiaSemana(dia) {
+  if (!dia) return "";
+  if (dia.estado === "completo") return "✓";
+  if (dia.alerta) return "!";
+  return { folga: "–", previsto: "·", aguardando: "◔", em_jornada: "◑", falta_justificada: "–" }[dia.estado] || "○";
 }
 
 /* EFEITO-PACOTE-ETAPA4-ESPALHADO-20261225-0012 (Cleiton 25/12 00:12: efeitos
@@ -6836,6 +6853,18 @@ function AppInterno() {
     ["ponto", "Bater ponto"], ["espelho", "Meus horários"], ["pedidos", "Meus pedidos"], ["holerite", "Contracheque"],
     ...(user.papel === "gestor" ? [["gestor", "Painel do gestor"]] : []),
   ];
+  const capituloAba = { ponto: "Hoje", espelho: "Horários", pedidos: "Pedidos", holerite: "Pagamento",
+    gestor: "Gestor", justificar: "Pedidos", atestados: "Pedidos", ferias: "Pedidos", banco: "Pedidos",
+    compras: "Pedidos", cadastro: "Meu ponto", premio: "Meu ponto", game: "Meu ponto", time: "Meu ponto",
+    feedback: "Ajuda", lgpd: "Ajuda" }[tela] || "Ponto Renovar";
+  const fecharMais = () => {
+    setMaisAberto(false);
+    setTimeout(() => {
+      const b = document.querySelector('.pr-mobile-nav button[aria-haspopup="dialog"]');
+      if (b) b.focus();
+    }, 0);
+  };
+  const irPara = (k) => { setTela(k); setMaisAberto(false); };
 
   return (
     <div style={S.app}>
@@ -6950,8 +6979,11 @@ function AppInterno() {
             ); })}
             <BotaoAbrirConteudo user={user} variante="menu" />
             <button aria-expanded={maisAberto || emMais} onClick={() => setMaisAberto((v) => !v)} style={{ ...S.btnGhost, textAlign: "left", background: "transparent", borderColor: "#2f5558", color: C.cinza }}>{(maisAberto || emMais) ? "▾ Mais" : "▸ Mais"}</button>
-            {(maisAberto || emMais) && MAIS_TELAS.map(([k, label]) => (
-              <button key={k} onClick={() => setTela(k)} style={{ ...S.btnGhost, textAlign: "left", fontSize: 13, background: tela === k ? C.grafite : "transparent", borderColor: tela === k ? C.bordaForte : "#2f5558" }}>{label}</button>
+            {(maisAberto || emMais) && MAIS_TELAS.map(([k, label], i) => (
+              <span key={k} style={{ display: "contents" }}>
+                {(i === 0 || i === 4) && <span aria-hidden="true" style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza, padding: "8px 4px 0" }}>{i === 0 ? "Meu ponto" : "Ajuda"}</span>}
+                <button onClick={() => setTela(k)} style={{ ...S.btnGhost, textAlign: "left", fontSize: 13, background: tela === k ? C.grafite : "transparent", borderColor: tela === k ? C.bordaForte : "#2f5558" }}>{label}</button>
+              </span>
             ))}
           </div>
           <div className="perfil" style={{ marginTop: 26, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 14 }}>
@@ -7039,7 +7071,9 @@ function AppInterno() {
             <BannerSaidasAuto pendencias={saidasPend.filter(p => p.userId === user.id && !p.confirmada)} onConfirmar={confirmarSaida} onCorrigir={corrigirSaida} />
           )}
           {salvando && <div style={{ ...S.card, marginBottom: 14, padding: 10, fontSize: 13, color: C.cinza }}>⏳ Salvando no banco…</div>}
-          {PEDIDOS_TELAS.some(([k]) => k === tela) && <button className="no-print" style={{ ...S.btnGhost, marginBottom: 12, padding: "6px 12px", fontSize: 12 }} onClick={() => setTela("pedidos")}>← Meus pedidos</button>}
+          <div key={tela} className="pr-corte-aba" data-videoclip={tela}>
+          <span className="pr-capitulo-aba" aria-hidden="true">{capituloAba}</span>
+          {PEDIDOS_TELAS.some(([k]) => k === tela) && <button className="no-print" style={{ ...S.btnGhost, marginBottom: 12, padding: "6px 12px", fontSize: 12, minHeight: 48 }} onClick={() => setTela("pedidos")}>← Meus pedidos</button>}
           {tela === "pedidos" && <TelaPedidos itens={PEDIDOS_TELAS} onIr={setTela} resumo={resumoPedidosPonto([justificativas, atestados, ferias, ajustes, folgas, compras].map((lista) => (lista || []).filter((x) => x && x.userId === user.id)))} />}
           {tela === "ponto" && <TelaPonto {...{ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto, geo, comprovante, iniciarBatida, concluirBatida, locais, bloqueioGeo, notifStatus, onPedirNotif: pedirPermissaoNotif, credenciais: credenciais.filter(c => c.userId === user.id), onIrConfigurar: () => setTela("lgpd"), onAbrirRoteiro: () => setTela("time"), acoes, onAlternarCombinado: alternarCombinado, token: sessao?.token, demo, onRegistrarSemLocalizacao: registrarSemLocalizacao, respostas: rit.respostas || [], salas, presencas, presencaNoBanco, onEntrarSala: entrarNaSala }} />}
           {tela === "espelho" && <TelaEspelho user={user} registros={registros} exportarAFD={exportarAFD} exportarAEJ={exportarAEJ} aceites={aceites} onAceitar={salvarAceite} ajustes={ajustes.filter((a) => a.userId === user.id)} onPedirAjuste={pedirAjuste} />}
@@ -7059,23 +7093,47 @@ function AppInterno() {
             /* acesso pelo papel real do usuário autenticado (tipo=gestor no banco, garantido por RLS) — sem senha extra */
             <TelaGestor {...{ acoes, respostas: rit.respostas || [], atas: rit.atas || [], usuarios, registros, faltas, justificativas, atestados, ferias, logs, decidir, locais, onCriarLocal: criarLocal, onDesativarLocal: desativarLocal, convites, onCriarConvite: criarConvite, onSalvarUsuario: salvarUsuario, gestorId: user.id, token: sessao?.token, folgas, onDecidirFolga: decidirFolga, folhasPg, adiantamentos, guias, onGerarFolha: gerarFolha, onEditarFolha: editarFolha, onFecharFolha: fecharFolha, onCriarAdiant: criarAdiantamento, onCancelarAdiant: cancelarAdiantamento, compras, comprasNoBanco, onRegistrarCompra: registrarCompra, onDecidirCompra: decidirCompra, onCancelarCompra: cancelarCompra, rescisoes, examesOcupacionais, onCriarRescisao: criarRescisao, onConfirmarRescisao: confirmarRescisao, onCriarExame: criarExame, onAgendarExame: agendarExame, onConcluirExame: concluirExame, candidatos, documentosRH, onCriarCandidato: criarCandidato, onMudarStatusCandidato: mudarStatusCandidato, onContratarCandidato: contratarCandidato, onAnexarDocumento: registrarDocumento, onAbrirArquivo: abrirDocumento, onRegistrarPagamentoGuia: registrarPagamentoGuia, onSalvarLinhaGuia: salvarLinhaGuia, consImagem, aceites, ajustes, onDecidirAjuste: decidirAjuste, demo, cadastrosPack: { cadastros, salHist, vtLinhas, dependentes, esocialRegs, cadastroNoBanco: cadastroNoBanco || demo, cadHandlers: { salvarCadastro, salvarCpf, lancarSalario, adicionarLinhaVT, removerLinhaVT, mudarDiasVT, salvarDependente, removerDependente, desligarColaborador, reativarColaborador, registrarNaCarteira, confirmarESocial } } }} />
           )}
+          </div>
         </main>
       </div>
       {/* Celular: navegacao embaixo, na zona do polegar. O topo fica so com
           logo + Sair; nada de menu horizontal cortado nem botao inalcançavel. */}
       {maisAberto && (
-        <div className="pr-mobile-mais pr-mais-etapa4 no-print" role="menu" aria-label="Mais opções" data-etapa4="mais">
-          {podeAbrirConteudo(user) && <div className="pr-mais-hub-rotulo" aria-hidden="true">Seus apps · área do gestor</div>}
-          {user.papel === "gestor" && (
-            <button type="button" role="menuitem" className={"pr-hub-card" + (tela === "gestor" ? " ativo" : "")} style={{ "--i": 0 }} onClick={() => { setTela("gestor"); setMaisAberto(false); }}>
-              <span>Painel do gestor</span><small>Equipe, pedidos e folha</small>
-            </button>
-          )}
-          <BotaoAbrirConteudo user={user} variante="mais" />
-          {MAIS_TELAS.map(([k, label], i) => (
-            <button key={k} type="button" role="menuitem" className={tela === k ? "ativo" : ""} style={{ "--i": i + 2 }} onClick={() => { setTela(k); setMaisAberto(false); }}>{label}</button>
-          ))}
-          <button type="button" onClick={() => setMaisAberto(false)}>Fechar</button>
+        <div className="pr-gaveta-fundo pr-mais-fundo no-print" data-gaveta-aberta="mais"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) fecharMais(); }}>
+          <section className="pr-gaveta-painel pr-mobile-mais pr-mais-etapa4" role="dialog" aria-modal="true"
+            aria-label="Mais opções" data-etapa4="mais" data-gaveta="mais"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") { e.preventDefault(); fecharMais(); }
+              else prenderFocoGaveta(e, e.currentTarget);
+            }}>
+            <span className="pr-gaveta-alca" aria-hidden="true" />
+            <div className="pr-gaveta-topo">
+              <h2 className="pr-gaveta-titulo">Mais</h2>
+              <button type="button" className="pr-gaveta-fechar" autoFocus onClick={fecharMais} aria-label="Fechar Mais">✕ Fechar</button>
+            </div>
+            <div className="pr-gaveta-corpo">
+              {user.papel === "gestor" && (
+                <>
+                  <div className="pr-gaveta-grupo" aria-hidden="true">Gestor</div>
+                  <button type="button" className={"pr-hub-card" + (tela === "gestor" ? " ativo" : "")} style={{ "--i": 0 }} onClick={() => irPara("gestor")}>
+                    <span>Painel do gestor</span><small>Equipe, pedidos e folha</small>
+                  </button>
+                  <div className="pr-gaveta-grupo" aria-hidden="true">Apps · área do gestor</div>
+                  <BotaoAbrirConteudo user={user} variante="mais" />
+                </>
+              )}
+              <div className="pr-gaveta-grupo" aria-hidden="true">Meu ponto</div>
+              {MAIS_TELAS.slice(0, 4).map(([k, label], i) => (
+                <button key={k} type="button" className={"pr-gaveta-item" + (tela === k ? " ativo" : "")} style={{ "--i": i + 2 }} onClick={() => irPara(k)}>{label}</button>
+              ))}
+              <div className="pr-gaveta-grupo" aria-hidden="true">Ajuda</div>
+              {MAIS_TELAS.slice(4).map(([k, label], i) => (
+                <button key={k} type="button" className={"pr-gaveta-item" + (tela === k ? " ativo" : "")} style={{ "--i": i + 6 }} onClick={() => irPara(k)}>{label}</button>
+              ))}
+            </div>
+            <button type="button" className="pr-gaveta-voltar" onClick={fecharMais}>← Voltar</button>
+          </section>
         </div>
       )}
       <nav className="pr-mobile-nav no-print" aria-label="Menu principal do celular">
@@ -7083,7 +7141,7 @@ function AppInterno() {
         <button type="button" className={tela === "espelho" ? "ativo" : ""} aria-current={tela === "espelho" ? "page" : undefined} onClick={() => { setTela("espelho"); setMaisAberto(false); }}>Horários</button>
         <button type="button" className={emPedidos ? "ativo" : ""} aria-current={emPedidos ? "page" : undefined} onClick={() => { setTela("pedidos"); setMaisAberto(false); }}>Pedidos</button>
         <button type="button" className={tela === "holerite" ? "ativo" : ""} aria-current={tela === "holerite" ? "page" : undefined} aria-label="Contracheque" onClick={() => { setTela("holerite"); setMaisAberto(false); }}>Pagamento</button>
-        <button type="button" className={(maisAberto || emMais || tela === "gestor") ? "ativo" : ""} aria-expanded={maisAberto} aria-haspopup="menu" onClick={() => setMaisAberto((v) => !v)}>Mais</button>
+        <button type="button" className={(maisAberto || emMais || tela === "gestor") ? "ativo" : ""} aria-expanded={maisAberto} aria-haspopup="dialog" onClick={() => setMaisAberto((v) => !v)}>Mais</button>
       </nav>
     </div>
   );
@@ -7174,7 +7232,7 @@ function TelaConvite({ token, onConcluir, onVoltar }) {
       <main className="pr-login-card" style={{ ...S.card, width: 460, maxWidth: "100%", boxSizing: "border-box", padding: "clamp(24px, 6vw, 40px)", borderRadius: 24 }}>
         <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 999, background: C.amarelo, marginBottom: 18 }} />
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
-        <h1 style={{ ...S.display, fontSize: "clamp(30px, 9vw, 40px)", color: C.branco, lineHeight: 1.02, margin: "8px 0 0" }}>PONTO <span style={{ color: C.menta }}>RENOVAR</span></h1>
+        <h1 className="pr-login-titulo" style={{ ...S.display, fontSize: "clamp(30px, 9vw, 40px)", color: C.branco, lineHeight: 1.02, margin: "8px 0 0" }}>PONTO <span style={{ color: C.menta }}>RENOVAR</span></h1>
         <p style={{ fontSize: 14, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>Convite para criar sua conta.</p>
         {carregando && <p role="status" style={{ color: C.cinza, marginTop: 24, fontSize: 14 }}>Verificando convite…</p>}
         {!carregando && conv && (
@@ -7275,7 +7333,8 @@ function Login({ onSupabase, onDemo, onReset }) {
           <div>
             <label htmlFor="campo-email" style={rotuloCampo}>Seu e-mail</label>
             <input id="campo-email" name="email" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false}
-              style={campoLogin} type="email" placeholder="voce@renovartech.com.br" value={email} autoFocus
+              style={campoLogin} type="email" placeholder="voce@renovartech.com.br" value={email}
+              autoFocus={typeof window !== "undefined" && window.matchMedia("(pointer: fine) and (hover: hover) and (min-width: 821px)").matches}
               aria-invalid={!!erro} aria-describedby={erro ? "erro-login" : undefined}
               onChange={e => { setEmail(e.target.value); setErro(null); }} onKeyDown={e => e.key === "Enter" && entrar()} />
           </div>
@@ -7552,6 +7611,71 @@ function RelogioVivo() {
    desconhecido, carregando ou erro nao renderizam nada (fail-closed, nao e
    CSS escondendo). Mesma aba, sem compartilhar sessao/token: o outro app
    pode pedir login de novo, e o texto avisa isso. */
+
+/* Gaveta anti-poluicao (Cleiton 25/12 00:36): tela limpa so com estado
+   essencial + acao principal; botoes secundarios e detalhes moram aqui.
+   Celular: sobe de baixo como pacote videoclipe (300-450ms); desktop: lateral.
+   Fundo escurecido fecha no toque fora, Escape fecha, foco preso dentro e
+   volta pro botao que abriu, rolagem dentro da gaveta (overscroll contido),
+   safe-area, fechar/voltar grandes. Nunca esconde bater ponto, estado de
+   hoje, proximo passo, alerta importante nem valor principal. */
+function prenderFocoGaveta(e, painel) {
+  if (e.key !== "Tab" || !painel) return;
+  const focaveis = [...painel.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex='-1'])")]
+    .filter((el) => el.offsetParent !== null || el === document.activeElement);
+  if (!focaveis.length) return;
+  const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+  if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+  else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+}
+function GavetaPonto({ id, titulo, rotulo, descricao, children }) {
+  const [aberta, setAberta] = useState(false);
+  const botaoRef = useRef(null);
+  const painelRef = useRef(null);
+  const fechar = () => {
+    setAberta(false);
+    setTimeout(() => { if (botaoRef.current) botaoRef.current.focus(); }, 0);
+  };
+  useEffect(() => {
+    if (!aberta) return;
+    const alvo = painelRef.current && painelRef.current.querySelector(".pr-gaveta-fechar");
+    if (alvo) alvo.focus();
+    const tecla = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); fechar(); }
+      else prenderFocoGaveta(e, painelRef.current);
+    };
+    document.addEventListener("keydown", tecla, true);
+    return () => document.removeEventListener("keydown", tecla, true);
+  }, [aberta]);
+  const painelGaveta = aberta ? (
+        <div className="pr-gaveta-fundo" data-gaveta-aberta={id}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) fechar(); }}>
+          <section ref={painelRef} className="pr-gaveta-painel" role="dialog" aria-modal="true"
+            aria-labelledby={"gaveta-titulo-" + id}>
+            <span className="pr-gaveta-alca" aria-hidden="true" />
+            <div className="pr-gaveta-topo">
+              <h2 id={"gaveta-titulo-" + id} className="pr-gaveta-titulo">{titulo}</h2>
+              <button type="button" className="pr-gaveta-fechar" onClick={fechar} aria-label={"Fechar " + titulo}>✕ Fechar</button>
+            </div>
+            <div className="pr-gaveta-corpo">{children}</div>
+            <button type="button" className="pr-gaveta-voltar" onClick={fechar}>← Voltar</button>
+          </section>
+        </div>
+  ) : null;
+  return (
+    <>
+      <button ref={botaoRef} type="button" className="pr-gaveta-botao" data-gaveta={id}
+        aria-haspopup="dialog" aria-expanded={aberta} onClick={() => setAberta(true)}>
+        <span className="pr-gaveta-botao-icone" aria-hidden="true">▤</span>
+        <span className="pr-gaveta-botao-texto"><b>{rotulo}</b>{descricao ? <small>{descricao}</small> : null}</span>
+        <span className="pr-gaveta-botao-seta" aria-hidden="true">›</span>
+      </button>
+      {painelGaveta && (typeof document !== "undefined" && typeof ReactDOM !== "undefined" && ReactDOM.createPortal
+        ? ReactDOM.createPortal(painelGaveta, document.body) : painelGaveta)}
+    </>
+  );
+}
+
 function BotaoAbrirConteudo({ user, variante }) {
   if (!podeAbrirConteudo(user)) return null;
   return (
@@ -7572,6 +7696,13 @@ function aplicarInclinacaoCartao(e) {
   if (e.target && e.target.closest && e.target.closest("button,a,input,select,textarea,summary,[role='button']")) return;
   if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (e.type === "pointermove" && e.pointerType !== "mouse" && !e.buttons) return;
+  /* Um dedo so manda: segundo toque nao sobrescreve nem solta a inclinacao. */
+  const dono = el.dataset.prPointerId;
+  if (e.type === "pointerdown") {
+    if (dono != null && dono !== "" && dono !== String(e.pointerId)) return;
+    el.dataset.prPointerId = String(e.pointerId);
+    try { el.setPointerCapture(e.pointerId); } catch { /* navegador antigo: segue sem capture */ }
+  } else if (dono != null && dono !== "" && dono !== String(e.pointerId)) return;
   const r = el.getBoundingClientRect();
   const inc = inclinacaoToque(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
   if (!inc) return;
@@ -7579,9 +7710,13 @@ function aplicarInclinacaoCartao(e) {
   el.style.setProperty("--pr-rx", inc.rx + "deg");
   el.style.setProperty("--pr-ry", inc.ry + "deg");
   el.style.setProperty("--pr-luz-x", inc.luzX + "%");
+  el.style.setProperty("--pr-luz-y", inc.luzY + "%");
 }
 function soltarInclinacaoCartao(e) {
   const el = e.currentTarget;
+  const dono = el.dataset.prPointerId;
+  if (e && e.pointerId != null && dono != null && dono !== "" && dono !== String(e.pointerId)) return;
+  delete el.dataset.prPointerId;
   el.classList.remove("pr-inclinando");
   el.style.setProperty("--pr-rx", "0deg");
   el.style.setProperty("--pr-ry", "0deg");
@@ -7601,6 +7736,14 @@ function CenaDiaPonto({ dia, nomeEstado }) {
   const [tocou, setTocou] = useState(false);
   const [montar, setMontar] = useState(false);
   const raizRef = useRef(null);
+  const assinaturaDia = dia.data + "|" + cena.feitas + "|" + cena.etapas.map((e) => e.estado + ":" + e.detalhe).join("|");
+  const assinaturaAnterior = useRef(assinaturaDia);
+  useEffect(() => {
+    if (assinaturaAnterior.current === assinaturaDia) return;
+    assinaturaAnterior.current = assinaturaDia;
+    setPasso(passoInicialCena(cenaDiaPonto(dia)));
+    setTocou(false);
+  }, [assinaturaDia]);
   useEffect(() => {
     const el = raizRef.current;
     if (!el || typeof IntersectionObserver === "undefined") { setMontar(true); return; }
@@ -7612,7 +7755,7 @@ function CenaDiaPonto({ dia, nomeEstado }) {
   }, []);
   const etapaAtual = cena.etapas[passo] || cena.etapas[0];
   return (
-    <div ref={raizRef} className={"pr-cena-dia pr-etapa4-semana" + (montar ? " montar" : "") + (tocou ? " tocou" : "")} data-cena-dia data-etapa4="semana"
+    <div ref={raizRef} className={"pr-cena-dia pr-etapa4-semana pr-videoclip-cena" + (montar ? " montar" : "") + (tocou ? " tocou" : "")} data-cena-dia data-etapa4="semana"
       aria-label={"Cena do dia: " + nomeEstado}>
       {montar && <div className="pr-etapa4-fio" aria-hidden="true" />}
       <div key={"palavra-" + passo} className="pr-cena-dia-palavra" aria-hidden="true">{etapaAtual.nome}</div>
@@ -7670,6 +7813,15 @@ function CenaEtapa4({ id, eyebrow, titulo, cena }) {
   const graus = etapas.length ? Math.round((feitas / etapas.length) * 360) : 0;
   const [passo, setPasso] = useState(() => passoInicialCena({ etapas, feitas }));
   const [tocou, setTocou] = useState(false);
+  const assinaturaCena = id + "|" + feitas + "|" + (cena && cena.fechado ? "fechado" : "aberto") + "|" +
+    etapas.map((e) => e.estado + ":" + e.detalhe).join("|");
+  const assinaturaAnterior = useRef(assinaturaCena);
+  useEffect(() => {
+    if (assinaturaAnterior.current === assinaturaCena) return;
+    assinaturaAnterior.current = assinaturaCena;
+    setPasso(passoInicialCena({ etapas, feitas }));
+    setTocou(false);
+  }, [assinaturaCena]);
   const [montar, setMontar] = useState(false);
   const raizRef = useRef(null);
   useEffect(() => {
@@ -7684,7 +7836,7 @@ function CenaEtapa4({ id, eyebrow, titulo, cena }) {
   const etapaAtual = etapas[passo] || etapas[0] || { nome: "" };
   const seloCamada = (e) => e.estado === "feito" ? "✓ pronto" : e.estado === "atual" ? "agora" : e.estado === "alerta" ? "faltou" : e.estado === "previsto" ? "ainda não" : "esperando";
   return (
-    <div ref={raizRef} className={"pr-cena-dia pr-etapa4" + (montar ? " montar" : "") + (tocou ? " tocou" : "")} data-etapa4={id}
+    <div ref={raizRef} className={"pr-cena-dia pr-etapa4 pr-videoclip-cena" + (montar ? " montar" : "") + (tocou ? " tocou" : "")} data-etapa4={id}
       aria-label={titulo + ": " + (cena ? cena.progressoTexto : "")}>
       {montar && <div className="pr-etapa4-fio" aria-hidden="true" />}
       <div key={"palavra-" + passo} className="pr-cena-dia-palavra" aria-hidden="true">{etapaAtual.nome}</div>
@@ -7735,9 +7887,11 @@ function CenaEtapa4({ id, eyebrow, titulo, cena }) {
 function CamadasHojePonto({ nomes, feitas }) {
   const cena = camadasHojePonto({ nomes, feitas });
   const [passo, setPasso] = useState(null);
+  const assinaturaHoje = (nomes || []).join("|") + "#" + feitas;
+  useEffect(() => { setPasso(null); }, [assinaturaHoje]);
   const passoAtual = passo == null ? Math.min(cena.total - 1, Math.max(0, cena.feitas)) : passo;
   return (
-    <div className="pr-hoje-camadas" data-etapa4="hoje">
+    <div className="pr-hoje-camadas pr-videoclip-cena" data-etapa4="hoje" data-videoclip="hoje">
       <div className="pr-hoje-camadas-topo" aria-live="polite">
         <b>{cena.texto}</b>
         {!cena.completo && <span>Próxima: {cena.proximo.toLowerCase()}</span>}
@@ -7767,9 +7921,14 @@ function CamadasHojePonto({ nomes, feitas }) {
    junta as camadas, ponteiros mostram a hora de verdade. */
 function RelogioCamadasLogin() {
   const [separado, setSeparado] = useState(false);
-  const agora = new Date();
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setAgora(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
   const grauHora = ((agora.getHours() % 12) + agora.getMinutes() / 60) * 30;
-  const grauMinuto = agora.getMinutes() * 6;
+  const grauMinuto = (agora.getMinutes() + agora.getSeconds() / 60) * 6;
+  const grauSegundo = agora.getSeconds() * 6;
   return (
     <button type="button" data-etapa4="login"
       className={"pr-login-relogio" + (separado ? " separado" : "")}
@@ -7779,8 +7938,13 @@ function RelogioCamadasLogin() {
       <span className="pr-login-relogio-camada camada-1" aria-hidden="true" />
       <span className="pr-login-relogio-camada camada-2" aria-hidden="true" />
       <span className="pr-login-relogio-face" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={i} className={"pr-login-relogio-marca" + (i % 3 === 0 ? " marca-forte" : "")}
+            style={{ transform: "rotate(" + (i * 30) + "deg)" }}><i /></span>
+        ))}
         <span className="pr-login-relogio-hora" style={{ transform: "rotate(" + grauHora + "deg)" }} />
         <span className="pr-login-relogio-minuto" style={{ transform: "rotate(" + grauMinuto + "deg)" }} />
+        <span className="pr-login-relogio-segundo" style={{ transform: "rotate(" + grauSegundo + "deg)" }} />
         <span className="pr-login-relogio-centro" />
       </span>
       <span className="pr-login-relogio-fio" aria-hidden="true" />
@@ -7840,13 +8004,15 @@ function CartaoSuaSemana({ user, registros, faltas }) {
                 boxShadow: ativo ? C.luzTopo : "none", color: C.branco }}>
               <span style={{ display: "block", fontSize: 10.5, fontWeight: 700, lineHeight: 1.15, color: d.ehHoje ? C.menta : C.cinza }}>{nomeDia[iDia]}{d.ehHoje ? <span style={{ display: "block", fontSize: 9.5 }}>hoje</span> : null}</span>
               <span style={{ display: "block", ...S.display, fontSize: 18, lineHeight: 1.15, marginTop: 2 }}>{d.diaMes}</span>
-              <span aria-hidden="true" className="pr-semana-dia-selo" style={{ background: corEstado(d) }}>{d.estado === "completo" ? "✓" : d.alerta ? "!" : ""}</span>
-              <span style={{ display: "block", fontSize: 10, color: C.cinza, marginTop: 3, lineHeight: 1.15 }}>{d.quantidade ? d.quantidade + (d.quantidade === 1 ? " batida" : " batidas") : "sem batida"}</span>
+              <span aria-hidden="true" className="pr-semana-dia-selo" style={{ background: corEstado(d) }}>{simboloDiaSemana(d)}</span>
+              <span style={{ display: "block", fontSize: 10, color: C.cinza, marginTop: 3, lineHeight: 1.15 }}>{rotuloDiaSemana(d)}</span>
             </button>
           );
         })}
       </div>
       <CenaDiaPonto key={dia.data} dia={dia} nomeEstado={nomeEstado[dia.estado]} />
+      <GavetaPonto id="semana-dia" titulo={"Detalhes de " + dataLonga} rotulo="Ver detalhes do dia"
+        descricao={nomeEstado[dia.estado] + " · horário de trabalho: " + dia.expediente}>
       <div aria-live="polite" style={{ marginTop: 14, background: "rgba(255,255,255,0.03)", border: "1px solid " + C.borda, borderLeft: "3px solid " + corEstado(dia), borderRadius: 14, padding: "12px 14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
           <b style={{ fontSize: 14 }}>{dataLonga.charAt(0).toUpperCase() + dataLonga.slice(1)}{dia.ehHoje ? " · hoje" : ""}</b>
@@ -7874,6 +8040,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
             </div>}
       </div>
       <p style={{ fontSize: 11.5, color: C.cinza, lineHeight: 1.55, margin: "10px 0 0" }}>Aqui você só vê os horários já batidos. Se algum estiver errado, fale com seu gestor para corrigir.</p>
+      </GavetaPonto>
     </section>
   );
 }
@@ -7901,9 +8068,8 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
   const temLancheHoje = expHoje.lancheMin > 0;
   const lanchePreHoje = temLancheHoje && lanchePreAssinalado(dataISO(new Date()));
   const [avisoLanche, setAvisoLanche] = useState(null);
-  /* Card Jornada recolhido no celular (decisao do dono 24/12): o botao de bater
-     ponto sobe pra primeira dobra; o texto continua a um toque. Desktop aberto. */
-  const [jornadaAberta, setJornadaAberta] = useState(() => typeof window === "undefined" || !window.matchMedia("(max-width: 820px)").matches);
+  /* Jornada e lembretes moram na gaveta "Ver detalhes da jornada" (25/12):
+     tela limpa, botao de bater ponto na primeira dobra, detalhe a um toque. */
 
   let rotuloBatida = proxTipo === "ENTRADA" ? "Bater entrada" : "Bater saída";
   if (temLancheHoje) {
@@ -7992,7 +8158,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
           <RelogioVivo />
           {!fluxoPonto && (
             <div>
-              <button
+              <button type="button" className={"pr-cta-bater" + (batidaRecente ? " aguardando" : "")}
                 style={{
                   ...S.btn,
                   display: "block",
@@ -8004,8 +8170,6 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
                   fontWeight: 800,
                   padding: "16px 20px",
                   opacity: batidaRecente ? 0.45 : 1,
-                  transform: batidaRecente ? "scale(0.98)" : "none",
-                  transition: "transform 0.08s ease, opacity 0.12s ease, box-shadow 0.12s ease",
                   boxShadow: batidaRecente
                     ? "inset 0 2px 6px rgba(0,0,0,0.25), 0 4px 12px rgba(255,90,31,0.18)"
                     : "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.20), 0 8px 20px rgba(255,90,31,0.26), 0 18px 36px -14px rgba(255,90,31,0.38)"
@@ -8013,9 +8177,6 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
                 disabled={!!batidaRecente}
                 onClick={acionarBatidaPrincipal}
                 aria-label={batidaRecente ? `Aguarde ${batidaRecente} segundos para registrar novamente` : `${rotuloBatida} agora`}
-                onMouseDown={(e) => !batidaRecente && e.currentTarget.style.setProperty('transform', 'scale(0.96)')}
-                onMouseUp={(e) => !batidaRecente && e.currentTarget.style.setProperty('transform', 'scale(1)')}
-                onMouseLeave={(e) => !batidaRecente && e.currentTarget.style.setProperty('transform', 'scale(1)')}
               >
                 {batidaRecente ? `Aguarde ${batidaRecente}s` : rotuloBatida}
               </button>
@@ -8120,13 +8281,10 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
       <CartaoCombinados acoes={acoes} onAlternar={onAlternarCombinado} onAbrirRoteiro={onAbrirRoteiro} />
         </div>
       </div>
-      <details className="pr-jornada" open={jornadaAberta} onToggle={(e) => setJornadaAberta(e.currentTarget.open)}
-        style={{ ...S.card, marginTop: 12, padding: 12, borderLeft: "4px solid " + C.bordaForte, textAlign: "left" }}>
-        <summary style={{ fontSize: 13.5, color: C.branco, fontWeight: 700, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ flex: 1 }}>Seus horários de trabalho (toque para ver)</span>
-          <span aria-hidden="true">{jornadaAberta ? "▴" : "▾"}</span>
-        </summary>
-        <p style={{ fontSize: 12, color: C.branco, margin: "4px 0 0", lineHeight: 1.5 }}>
+      <GavetaPonto id="hoje-detalhes" titulo="Detalhes da jornada" rotulo="Ver detalhes da jornada"
+        descricao="Horários de trabalho e avisos de lembrete">
+        <div style={{ fontSize: 15, lineHeight: 1.65 }}>
+<p style={{ fontSize: 15, color: C.branco, margin: 0, lineHeight: 1.65 }}>
           {lanchePreHoje && "Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às " + (jornada42h(dataISO(new Date())) ? "18h24 (aviso às 18h14)" : "18h (aviso às 17h50)") + ". "}
           {jornada42h(dataISO(new Date()))
             ? "Segunda a sexta das 8h30 às 18h24 (8h24 trabalhadas), com 1h de almoço e 30min de lanche da tarde das 17h às 17h30. Sem expediente aos sábados — 42h por semana."
@@ -8134,19 +8292,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
             ? "A partir de 16/12/2026 (fim da escala 6x1): segunda a sexta das 8h30 às 18h24 e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)."
             : "A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche). Até 01/11 vigora: seg-sex 9h às 18h; sáb 8h às 12h."}
         </p>
-      </details>
-      <CartaoMomento nome={user.nome} doDia={doDia} />
-      <CartaoReuniao user={user} doDia={doDia} onAbrirRoteiro={onAbrirRoteiro} acoes={acoes} respostas={respostas}
-        salas={salas} presencas={presencas} presencaNoBanco={presencaNoBanco} onEntrarSala={onEntrarSala} />
-      {!temLocais && (
-        <p style={{ fontSize: 12.5, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>O gestor ainda não cadastrou o local de trabalho. Pode bater o ponto do mesmo jeito.</p>
-      )}
-      {permGeo === "denied" && (
-        <div style={{ ...S.card, marginTop: 12, padding: 14, borderLeft: `4px solid ${C.dourado}`, textAlign: "left" }}>
-          <div style={{ fontSize: 14, color: C.branco, fontWeight: 700 }}>Localização bloqueada neste navegador</div>
-          <p style={{ fontSize: 12.5, color: C.branco, marginTop: 6, lineHeight: 1.6 }}>{GEO_MOTIVOS.permissao_negada.comoResolver}</p>
         </div>
-      )}
       {(notifStatus === "default" || notifStatus === "unsupported") && (
         <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
           {notifStatus === "default"
@@ -8158,6 +8304,19 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
         <p style={{ fontSize: 11, color: C.cinza, margin: "8px 0 0" }}>
           {legendaLembretes(notifStatus, appInstalado())}
         </p>
+      )}
+      </GavetaPonto>
+      <CartaoMomento nome={user.nome} doDia={doDia} />
+      <CartaoReuniao user={user} doDia={doDia} onAbrirRoteiro={onAbrirRoteiro} acoes={acoes} respostas={respostas}
+        salas={salas} presencas={presencas} presencaNoBanco={presencaNoBanco} onEntrarSala={onEntrarSala} />
+      {!temLocais && (
+        <p style={{ fontSize: 12.5, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>O gestor ainda não cadastrou o local de trabalho. Pode bater o ponto do mesmo jeito.</p>
+      )}
+      {permGeo === "denied" && (
+        <div style={{ ...S.card, marginTop: 12, padding: 14, borderLeft: `4px solid ${C.dourado}`, textAlign: "left" }}>
+          <div style={{ fontSize: 14, color: C.branco, fontWeight: 700 }}>Localização bloqueada neste navegador</div>
+          <p style={{ fontSize: 12.5, color: C.branco, marginTop: 6, lineHeight: 1.6 }}>{GEO_MOTIVOS.permissao_negada.comoResolver}</p>
+        </div>
       )}
       {emAlerta.length > 0 && (
         <div style={{ ...S.card, marginTop: 14, padding: 14, borderLeft: `4px solid ${eleg.elegivel ? C.dourado : C.vermelho}`, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
@@ -8189,12 +8348,23 @@ function TelaPedidos({ itens, onIr, resumo }) {
       <CenaEtapa4 id="pedidos" eyebrow="Como anda seu pedido" titulo="Pedir, conferir, responder" cena={cenaPedidosPonto(resumo)} />
       <p style={{ fontSize: 15, fontWeight: 700, color: C.branco, margin: "18px 0 10px" }}>Escolha o que você precisa:</p>
       <div style={{ display: "grid", gap: 10 }}>
-        {itens.map(([k, label], i) => (
+        {itens.slice(0, 3).map(([k, label], i) => (
           <button key={k} className="pr-pedido-item" style={{ ...S.card, textAlign: "left", cursor: "pointer", color: C.branco, padding: "16px 18px", "--i": i }} onClick={() => onIr(k)}>
             <span className="pr-pedido-item-texto"><b>{label}</b><small>{descricoes[k] || ""}</small></span>
             <span className="pr-pedido-item-seta" aria-hidden="true">›</span>
           </button>
         ))}
+        <GavetaPonto id="pedidos-mais" titulo="Mais ações" rotulo="Mais ações"
+          descricao="Banco de horas e minhas compras">
+          <div style={{ display: "grid", gap: 10 }}>
+            {itens.slice(3).map(([k, label], i) => (
+              <button key={k} className="pr-pedido-item pr-gaveta-acao" style={{ ...S.card, textAlign: "left", cursor: "pointer", color: C.branco, padding: "16px 18px", "--i": i + 3, minHeight: 60 }} onClick={() => onIr(k)}>
+                <span className="pr-pedido-item-texto"><b>{label}</b><small>{descricoes[k] || ""}</small></span>
+                <span className="pr-pedido-item-seta" aria-hidden="true">›</span>
+              </button>
+            ))}
+          </div>
+        </GavetaPonto>
       </div>
     </div>
   );
@@ -8224,20 +8394,23 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <h1 style={{ ...S.display, fontSize: 26, margin: 0 }}>Espelho de ponto</h1>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }} className="no-print">
-          <button style={S.btnGhost} onClick={exportarAFD}>⬇ Exportar AFD (leiaute 003)</button>
-          <button style={S.btnGhost} onClick={exportarAEJ}>⬇ Exportar AEJ (leiaute 001)</button>
           <select style={{ ...S.input, width: "auto", padding: "10px 12px", fontSize: 14 }} value={comp} onChange={(e) => setComp(e.target.value)}>
             {(comps.length ? comps : [comp]).map((c) => <option key={c} value={c}>{rotuloComp(c)}</option>)}
           </select>
           <button style={S.btn} onClick={() => baixarPDF(pdfEspelhoPonto(user, dias, comp, aceite), `espelho-${comp}.pdf`)}>🖨 Espelho em PDF</button>
         </div>
       </div>
-      <div style={{ ...S.card, marginTop: 12, padding: 12, borderLeft: "4px solid " + C.bordaForte, textAlign: "left" }}>
-        <div style={{ fontSize: 13, color: C.branco, fontWeight: 700 }}>Jornada de trabalho</div>
-        <p style={{ fontSize: 12, color: C.branco, margin: "4px 0 0", lineHeight: 1.5 }}>
-          A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (com 1h de almoço e 30min de lanche da tarde das 15h às 17h — total 8h trabalhadas); sábado das 8h às 12h (4h, sem almoço e sem lanche). Dias anteriores seguem as regras contratuais da época sem recalcular o passado.
-        </p>
+      <div style={{ ...S.card, marginTop: 14, display: "flex", gap: 22, flexWrap: "wrap" }}>
+        {[["Dias com marcação", String(totais.dias)], ["Trabalhado", hmm(totais.trab)], ["Previsto", hmm(totais.prev)], ["Saldo do mês", hmm(totais.saldo)]].map(([rot, val]) => (
+          <div key={rot}>
+            <div style={{ fontSize: 11, color: C.cinza }}>{rot}</div>
+            <div style={{ ...S.display, fontSize: 20, color: rot === "Saldo do mês" ? (totais.saldo >= 0 ? C.verde : C.vermelho) : C.branco }}>{val}</div>
+          </div>
+        ))}
       </div>
+      <div className="no-print" style={{ marginTop: 12 }}>
+        <GavetaPonto id="horarios-dias" titulo="Dias do mês" rotulo="Ver dias do mês"
+          descricao="Marcações de cada dia, saldo e pedir correção">
       <div style={{ ...S.card, marginTop: 14 }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
           <thead><tr style={{ color: C.cinza, textAlign: "left" }}><th style={{ padding: 8 }}>Data</th><th>Marcações</th><th>Trabalhado</th><th>Saldo do dia</th><th className="no-print"></th></tr></thead>
@@ -8313,13 +8486,22 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
           );
         })()}
       </div>
-      <div style={{ ...S.card, marginTop: 14, display: "flex", gap: 22, flexWrap: "wrap" }}>
-        {[["Dias com marcação", String(totais.dias)], ["Trabalhado", hmm(totais.trab)], ["Previsto", hmm(totais.prev)], ["Saldo do mês", hmm(totais.saldo)]].map(([rot, val]) => (
-          <div key={rot}>
-            <div style={{ fontSize: 11, color: C.cinza }}>{rot}</div>
-            <div style={{ ...S.display, fontSize: 20, color: rot === "Saldo do mês" ? (totais.saldo >= 0 ? C.verde : C.vermelho) : C.branco }}>{val}</div>
+        </GavetaPonto>
+      </div>
+      <div className="no-print" style={{ marginTop: 12 }}>
+        <GavetaPonto id="horarios-mais" titulo="Mais ações e regras" rotulo="Mais ações"
+          descricao="Exportar arquivos e regras da jornada">
+          <div style={{ display: "grid", gap: 10 }}>
+            <button className="pr-gaveta-acao" style={{ ...S.btnGhost, minHeight: 56, fontSize: 15, textAlign: "left" }} onClick={exportarAFD}>⬇ Exportar AFD (leiaute 003)</button>
+            <button className="pr-gaveta-acao" style={{ ...S.btnGhost, minHeight: 56, fontSize: 15, textAlign: "left" }} onClick={exportarAEJ}>⬇ Exportar AEJ (leiaute 001)</button>
           </div>
-        ))}
+      <div style={{ ...S.card, marginTop: 14, padding: 14, borderLeft: "4px solid " + C.bordaForte, textAlign: "left" }}>
+        <div style={{ fontSize: 13, color: C.branco, fontWeight: 700 }}>Jornada de trabalho</div>
+        <p style={{ fontSize: 12, color: C.branco, margin: "4px 0 0", lineHeight: 1.5 }}>
+          A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (com 1h de almoço e 30min de lanche da tarde das 15h às 17h — total 8h trabalhadas); sábado das 8h às 12h (4h, sem almoço e sem lanche). Dias anteriores seguem as regras contratuais da época sem recalcular o passado.
+        </p>
+      </div>
+        </GavetaPonto>
       </div>
       {(() => {
         const chaves = Object.keys(dias);
@@ -11399,9 +11581,16 @@ function CardHoleriteItem({ f, user, onAssinarFolha, compras = [], vtCustoMensal
         <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {f.status === "fechada" ? <span style={S.tag("#123B24", C.verde)}>FECHADA</span> : <span style={S.tag("#3A2A08", C.amarelo)}>RASCUNHO — sujeito a ajustes</span>}
           {f.assinadoEm ? <span style={S.tag("#123B24", C.verde)}>ASSINADO PELO GOV.BR</span> : <span style={S.tag("#3A2A08", C.amarelo)}>ASSINATURA PENDENTE</span>}
-          <button style={{ ...S.btnGhost, padding: "5px 12px", fontSize: 12 }} onClick={() => window.print()}>🖨 Imprimir</button>
         </span>
       </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginTop: 14,
+        background: "rgba(255,255,255,0.03)", border: "1px solid " + C.borda, borderRadius: 14, padding: "14px 16px" }}>
+        <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: "0.08em", color: C.cinza }}>LÍQUIDO A RECEBER</span>
+        <b style={{ ...S.display, fontSize: 32, color: C.verde, lineHeight: 1 }}>{brl(f.liquido)}</b>
+      </div>
+      <div className="no-print" style={{ marginTop: 12 }}>
+        <GavetaPonto id="pagamento-composicao" titulo="Composição e descontos" rotulo="Ver composição e descontos"
+          descricao="Salário, faltas, INSS, IRRF, vale-transporte e compras">
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginTop: 10 }}>
         <tbody>
           {[["Salário bruto", f.salario, C.branco],
@@ -11422,8 +11611,15 @@ function CardHoleriteItem({ f, user, onAssinarFolha, compras = [], vtCustoMensal
           </tr>
         </tbody>
       </table>
+          <button className="pr-gaveta-acao" style={{ ...S.btnGhost, minHeight: 56, width: "100%", marginTop: 14, fontSize: 15 }} onClick={() => window.print()}>🖨 Imprimir contracheque</button>
+        </GavetaPonto>
+      </div>
       <CenaEtapa4 id="pagamento" eyebrow="Seu pagamento em camadas" titulo="Bruto, descontos, líquido"
         cena={cenaPagamentoPonto(f)} />
+      {(f.vt > 0 || detalheCompras.length > 0) && (
+      <div className="no-print" style={{ marginTop: 10 }}>
+        <GavetaPonto id="pagamento-detalhes" titulo="Detalhes dos descontos" rotulo="Ver detalhes dos descontos"
+          descricao="Vale-transporte e compras deste mês">
       {f.vt > 0 && (() => {
         const dv = dividirVT({ salarioBase: f.salario, custoMensal: Math.max(vtCustoMensal, f.vt) });
         return <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0", lineHeight: 1.6 }}>🚌 Vale-transporte: você paga até 6% do salário ({brl(f.vt)} neste mês){dv.custoEmpresa > 0 ? `; a empresa paga o restante (${brl(dv.custoEmpresa)}).` : "."}</p>;
@@ -11433,7 +11629,9 @@ function CardHoleriteItem({ f, user, onAssinarFolha, compras = [], vtCustoMensal
           Compras descontadas neste mês: {detalheCompras.map((d) => `${d.compra.descricao} (parcela ${d.n}/${d.de}, ${brl(d.valor)})`).join(" · ")}
         </p>
       )}
-
+        </GavetaPonto>
+      </div>
+      )}
       {f.assinadoEm ? (
         <div style={{ marginTop: 14, background: "#10281E", border: "1px solid #1E5035", borderRadius: 12, padding: 14, textAlign: "left" }}>
           <div style={{ color: C.verde, fontWeight: 700, fontSize: 14 }}>
