@@ -6919,6 +6919,26 @@ function AppInterno() {
           )}
         </main>
       </div>
+      {/* Celular: navegacao embaixo, na zona do polegar. O topo fica so com
+          logo + Sair; nada de menu horizontal cortado nem botao inalcançavel. */}
+      {maisAberto && (
+        <div className="pr-mobile-mais no-print" role="menu" aria-label="Mais opções">
+          {user.papel === "gestor" && (
+            <button type="button" role="menuitem" className={tela === "gestor" ? "ativo" : ""} onClick={() => { setTela("gestor"); setMaisAberto(false); }}>Painel do gestor</button>
+          )}
+          {MAIS_TELAS.map(([k, label]) => (
+            <button key={k} type="button" role="menuitem" className={tela === k ? "ativo" : ""} onClick={() => { setTela(k); setMaisAberto(false); }}>{label}</button>
+          ))}
+          <button type="button" onClick={() => setMaisAberto(false)}>Fechar</button>
+        </div>
+      )}
+      <nav className="pr-mobile-nav no-print" aria-label="Menu principal do celular">
+        <button type="button" className={tela === "ponto" ? "ativo" : ""} aria-current={tela === "ponto" ? "page" : undefined} onClick={() => { setTela("ponto"); setMaisAberto(false); }}>Bater ponto</button>
+        <button type="button" className={tela === "espelho" ? "ativo" : ""} aria-current={tela === "espelho" ? "page" : undefined} onClick={() => { setTela("espelho"); setMaisAberto(false); }}>Horários</button>
+        <button type="button" className={emPedidos ? "ativo" : ""} aria-current={emPedidos ? "page" : undefined} onClick={() => { setTela("pedidos"); setMaisAberto(false); }}>Pedidos</button>
+        <button type="button" className={tela === "holerite" ? "ativo" : ""} aria-current={tela === "holerite" ? "page" : undefined} aria-label="Contracheque" onClick={() => { setTela("holerite"); setMaisAberto(false); }}>Pagamento</button>
+        <button type="button" className={(maisAberto || emMais || tela === "gestor") ? "ativo" : ""} aria-expanded={maisAberto} aria-haspopup="menu" onClick={() => setMaisAberto((v) => !v)}>Mais</button>
+      </nav>
     </div>
   );
 }
@@ -7358,7 +7378,7 @@ function RelogioVivo() {
   const corAnel = !temJanela ? C.cinza : (pct >= 100 ? C.verde : C.menta);
   return (
     <>
-      <AnelProgresso pct={pct} tamanho={176} espessura={11} cor={corAnel}>
+      <AnelProgresso pct={pct} tamanho={typeof window !== "undefined" && window.matchMedia("(max-width: 820px)").matches ? 132 : 176} espessura={11} cor={corAnel}>
         <div className="pr-relogio" style={{ ...S.display, fontSize: 31, color: C.branco, lineHeight: 1, whiteSpace: "nowrap" }}>{agora.toLocaleTimeString("pt-BR")}</div>
         <div style={{ fontSize: 12, color: C.cinza, letterSpacing: "0.04em" }}>{legenda}</div>
       </AnelProgresso>
@@ -7425,7 +7445,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
   const semana = resumoSemanaPonto(user.id, registros, faltas || [], new Date());
   const dia = semana.dias.find((d) => d.data === selecionado) || semana.dias.find((d) => d.ehHoje) || semana.dias[0];
   const nomeEstado = { completo: "Completo", incompleto: "Faltou uma batida", sem_marcacao: "Nenhuma batida", aguardando: "Aguardando você bater", em_jornada: "Você está trabalhando", folga: "Folga", previsto: "Ainda não chegou", falta: "Falta sem aviso", falta_justificada: "Folga ou falta avisada" };
-  const nomeDia = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
+  const nomeDia = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
   const corEstado = (d) => d.alerta ? C.vermelho : d.estado === "completo" || d.estado === "em_jornada" ? C.verde : d.estado === "aguardando" ? C.dourado : C.cinza;
   const dataLonga = dataLocal(dia.data).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
   return (
@@ -7450,7 +7470,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
                 background: ativo ? C.grafite : "rgba(255,255,255,0.025)",
                 border: "1px solid " + (ativo ? C.bordaForte : C.borda),
                 boxShadow: ativo ? C.luzTopo : "none", color: C.branco }}>
-              <span style={{ display: "block", fontSize: 10.5, fontWeight: 700, lineHeight: 1.15, color: d.ehHoje ? C.menta : C.cinza }}>{nomeDia[iDia]}{d.ehHoje ? " (hoje)" : ""}</span>
+              <span style={{ display: "block", fontSize: 10.5, fontWeight: 700, lineHeight: 1.15, color: d.ehHoje ? C.menta : C.cinza }}>{nomeDia[iDia]}{d.ehHoje ? <span style={{ display: "block", fontSize: 9.5 }}>hoje</span> : null}</span>
               <span style={{ display: "block", ...S.display, fontSize: 18, lineHeight: 1.15, marginTop: 2 }}>{d.diaMes}</span>
               <span aria-hidden="true" style={{ display: "block", width: 8, height: 8, borderRadius: "50%", background: corEstado(d), margin: "5px auto 0" }} />
               <span style={{ display: "block", fontSize: 10, color: C.cinza, marginTop: 3, lineHeight: 1.15 }}>{d.quantidade ? d.quantidade + (d.quantidade === 1 ? " batida" : " batidas") : "sem batida"}</span>
