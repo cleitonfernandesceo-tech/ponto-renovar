@@ -320,7 +320,7 @@ function impactoMudancaIntervalo(userId, registros) {
    ============================================================ */
 const REGRAS_ERRO = [
   // --- autenticação ---
-  [/invalid login credentials|invalid_grant/i, "E-mail ou senha incorretos. Confira e tente de novo — se esqueceu a senha, use 'Esqueci minha senha'."],
+  [/invalid login credentials|invalid_grant/i, "E-mail ou senha não conferem. Confira se o e-mail está certo, sem espaço no fim, e se a senha foi digitada do jeito certo. Esqueceu a senha? Toque em \u201cEsqueci minha senha\u201d logo abaixo do botão Entrar."],
   [/email not confirmed/i, "Seu e-mail ainda não foi confirmado. Procure a mensagem de confirmação na caixa de entrada (e no spam)."],
   [/user already registered|already been registered/i, "Já existe uma conta com este e-mail. Use 'Entrar' ou recupere a senha."],
   [/password should be at least|weak.?password/i, "A senha precisa ter pelo menos 8 caracteres. Escolha uma senha mais forte."],
@@ -1685,20 +1685,23 @@ function resumoSemanaPonto(userId, registros, faltas, hoje) {
 function proximoPassoPonto({ doDia = [], expediente, agora, rotuloBatida } = {}) {
   const exp = expediente || expedienteDoDia(agora || new Date());
   const lista = Array.isArray(doDia) ? doDia : [];
-  const rotulo = rotuloBatida || (lista.length % 2 === 0 ? "Registrar entrada" : "Registrar saída");
-  if (!exp || exp.jornadaMin === 0) return { titulo: "Sem expediente hoje", texto: (exp && exp.rotulo ? exp.rotulo + ". " : "") + "Se precisar registrar, o botão continua disponível.", tom: "neutro" };
+  const rotulo = rotuloBatida || (lista.length % 2 === 0 ? "Bater entrada" : "Bater saída");
+  const proximo = "Próximo: " + rotulo.charAt(0).toLowerCase() + rotulo.slice(1) + ".";
+  if (!exp || exp.jornadaMin === 0)
+    return { titulo: "Hoje não é dia de trabalho", texto: "Você não precisa bater o ponto hoje. Se precisar mesmo assim, o botão continua aqui embaixo.", tom: "neutro" };
   const minAgora = agora ? agora.getHours() * 60 + agora.getMinutes() : null;
   if (lista.length === 0) {
     if (minAgora != null && exp.entradaMin != null && minAgora < exp.entradaMin)
-      return { titulo: "Próximo passo: " + rotulo.toLowerCase(), texto: "O expediente começa às " + fmtMin(exp.entradaMin) + ". Registre quando chegar.", tom: "neutro" };
-    return { titulo: "Ainda sem marcação hoje", texto: "Use o botão “" + rotulo + "” para começar o dia.", tom: "atencao" };
+      return { titulo: "Você ainda não bateu o ponto hoje", texto: "O trabalho começa às " + fmtMin(exp.entradaMin) + ". Quando você chegar, toque no botão grande \u201c" + rotulo + "\u201d.", tom: "neutro" };
+    return { titulo: "Você ainda não bateu o ponto hoje", texto: "Toque no botão grande \u201c" + rotulo + "\u201d para começar o dia.", tom: "atencao" };
   }
-  if (lista.length % 2 === 1)
-    return { titulo: "Você está em jornada", texto: "Próxima marcação: " + rotulo.toLowerCase() + ". Última batida às " + fmtHora(lista[lista.length - 1].ts) + ".", tom: "ok" };
   const ultima = lista[lista.length - 1];
+  const horaUltima = fmtHora(ultima.ts);
+  if (lista.length % 2 === 1)
+    return { titulo: (ultima.tipo === "saida" ? "Você saiu às " : "Você entrou às ") + horaUltima, texto: proximo + " Toque no botão grande quando for a hora.", tom: "ok" };
   if (exp.saidaMin != null && new Date(ultima.ts).getHours() * 60 + new Date(ultima.ts).getMinutes() >= exp.saidaMin - 30)
-    return { titulo: "Dia encerrado", texto: "Última marcação às " + fmtHora(ultima.ts) + ". Confira o espelho quando fechar o mês.", tom: "ok" };
-  return { titulo: "Próxima marcação: " + rotulo.toLowerCase(), texto: "Última batida às " + fmtHora(ultima.ts) + ".", tom: "neutro" };
+    return { titulo: "Pronto, você fechou o dia", texto: "Sua última batida foi às " + horaUltima + ". Não precisa fazer mais nada hoje.", tom: "ok" };
+  return { titulo: (ultima.tipo === "saida" ? "Você saiu às " : "Você entrou às ") + horaUltima, texto: proximo + " Toque no botão grande quando voltar.", tom: "neutro" };
 }
 
 
@@ -1712,10 +1715,10 @@ function cenaDiaPonto(dia) {
   const estado = d.estado || "aguardando";
   const horas = Array.isArray(d.marcacoes) ? d.marcacoes.map((m) => m && m.hora).filter(Boolean) : [];
   const base = [
-    { id: "entrada", numero: "01", nome: "Entrada", detalhe: horas[0] ? "Marcada às " + horas[0] : "Primeira camada do dia" },
-    { id: "intervalo", numero: "02", nome: "Intervalo", detalhe: horas[1] && horas[2] ? horas[1] + " → " + horas[2] : q === 2 && estado === "completo" ? "Turno direto, sem pausa registrada" : horas[1] ? "Saiu às " + horas[1] : "Pausa que separa os turnos" },
-    { id: "saida", numero: "03", nome: "Saída", detalhe: horas.length >= 4 ? "Marcada às " + horas[horas.length - 1] : q === 2 && estado === "completo" ? "Marcada às " + horas[1] : "Última marcação do expediente" },
-    { id: "fechado", numero: "04", nome: "Dia fechado", detalhe: estado === "completo" ? "Pacote do dia selado" : "Fecha quando as camadas encaixam" },
+    { id: "entrada", numero: "01", nome: "Entrada", detalhe: horas[0] ? "Você bateu às " + horas[0] : "Ainda não bateu" },
+    { id: "intervalo", numero: "02", nome: "Pausa", detalhe: horas[1] && horas[2] ? "Saiu " + horas[1] + " e voltou " + horas[2] : q === 2 && estado === "completo" ? "Sem pausa batida neste dia" : horas[1] ? "Saiu às " + horas[1] + ", ainda não voltou" : "A pausa do meio do dia" },
+    { id: "saida", numero: "03", nome: "Saída", detalhe: horas.length >= 4 ? "Você bateu às " + horas[horas.length - 1] : q === 2 && estado === "completo" ? "Você bateu às " + horas[1] : "A última batida do dia" },
+    { id: "fechado", numero: "04", nome: "Dia completo", detalhe: estado === "completo" ? "Todas as batidas feitas" : "Completa quando bater a saída" },
   ];
   let estados;
   if (estado === "completo") estados = ["feito", "feito", "feito", "feito"];
@@ -1728,13 +1731,13 @@ function cenaDiaPonto(dia) {
   else estados = ["feito", "feito", "feito", q % 2 === 1 ? "atual" : "feito"];
   const etapas = base.map((e, i) => ({ ...e, estado: estados[i] }));
   const feitas = etapas.filter((e) => e.estado === "feito").length;
-  const selo = estado === "completo" ? "Dia fechado"
-    : d.alerta ? "Conferir este dia"
-    : estado === "em_jornada" ? "Em jornada"
-    : estado === "folga" ? "Sem expediente"
-    : estado === "previsto" ? "Previsto"
-    : estado === "falta_justificada" ? "Falta justificada"
-    : "Aguardando camada";
+  const selo = estado === "completo" ? "Dia completo"
+    : d.alerta ? "Faltou uma batida"
+    : estado === "em_jornada" ? "Você está trabalhando"
+    : estado === "folga" ? "Folga"
+    : estado === "previsto" ? "Ainda não chegou"
+    : estado === "falta_justificada" ? "Falta avisada"
+    : "Aguardando";
   return { etapas, feitas, progresso: feitas / etapas.length, selo, alerta: !!d.alerta };
 }
 
@@ -6689,12 +6692,13 @@ function AppInterno() {
   const emPedidos = tela === "pedidos" || PEDIDOS_TELAS.some(([k]) => k === tela);
   const emMais = MAIS_TELAS.some(([k]) => k === tela);
   const menu = [
-    ["ponto", "Bater ponto"], ["espelho", "Meu espelho"], ["pedidos", "Meus pedidos"], ["holerite", "Contracheque"],
+    ["ponto", "Bater ponto"], ["espelho", "Meus horários"], ["pedidos", "Meus pedidos"], ["holerite", "Contracheque"],
     ...(user.papel === "gestor" ? [["gestor", "Painel do gestor"]] : []),
   ];
 
   return (
     <div style={S.app}>
+      <a className="pr-skip" href="#conteudo">Pular para o conteúdo</a>
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap');
         @media print { .no-print { display:none!important } body { background:#fff } }
         /* Campos de largura total contam a borda e o espaço interno dentro dos 100%; sem isto passam da tela no celular. */
@@ -6825,7 +6829,7 @@ function AppInterno() {
             </div>
           </div>
         </aside>
-        <main className="conteudo" role="main" style={{ flex: 1, padding: 28, maxWidth: 980 }}>
+        <main id="conteudo" tabIndex={-1} className="conteudo" role="main" style={{ flex: 1, padding: 28, maxWidth: 980 }}>
           {erroDados && <div role="alert" style={{ ...S.card, marginBottom: 14, padding: 12, borderLeft: `4px solid ${C.vermelho}`, fontSize: 13 }}>⚠️ {erroDados} <button style={{ ...S.btnGhost, marginLeft: 10, padding: "4px 10px", fontSize: 12 }} onClick={() => carregarDados(sessao?.token, user)}>Tentar de novo</button></div>}
           <div aria-live="polite" aria-atomic="false" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
             {fila.length > 0 ? `${fila.length} batidas aguardando envio.` : ""}
@@ -7066,8 +7070,8 @@ function Login({ onSupabase, onDemo, onReset }) {
   };
   const entrar = async () => {
     const e = limparTexto(email, LIMITES.email).toLowerCase();
-    if (!e || !senha) { setErro("Preencha e-mail e senha."); return; }
-    if (!emailValido(e)) { setErro("E-mail inválido."); return; }
+    if (!e || !senha) { setErro("Falta preencher: digite seu e-mail e sua senha."); return; }
+    if (!emailValido(e)) { setErro("Esse e-mail parece incompleto. Confira se tem @ e tente de novo."); return; }
     if (segundosBloqueio > 0) return;
     setCarregando(true); setErro(null);
     try {
@@ -7095,10 +7099,10 @@ function Login({ onSupabase, onDemo, onReset }) {
         <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 999, background: C.amarelo, marginBottom: 18 }} />
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
         <h1 style={{ ...S.display, fontSize: "clamp(30px, 9vw, 40px)", color: C.branco, lineHeight: 1.02, margin: "8px 0 0" }}>PONTO <span style={{ color: C.menta }}>RENOVAR</span></h1>
-        <p style={{ fontSize: 14, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>Entre com sua conta corporativa para registrar e acompanhar sua jornada.</p>
+        <p style={{ fontSize: 14, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>Entre para bater seu ponto e ver seus horários.</p>
         <div style={{ marginTop: 26, display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
-            <label htmlFor="campo-email" style={rotuloCampo}>E-mail corporativo</label>
+            <label htmlFor="campo-email" style={rotuloCampo}>Seu e-mail</label>
             <input id="campo-email" name="email" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false}
               style={campoLogin} type="email" placeholder="voce@renovartech.com.br" value={email} autoFocus
               aria-invalid={!!erro} aria-describedby={erro ? "erro-login" : undefined}
@@ -7115,12 +7119,12 @@ function Login({ onSupabase, onDemo, onReset }) {
               style={{ width: 22, height: 22, flex: "0 0 auto", accentColor: C.menta, cursor: "pointer" }} />
             <span>Manter conectado neste aparelho <span style={{ opacity: 0.75 }}>— desmarque se for um computador compartilhado</span></span>
           </label>
-          <button style={{ ...S.btn, width: "100%", minHeight: 52, fontSize: 16, opacity: carregando || segundosBloqueio > 0 ? 0.6 : 1 }} disabled={carregando || segundosBloqueio > 0} onClick={entrar}>
-            {carregando ? "Autenticando…" : segundosBloqueio > 0 ? `Aguarde ${segundosBloqueio}s` : "Entrar"}
+          <button style={{ ...S.btn, width: "100%", minHeight: 56, fontSize: 17, opacity: carregando || segundosBloqueio > 0 ? 0.6 : 1 }} disabled={carregando || segundosBloqueio > 0} onClick={entrar}>
+            {carregando ? "Entrando…" : segundosBloqueio > 0 ? `Aguarde ${segundosBloqueio}s` : "Entrar"}
           </button>
           {segundosBloqueio > 0 && <p style={{ fontSize: 12.5, color: C.cinza, lineHeight: 1.55, margin: 0 }}>Muitas tentativas seguidas. Espere o contador zerar — se esqueceu a senha, use o link abaixo.</p>}
           {!modoReset ? (
-            <button style={{ background: "none", border: "none", color: C.cinza, fontSize: 13, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3, minHeight: 44, padding: "10px 4px", alignSelf: "flex-start" }} onClick={() => { setModoReset(true); setMsgReset(null); }}>Esqueci minha senha</button>
+            <button style={{ background: "none", border: "none", color: C.branco, fontSize: 15, fontWeight: 700, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3, minHeight: 48, padding: "10px 4px", alignSelf: "flex-start" }} onClick={() => { setModoReset(true); setMsgReset(null); }}>Esqueci minha senha</button>
           ) : (
             <div style={{ padding: 14, background: C.grafite, border: "1px solid " + C.borda, borderRadius: 14 }}>
               <div style={{ fontSize: 13, color: C.branco, fontWeight: 700, marginBottom: 4 }}>Redefinir senha</div>
@@ -7133,16 +7137,20 @@ function Login({ onSupabase, onDemo, onReset }) {
             </div>
           )}
         </div>
+        <div style={{ marginTop: 4, padding: "12px 14px", background: "rgba(255,255,255,0.03)", border: "1px solid " + C.borda, borderRadius: 12 }}>
+          <b style={{ fontSize: 14, color: C.branco }}>Primeiro acesso?</b>
+          <p style={{ fontSize: 13.5, color: C.cinza, lineHeight: 1.55, margin: "4px 0 0" }}>Você entra pelo link de convite que o gestor te mandou — é nele que você cria sua senha. Não recebeu, ou o link venceu? Fale com seu gestor e peça um novo.</p>
+        </div>
         {erro && <p id="erro-login" role="alert" style={{ color: C.branco, background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.55)", borderRadius: 12, padding: "12px 14px", fontSize: 13.5, margin: "16px 0 0", lineHeight: 1.55 }}>{erro}</p>}
-        <p style={{ fontSize: 12, color: C.cinza, margin: "16px 0 0", lineHeight: 1.55 }}>Acesso protegido: autenticação no servidor e permissões por usuário.</p>
+        <p style={{ fontSize: 12, color: C.cinza, margin: "16px 0 0", lineHeight: 1.55 }}>Sua senha é só sua: ninguém da empresa consegue ver ela.</p>
         <div style={{ marginTop: 16, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 12 }}>
           {!mostrarDemo ? (
             <button style={{ background: "none", border: "none", color: C.cinza, fontSize: 13, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3, minHeight: 44, padding: "10px 4px" }} onClick={() => setMostrarDemo(true)}>
-              Conhecer o sistema com dados fictícios (demonstração)
+              Ver como funciona, com dados de mentira
             </button>
           ) : (
             <div>
-              <div style={{ fontSize: 12.5, color: C.cinza, marginBottom: 10 }}>Demonstração — dados fictícios, nada é gravado de verdade:</div>
+              <div style={{ fontSize: 12.5, color: C.cinza, marginBottom: 10 }}>Dados de mentira, só para conhecer. Nada é gravado de verdade:</div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {USUARIOS_SEED.map(u => (
                   <button key={u.id} style={{ ...S.btnGhost, minHeight: 48, fontSize: 13, padding: "10px 14px" }} onClick={() => onDemo(u)}>
@@ -7200,8 +7208,8 @@ function CartaoMomento({ nome, doDia }) {
   const titulo = fase === "chegada"
     ? `${saudacaoDaHora(agora)}${pn ? ", " + pn : ""}!`
     : fase === "jornada"
-      ? `Em jornada desde ${fmtHora(ult.ts)}`
-      : `Expediente encerrado \u00e0s ${fmtHora(ult.ts)}`;
+      ? `Você entrou às ${fmtHora(ult.ts)}`
+      : `Você saiu às ${fmtHora(ult.ts)}`;
   const frase = fase === "saida"
     ? fraseDoDia(FRASES_SAIDA, nome, agora)
     : fase === "jornada"
@@ -7341,17 +7349,17 @@ function RelogioVivo() {
   const pct = temJanela ? ((minAgora - exp.entradaMin) / (exp.saidaMin - exp.entradaMin)) * 100 : 0;
   const hh = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   const legenda = !temJanela
-    ? "sem expediente hoje"
+    ? "hoje você não trabalha"
     : minAgora < exp.entradaMin
       ? "come\u00e7a \u00e0s " + hh(exp.entradaMin)
       : minAgora >= exp.saidaMin
-        ? "expediente encerrado"
+        ? "o dia de trabalho acabou"
         : "faltam " + hh(exp.saidaMin - minAgora) + " pra " + hh(exp.saidaMin);
   const corAnel = !temJanela ? C.cinza : (pct >= 100 ? C.verde : C.menta);
   return (
     <>
-      <AnelProgresso pct={pct} tamanho={204} espessura={12} cor={corAnel}>
-        <div className="pr-relogio" style={{ ...S.display, fontSize: 42, color: C.branco, lineHeight: 1 }}>{agora.toLocaleTimeString("pt-BR")}</div>
+      <AnelProgresso pct={pct} tamanho={176} espessura={11} cor={corAnel}>
+        <div className="pr-relogio" style={{ ...S.display, fontSize: 31, color: C.branco, lineHeight: 1, whiteSpace: "nowrap" }}>{agora.toLocaleTimeString("pt-BR")}</div>
         <div style={{ fontSize: 12, color: C.cinza, letterSpacing: "0.04em" }}>{legenda}</div>
       </AnelProgresso>
       <div style={{ color: C.cinza, marginTop: 10, fontSize: 14 }}>{agora.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</div>
@@ -7377,13 +7385,13 @@ function CenaDiaPonto({ dia, nomeEstado }) {
       <div className="pr-cena-dia-palavra" aria-hidden="true">{dia.rotulo}</div>
       <div className="pr-cena-dia-topo">
         <div>
-          <div className="pr-cena-dia-eyebrow">O dia montando em camadas</div>
+          <div className="pr-cena-dia-eyebrow">Como foi o dia, passo a passo</div>
           <div className="pr-cena-dia-titulo">{nomeEstado}</div>
         </div>
         <div className="pr-cena-dia-anel" role="img"
-          aria-label={cena.feitas + " de 4 camadas do dia completas"}
+          aria-label={cena.feitas + " de 4 partes do dia prontas"}
           style={{ background: "conic-gradient(#7FD1C0 " + graus + "deg, rgba(255,255,255,.12) " + graus + "deg)" }}>
-          <span>{cena.feitas}/4</span>
+          <span>{cena.feitas} de 4</span>
         </div>
       </div>
       <div className="pr-cena-dia-pilha">
@@ -7392,21 +7400,14 @@ function CenaDiaPonto({ dia, nomeEstado }) {
             <span className="pr-cena-camada-numero">{e.numero}</span>
             <span className="pr-cena-camada-texto"><b>{e.nome}</b><small>{e.detalhe}</small></span>
             <span className="pr-cena-camada-selo">
-              {e.estado === "feito" ? "✓ encaixou" : e.estado === "atual" ? "agora" : e.estado === "alerta" ? "conferir" : e.estado === "previsto" ? "previsto" : "aguardando"}
+              {e.estado === "feito" ? "✓ pronto" : e.estado === "atual" ? "agora" : e.estado === "alerta" ? "faltou" : e.estado === "previsto" ? "ainda não" : "esperando"}
             </span>
           </div>
         ))}
         <div className={"pr-cena-pacote" + (dia.estado === "completo" ? " fechado" : "")} aria-hidden="true">
           <span className="pr-cena-pacote-tampa" />
           <b>{cena.selo}</b>
-          <small>entrada · intervalo · saída</small>
-        </div>
-      </div>
-      <div className="pr-marquee-dia" aria-hidden="true">
-        <div className="pr-marquee-dia-trilho">
-          {[0, 1].map((volta) => (
-            <span key={volta}>Entrada <b>◆</b> Intervalo <b>◆</b> Saída <b>◆</b> Dia fechado <b>◆</b>&nbsp;</span>
-          ))}
+          <small>entrada · pausa · saída</small>
         </div>
       </div>
     </div>
@@ -7423,35 +7424,36 @@ function CartaoSuaSemana({ user, registros, faltas }) {
   );
   const semana = resumoSemanaPonto(user.id, registros, faltas || [], new Date());
   const dia = semana.dias.find((d) => d.data === selecionado) || semana.dias.find((d) => d.ehHoje) || semana.dias[0];
-  const nomeEstado = { completo: "Completo", incompleto: "Marca ímpar — falta uma batida", sem_marcacao: "Sem marcação", aguardando: "Aguardando primeira marcação", em_jornada: "Em jornada", folga: "Sem expediente", previsto: "Previsto", falta: "Falta sem justificativa", falta_justificada: "Falta justificada" };
+  const nomeEstado = { completo: "Completo", incompleto: "Faltou uma batida", sem_marcacao: "Nenhuma batida", aguardando: "Aguardando você bater", em_jornada: "Você está trabalhando", folga: "Folga", previsto: "Ainda não chegou", falta: "Falta sem aviso", falta_justificada: "Folga ou falta avisada" };
+  const nomeDia = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
   const corEstado = (d) => d.alerta ? C.vermelho : d.estado === "completo" || d.estado === "em_jornada" ? C.verde : d.estado === "aguardando" ? C.dourado : C.cinza;
   const dataLonga = dataLocal(dia.data).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
   return (
     <section data-sua-semana className="pr-semana-cena-card" style={{ ...S.card, padding: 14 }} aria-label="Sua semana">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Leitura da semana</div>
+          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Toque num dia para ver os horários</div>
           <div style={{ ...S.display, fontSize: 18, color: C.branco, marginTop: 2 }}>Sua semana</div>
         </div>
         <div style={{ fontSize: 12.5, color: semana.alertas ? C.vermelho : C.cinza, fontWeight: 700 }}>
-          {semana.alertas ? semana.alertas + (semana.alertas === 1 ? " dia para conferir" : " dias para conferir") : semana.diasComMarcacao + " dia(s) com marcação"}
+          {semana.alertas ? semana.alertas + (semana.alertas === 1 ? " dia para conferir" : " dias para conferir") : semana.diasComMarcacao + (semana.diasComMarcacao === 1 ? " dia com ponto batido" : " dias com ponto batido")}
         </div>
       </div>
       <div role="group" aria-label="Dias da semana" className="pr-semana-dias">
-        {semana.dias.map((d) => {
+        {semana.dias.map((d, iDia) => {
           const ativo = d.data === dia.data;
           return (
             <button key={d.data} type="button" aria-pressed={ativo}
               aria-label={`${dataLocal(d.data).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}: ${nomeEstado[d.estado]}${d.quantidade ? ", " + d.quantidade + " marcação(ões)" : ""}`}
               onClick={() => setSelecionado(d.data)}
-              style={{ minHeight: 64, minWidth: 0, padding: "7px 1px", borderRadius: 14, cursor: "pointer", lineHeight: 1.15,
+              style={{ minHeight: 74, minWidth: 0, padding: "7px 1px", borderRadius: 14, cursor: "pointer", lineHeight: 1.15,
                 background: ativo ? C.grafite : "rgba(255,255,255,0.025)",
                 border: "1px solid " + (ativo ? C.bordaForte : C.borda),
                 boxShadow: ativo ? C.luzTopo : "none", color: C.branco }}>
-              <span style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: d.ehHoje ? C.menta : C.cinza }}>{d.rotulo}</span>
+              <span style={{ display: "block", fontSize: 10.5, fontWeight: 700, lineHeight: 1.15, color: d.ehHoje ? C.menta : C.cinza }}>{nomeDia[iDia]}{d.ehHoje ? " (hoje)" : ""}</span>
               <span style={{ display: "block", ...S.display, fontSize: 18, lineHeight: 1.15, marginTop: 2 }}>{d.diaMes}</span>
               <span aria-hidden="true" style={{ display: "block", width: 8, height: 8, borderRadius: "50%", background: corEstado(d), margin: "5px auto 0" }} />
-              <span style={{ display: "block", fontSize: 10.5, color: C.cinza, marginTop: 3 }}>{d.quantidade ? d.quantidade + "×" : "—"}</span>
+              <span style={{ display: "block", fontSize: 10, color: C.cinza, marginTop: 3, lineHeight: 1.15 }}>{d.quantidade ? d.quantidade + (d.quantidade === 1 ? " batida" : " batidas") : "sem batida"}</span>
             </button>
           );
         })}
@@ -7462,10 +7464,10 @@ function CartaoSuaSemana({ user, registros, faltas }) {
           <b style={{ fontSize: 14 }}>{dataLonga.charAt(0).toUpperCase() + dataLonga.slice(1)}{dia.ehHoje ? " · hoje" : ""}</b>
           <span style={{ fontSize: 12.5, fontWeight: 700, color: corEstado(dia) }}>{nomeEstado[dia.estado]}</span>
         </div>
-        <div style={{ fontSize: 12.5, color: C.cinza, marginTop: 3 }}>Expediente: {dia.expediente}</div>
+        <div style={{ fontSize: 13, color: C.cinza, marginTop: 3 }}>Horário de trabalho: {dia.expediente}</div>
         {dia.marcacoes.length === 0
           ? <p style={{ fontSize: 13, color: C.cinza, lineHeight: 1.6, margin: "8px 0 0" }}>
-              {dia.estado === "folga" ? "Dia sem expediente previsto." : dia.estado === "previsto" ? "Ainda não chegou. Nada para fazer agora." : dia.estado === "aguardando" ? "Nenhuma marcação ainda hoje. O próximo passo está no cartão Hoje, acima." : dia.faltaMotivo ? "Falta registrada: " + dia.faltaMotivo : "Nenhuma marcação neste dia. Se você trabalhou, peça a correção pelo espelho de ponto."}
+              {dia.estado === "folga" ? "Folga: você não precisava bater o ponto neste dia." : dia.estado === "previsto" ? "Este dia ainda não chegou. Nada para fazer agora." : dia.estado === "aguardando" ? "Você ainda não bateu o ponto hoje. O botão grande fica no começo da tela." : dia.estado === "falta_justificada" ? "Folga ou falta avisada neste dia. Nada para fazer." : dia.faltaMotivo ? "Faltou uma batida neste dia. Fale com seu gestor para corrigir." : "Faltou uma batida neste dia. Fale com seu gestor para corrigir."}
             </p>
           : <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 5 }}>
               {dia.marcacoes.map((mk, i) => (
@@ -7478,12 +7480,12 @@ function CartaoSuaSemana({ user, registros, faltas }) {
                 </div>
               ))}
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: C.cinza, borderTop: "1px solid " + C.borda, paddingTop: 7, marginTop: 3 }}>
-                <span>Tempo entre marcações</span><span>{hmm(dia.minutosRegistrados)}</span>
+                <span>Tempo entre a primeira e a última batida</span><span>{hmm(dia.minutosRegistrados)}</span>
               </div>
-              {dia.alerta && <p style={{ fontSize: 12.5, color: C.vermelho, lineHeight: 1.55, margin: "4px 0 0" }}>Quantidade ímpar de batidas: provavelmente falta uma marcação. Confira no espelho e peça a correção se precisar.</p>}
+              {dia.alerta && <p style={{ fontSize: 14, color: C.vermelho, lineHeight: 1.55, margin: "6px 0 0" }}>Faltou uma batida neste dia. Fale com seu gestor para corrigir — ele acerta o horário com você.</p>}
             </div>}
       </div>
-      <p style={{ fontSize: 11.5, color: C.cinza, lineHeight: 1.55, margin: "10px 0 0" }}>Somente leitura das marcações já registradas. Correção continua pelo espelho de ponto, com aprovação do gestor.</p>
+      <p style={{ fontSize: 11.5, color: C.cinza, lineHeight: 1.55, margin: "10px 0 0" }}>Aqui você só vê os horários já batidos. Se algum estiver errado, fale com seu gestor para corrigir.</p>
     </section>
   );
 }
@@ -7515,22 +7517,22 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
      ponto sobe pra primeira dobra; o texto continua a um toque. Desktop aberto. */
   const [jornadaAberta, setJornadaAberta] = useState(() => typeof window === "undefined" || !window.matchMedia("(max-width: 820px)").matches);
 
-  let rotuloBatida = `Registrar ${proxTipo}`;
+  let rotuloBatida = proxTipo === "ENTRADA" ? "Bater entrada" : "Bater saída";
   if (temLancheHoje) {
     const rotulosSequenciais = [
-      "Registrar Entrada (08:30)",
-      "Registrar Saída para Almoço",
-      "Registrar Retorno do Almoço",
-      "Registrar Início do Lanche da Tarde",
-      "Registrar Retorno do Lanche da Tarde",
-      "Registrar Saída Final (" + fmtMin(expHoje.saidaMin ?? 18 * 60) + ")"
+      "Bater entrada",
+      "Bater saída para o almoço",
+      "Bater volta do almoço",
+      "Bater saída para o lanche",
+      "Bater volta do lanche",
+      "Bater saída"
     ];
     rotuloBatida = rotulosSequenciais[doDia.length] || `Registrar ${proxTipo}`;
     // Pausa da tarde pré-assinalada (17h–17h30): depois do retorno do almoço a próxima batida é a saída final.
-    if (lanchePreHoje && doDia.length === 3) rotuloBatida = "Registrar Saída Final (" + fmtMin(expHoje.saidaMin ?? 18 * 60) + ")";
+    if (lanchePreHoje && doDia.length === 3) rotuloBatida = "Bater saída";
   } else if (expHoje.entradaMin != null && expHoje.jornadaMin <= 240) {
-    if (doDia.length === 0) rotuloBatida = "Registrar Entrada (08:00)";
-    else if (doDia.length === 1) rotuloBatida = "Registrar Saída (12:00)";
+    if (doDia.length === 0) rotuloBatida = "Bater entrada";
+    else if (doDia.length === 1) rotuloBatida = "Bater saída";
   }
 
   const acionarBatidaPrincipal = () => {
@@ -7552,46 +7554,11 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
   const emAlerta = eleg.medidores.filter(m => m.estourou || (m.limite && m.valor / m.limite >= 0.7));
   return (
     <div>
-      <h1 style={{ ...S.display, fontSize: "clamp(26px, 4vw, 34px)", lineHeight: 1.05, margin: 0 }}>Registro de ponto</h1>
-      <details className="pr-jornada" open={jornadaAberta} onToggle={(e) => setJornadaAberta(e.currentTarget.open)}
-        style={{ ...S.card, marginTop: 12, padding: 12, borderLeft: "4px solid " + C.bordaForte, textAlign: "left" }}>
-        <summary style={{ fontSize: 13.5, color: C.branco, fontWeight: 700, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ flex: 1 }}>Jornada de trabalho</span>
-          <span aria-hidden="true">{jornadaAberta ? "▴" : "▾"}</span>
-        </summary>
-        <p style={{ fontSize: 12, color: C.branco, margin: "4px 0 0", lineHeight: 1.5 }}>
-          {lanchePreHoje && "Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às " + (jornada42h(dataISO(new Date())) ? "18h24 (aviso às 18h14)" : "18h (aviso às 17h50)") + ". "}
-          {jornada42h(dataISO(new Date()))
-            ? "Segunda a sexta das 8h30 às 18h24 (8h24 trabalhadas), com 1h de almoço e 30min de lanche da tarde das 17h às 17h30. Sem expediente aos sábados — 42h por semana."
-            : horarioLanche(dataISO(new Date()))
-            ? "A partir de 16/12/2026 (fim da escala 6x1): segunda a sexta das 8h30 às 18h24 e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)."
-            : "A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche). Até 01/11 vigora: seg-sex 9h às 18h; sáb 8h às 12h."}
-        </p>
-      </details>
-      <CartaoMomento nome={user.nome} doDia={doDia} />
-      <CartaoReuniao user={user} doDia={doDia} onAbrirRoteiro={onAbrirRoteiro} acoes={acoes} respostas={respostas}
-        salas={salas} presencas={presencas} presencaNoBanco={presencaNoBanco} onEntrarSala={onEntrarSala} />
-      {!temLocais && (
-        <p style={{ fontSize: 12.5, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>Local de trabalho ainda não configurado pelo gestor — batida liberada sem verificação de raio.</p>
-      )}
-      {permGeo === "denied" && (
-        <div style={{ ...S.card, marginTop: 12, padding: 14, borderLeft: `4px solid ${C.dourado}`, textAlign: "left" }}>
-          <div style={{ fontSize: 14, color: C.branco, fontWeight: 700 }}>Localização bloqueada neste navegador</div>
-          <p style={{ fontSize: 12.5, color: C.branco, marginTop: 6, lineHeight: 1.6 }}>{GEO_MOTIVOS.permissao_negada.comoResolver}</p>
-        </div>
-      )}
-      {(notifStatus === "default" || notifStatus === "unsupported") && (
-        <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
-          {notifStatus === "default"
-            ? <button style={{ ...S.btnGhost, fontSize: 12, padding: "8px 14px" }} onClick={onPedirNotif}>Ativar aviso de lembrete no celular</button>
-            : !appInstalado() && <span style={{ fontSize: 12, color: C.cinza }}>Para receber aviso do celular, adicione o app à tela de início.</span>}
-        </div>
-      )}
-      {(notifStatus === "denied" || notifStatus === "unsupported") && (
-        <p style={{ fontSize: 11, color: C.cinza, margin: "8px 0 0" }}>
-          {legendaLembretes(notifStatus, appInstalado())}
-        </p>
-      )}
+      <h1 style={{ ...S.display, fontSize: "clamp(26px, 4vw, 34px)", lineHeight: 1.05, margin: 0 }}>Bater ponto</h1>
+      <div data-hoje-leigo role="status" style={{ marginTop: 10, background: "rgba(255,255,255,0.03)", border: "1px solid " + C.borda, borderLeft: "4px solid " + corPasso, borderRadius: 14, padding: "12px 14px" }}>
+        <div style={{ fontSize: 20, fontWeight: 800, color: C.branco, lineHeight: 1.3 }}>{passo.titulo}</div>
+        <p style={{ fontSize: 16, color: C.cinza, lineHeight: 1.5, margin: "4px 0 0" }}>{passo.texto}</p>
+      </div>
       {bloqueioGeo && (
         <div role="alert" style={{ ...S.card, marginTop: 14, padding: 16, borderLeft: `4px solid ${C.vermelho}`, textAlign: "left" }}>
           <div style={{ ...S.display, fontSize: 16, color: C.branco }}>{bloqueioGeo.titulo || "Localização indisponível"}</div>
@@ -7626,18 +7593,8 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
           )}
         </div>
       )}
-      {emAlerta.length > 0 && (
-        <div style={{ ...S.card, marginTop: 14, padding: 14, borderLeft: `4px solid ${eleg.elegivel ? C.dourado : C.vermelho}`, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: "50%", background: eleg.elegivel ? C.dourado : C.vermelho, flex: "0 0 auto" }} />
-          <div style={{ flex: 1, fontSize: 13 }}>
-            <b>{eleg.elegivel ? "Atenção ao Prêmio Performance:" : "Prêmio Performance deste mês não elegível:"}</b>{" "}
-            {emAlerta.map(m => `${m.label.toLowerCase()}: ${m.valor}${m.unidade} de ${m.limite}${m.unidade}`).join(" · ")}
-            {eleg.elegivel && " — ainda dá pra segurar dentro do limite até o fechamento."}
-          </div>
-        </div>
-      )}
       <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16, marginTop: 14 }}>
-        <div className="pr-ponto-card" style={{ ...S.card, textAlign: "center", padding: 34 }}>
+        <div className="pr-ponto-card" style={{ ...S.card, textAlign: "center", padding: 22 }}>
           <RelogioVivo />
           {!fluxoPonto && (
             <div>
@@ -7646,9 +7603,11 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
                   ...S.btn,
                   display: "block",
                   width: "100%",
-                  maxWidth: 420,
-                  margin: "18px auto 0",
-                  fontSize: 18,
+                  maxWidth: 460,
+                  minHeight: 64,
+                  margin: "16px auto 0",
+                  fontSize: 20,
+                  fontWeight: 800,
                   padding: "16px 20px",
                   opacity: batidaRecente ? 0.45 : 1,
                   transform: batidaRecente ? "scale(0.98)" : "none",
@@ -7674,19 +7633,21 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
               )}
             </div>
           )}
-          {batidaRecente > 0 && <p style={{ fontSize: 12, color: C.cinza, marginTop: 10 }}>Você acabou de registrar um ponto. A pausa evita batida duplicada por toque acidental.</p>}
+          {batidaRecente > 0 && <p style={{ fontSize: 12, color: C.cinza, marginTop: 10 }}>Você acabou de bater o ponto. O botão espera um pouco para não bater duas vezes sem querer.</p>}
           {fluxoPonto === "geo" && (
             <div style={{ marginTop: 20 }}>
-              <p style={{ color: C.branco, fontSize: 14, fontWeight: 600 }}>Obtendo sua localização…</p>
-              <p style={{ color: C.cinza, fontSize: 11.5, marginTop: 4 }}>Se o aparelho perguntar, toque em "Permitir". Dentro de prédios pode levar alguns segundos.</p>
+              <p style={{ color: C.cinza, fontSize: 13, fontWeight: 700, margin: 0 }}>Passo 1 de 2</p>
+              <p style={{ color: C.branco, fontSize: 16, fontWeight: 700, marginTop: 4 }}>Procurando onde você está…</p>
+              <p style={{ color: C.cinza, fontSize: 11.5, marginTop: 4 }}>Se o celular perguntar, toque em "Permitir". Dentro de prédio pode demorar alguns segundos — não feche a tela.</p>
             </div>
           )}
           {fluxoPonto === "biometria" && (
             <div style={{ marginTop: 20 }}>
-              <p style={{ fontSize: 13, color: geo?.erro ? C.vermelho : C.verde }}>
+              <p style={{ color: C.cinza, fontSize: 13, fontWeight: 700, margin: 0 }}>Passo 2 de 2 — confirmar que é você</p>
+              <p style={{ fontSize: 14, color: geo?.erro ? C.vermelho : C.verde, marginTop: 6 }}>
                 {geo?.erro ? geo.erro : geo?.local
-                  ? `Dentro do raio de "${geo.local}" — ${geo.dist} m de ${geo.raio} m permitidos (±${geo.precisao}m)`
-                  : `Localização capturada: ${geo.lat}, ${geo.lng} (±${geo.precisao}m)`}
+                  ? `Você está no local certo (${geo.local}).`
+                  : "Localização encontrada."}
               </p>
               <BiometriaCheck
                 credenciais={credenciais}
@@ -7700,10 +7661,11 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
           )}
           {fluxoPonto === "comprovante" && comprovante && (
             <div style={{ marginTop: 20, background: C.grafite, borderRadius: 12, padding: 18, textAlign: "left" }}>
-              <div style={{ ...S.display, color: comprovante.pendente ? C.cinza : C.verde, fontSize: 15 }}>
-                {comprovante.pendente ? "⏳ Registrado no aparelho — envio pendente" : "✔ Registro confirmado no servidor"}
+              <div className="pr-sucesso" role="status" style={{ ...S.display, color: comprovante.pendente ? C.dourado : C.verde, fontSize: 20, lineHeight: 1.3 }}>
+                {comprovante.pendente ? "⏳ Ponto guardado no celular" : "✓ Pronto! Ponto batido às " + fmtHora(comprovante.ts)}
               </div>
-              <div style={{ ...S.display, color: C.cinza, fontSize: 13, marginTop: 2 }}>Comprovante de Registro de Ponto do Trabalhador</div>
+              <p style={{ fontSize: 15, color: C.branco, lineHeight: 1.55, margin: "6px 0 0" }}>{comprovante.pendente ? "Sem internet agora: seu horário já ficou guardado e vai sozinho quando a rede voltar. Não precisa bater de novo." : "Pode fechar a tela. Quando for a próxima batida, o botão grande já mostra o que fazer."}</p>
+              <div style={{ ...S.display, color: C.cinza, fontSize: 13, marginTop: 10 }}>Comprovante do seu ponto (guarde se precisar)</div>
               {comprovante.pendente && (
                 <div style={{ fontSize: 12, color: C.branco, background: "#3A2A08", borderRadius: 8, padding: 10, marginTop: 8, lineHeight: 1.55 }}>
                   Sua batida foi salva <b>neste aparelho</b> com o horário de agora e será enviada automaticamente quando a rede voltar.
@@ -7722,8 +7684,8 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
               </div>
 
               <div style={{ display: "flex", gap: 10, marginTop: 12 }} className="no-print">
-                <button style={S.btnGhost} aria-label="Imprimir holerite" onClick={() => window.print()}>🖨 Imprimir comprovante</button>
-                <button style={S.btn} onClick={() => setFluxoPonto(null)}>OK</button>
+                <button style={S.btnGhost} aria-label="Imprimir comprovante do ponto" onClick={() => window.print()}>🖨 Imprimir comprovante</button>
+                <button style={{ ...S.btn, minHeight: 52, fontSize: 16, padding: "12px 22px" }} onClick={() => setFluxoPonto(null)}>Entendi, fechar</button>
               </div>
             </div>
           )}
@@ -7731,13 +7693,9 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ ...S.card, padding: 18 }}>
             <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Hoje</div>
-            <div style={{ fontSize: 12.5, color: C.cinza, marginTop: 3 }}>Expediente: {expHoje.rotulo}</div>
-            <div data-proximo-passo style={{ marginTop: 12, background: "rgba(255,255,255,0.03)", border: "1px solid " + C.borda, borderLeft: "3px solid " + corPasso, borderRadius: 14, padding: "11px 13px" }}>
-              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Próximo passo</div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: C.branco, marginTop: 3, lineHeight: 1.35 }}>{passo.titulo}</div>
-              <p style={{ fontSize: 13, color: C.cinza, lineHeight: 1.55, margin: "3px 0 0" }}>{passo.texto}</p>
-            </div>
-            {doDia.length === 0 ? <p style={{ fontSize: 13.5, color: C.cinza, lineHeight: 1.6, margin: "12px 0 0" }}>Nenhuma marcação ainda. Quando você registrar, ela aparece aqui na hora.</p> :
+            <div style={{ fontSize: 13, color: C.cinza, marginTop: 3 }}>Horário de trabalho: {expHoje.rotulo}</div>
+            <div data-proximo-passo hidden aria-hidden="true" />
+            {doDia.length === 0 ? <p style={{ fontSize: 13.5, color: C.cinza, lineHeight: 1.6, margin: "12px 0 0" }}>Você ainda não bateu o ponto hoje. Quando bater, o horário aparece aqui na hora.</p> :
               doDia.map((r, idx) => {
                 let etapaNome = r.tipo;
                 if (temLancheHoje) {
@@ -7757,14 +7715,63 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
           </div>
           <CartaoSuaSemana user={user} registros={registros} faltas={faltas} />
           <div style={{ ...S.card, padding: 18 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Banco de horas (10 dias)</div>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Suas horas a mais ou a menos (10 dias)</div>
             <div style={{ ...S.display, fontSize: 30, color: a.saldoMin >= 0 ? C.verde : C.vermelho }}>{hmm(a.saldoMin)}</div>
-            <div style={{ fontSize: 13, color: C.cinza }}>{a.atrasos} atraso(s) · {a.faltas} falta(s)</div>
+            <div style={{ fontSize: 13, color: C.cinza }}>{a.atrasos} {a.atrasos === 1 ? "atraso" : "atrasos"} · {a.faltas} {a.faltas === 1 ? "falta" : "faltas"}</div>
           </div>
           <CartaoBemEstar userId={user.id} />
       <CartaoCombinados acoes={acoes} onAlternar={onAlternarCombinado} onAbrirRoteiro={onAbrirRoteiro} />
         </div>
       </div>
+      <details className="pr-jornada" open={jornadaAberta} onToggle={(e) => setJornadaAberta(e.currentTarget.open)}
+        style={{ ...S.card, marginTop: 12, padding: 12, borderLeft: "4px solid " + C.bordaForte, textAlign: "left" }}>
+        <summary style={{ fontSize: 13.5, color: C.branco, fontWeight: 700, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ flex: 1 }}>Seus horários de trabalho (toque para ver)</span>
+          <span aria-hidden="true">{jornadaAberta ? "▴" : "▾"}</span>
+        </summary>
+        <p style={{ fontSize: 12, color: C.branco, margin: "4px 0 0", lineHeight: 1.5 }}>
+          {lanchePreHoje && "Pausa da tarde pré-assinalada das 17h00 às 17h30 — não precisa bater a pausa nem o retorno. Avisamos às 16h50 e 17h20; lembre de bater a saída às " + (jornada42h(dataISO(new Date())) ? "18h24 (aviso às 18h14)" : "18h (aviso às 17h50)") + ". "}
+          {jornada42h(dataISO(new Date()))
+            ? "Segunda a sexta das 8h30 às 18h24 (8h24 trabalhadas), com 1h de almoço e 30min de lanche da tarde das 17h às 17h30. Sem expediente aos sábados — 42h por semana."
+            : horarioLanche(dataISO(new Date()))
+            ? "A partir de 16/12/2026 (fim da escala 6x1): segunda a sexta das 8h30 às 18h24 e sem expediente aos sábados (42h por semana). Até 15/12 vigora: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche)."
+            : "A partir de 02/11/2026: segunda a sexta das 8h30 às 18h00 (1h de almoço e 30min de lanche da tarde entre 15h e 17h — total 8h trabalhadas por dia); Sábado das 8h às 12h (4h, sem almoço e sem lanche). Até 01/11 vigora: seg-sex 9h às 18h; sáb 8h às 12h."}
+        </p>
+      </details>
+      <CartaoMomento nome={user.nome} doDia={doDia} />
+      <CartaoReuniao user={user} doDia={doDia} onAbrirRoteiro={onAbrirRoteiro} acoes={acoes} respostas={respostas}
+        salas={salas} presencas={presencas} presencaNoBanco={presencaNoBanco} onEntrarSala={onEntrarSala} />
+      {!temLocais && (
+        <p style={{ fontSize: 12.5, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>O gestor ainda não cadastrou o local de trabalho. Pode bater o ponto do mesmo jeito.</p>
+      )}
+      {permGeo === "denied" && (
+        <div style={{ ...S.card, marginTop: 12, padding: 14, borderLeft: `4px solid ${C.dourado}`, textAlign: "left" }}>
+          <div style={{ fontSize: 14, color: C.branco, fontWeight: 700 }}>Localização bloqueada neste navegador</div>
+          <p style={{ fontSize: 12.5, color: C.branco, marginTop: 6, lineHeight: 1.6 }}>{GEO_MOTIVOS.permissao_negada.comoResolver}</p>
+        </div>
+      )}
+      {(notifStatus === "default" || notifStatus === "unsupported") && (
+        <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+          {notifStatus === "default"
+            ? <button style={{ ...S.btnGhost, fontSize: 12, padding: "8px 14px" }} onClick={onPedirNotif}>Ativar aviso de lembrete no celular</button>
+            : !appInstalado() && <span style={{ fontSize: 12, color: C.cinza }}>Para receber aviso do celular, adicione o app à tela de início.</span>}
+        </div>
+      )}
+      {(notifStatus === "denied" || notifStatus === "unsupported") && (
+        <p style={{ fontSize: 11, color: C.cinza, margin: "8px 0 0" }}>
+          {legendaLembretes(notifStatus, appInstalado())}
+        </p>
+      )}
+      {emAlerta.length > 0 && (
+        <div style={{ ...S.card, marginTop: 14, padding: 14, borderLeft: `4px solid ${eleg.elegivel ? C.dourado : C.vermelho}`, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+          <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: "50%", background: eleg.elegivel ? C.dourado : C.vermelho, flex: "0 0 auto" }} />
+          <div style={{ flex: 1, fontSize: 13 }}>
+            <b>{eleg.elegivel ? "Atenção ao Prêmio Performance:" : "Prêmio Performance deste mês não elegível:"}</b>{" "}
+            {emAlerta.map(m => `${m.label.toLowerCase()}: ${m.valor}${m.unidade} de ${m.limite}${m.unidade}`).join(" · ")}
+            {eleg.elegivel && " — ainda dá pra segurar dentro do limite até o fechamento."}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
