@@ -4514,32 +4514,36 @@ function pdfPacoteContador(pc, empresa = EMPRESA) {
    que "grafite" deixou de ser marrom (era um tom terroso, provavel engano de
    digitacao) e virou o azul-ardosia do tema; e entraram tokens de borda,
    sombra e vidro pra nao ficar cor solta espalhada pelo arquivo. */
-/* PADRAO-CINEMA-1812: cores pedidas pelo dono em 18/12/2026, nao desfazer sem perguntar */
-const C = { preto: "#04181a", carvao: "#0a2427", grafite: "#0f2f33", amarelo: "#ff5a1f", vermelho: "#F87171", verde: "#35C26E", cinza: "#bfe3e3", branco: "#e8f4f4", azul: "#4C9AFF", dourado: "#F5C36B", borda: "#0f2f33", bordaForte: "#40757a", vidro: "rgba(255,255,255,0.04)", sombra: "0 10px 28px rgba(0,0,0,0.30)", sombraForte: "0 18px 44px rgba(0,0,0,0.45)",
+/* PADRAO-CINEMA-1812 (excecao registrada) aproximado do PADRAO-LIVRO-VIVO-V6-APROVADO-20261225-1108
+   (Cleiton 25/12 11:37, "usando esse padrao novo melhore a estetica"): carvao #0B100F e
+   marfim #F6F1E9 ganham presenca, teal #006766 segue a cena, laranja oficial #E85D1F
+   vira acento pequeno (filete do botao principal, segundo do relogio, selo atual).
+   Identidade cinema aprovada preservada: fundo escuro, relogio, camadas e pacote. */
+const C = { preto: "#0B100F", carvao: "#101915", grafite: "#16241F", amarelo: "#E85D1F", vermelho: "#F87171", verde: "#35C26E", cinza: "#D6CDB8", branco: "#F6F1E9", azul: "#4C9AFF", dourado: "#F5C36B", borda: "#22332C", bordaForte: "#4A7D74", vidro: "rgba(255,255,255,0.04)", sombra: "0 10px 28px rgba(0,0,0,0.30)", sombraForte: "0 18px 44px rgba(0,0,0,0.45)",
   /* Camada de relevo. Um lugar so pra definir "3D": luz no topo (como se a luz
      viesse de cima), corte escuro no pe, e duas sombras de distancia diferente
      — perto pra dar contato e longe pra dar altura. Mudar aqui muda o app todo. */
   luzTopo: "inset 0 1px 0 rgba(255,255,255,0.10)",
   sombra3d: "inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.30), 0 2px 4px rgba(0,0,0,0.20), 0 14px 30px -10px rgba(0,0,0,0.52)",
   sombra3dForte: "inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -2px 0 rgba(0,0,0,0.34), 0 4px 10px rgba(0,0,0,0.26), 0 28px 60px -16px rgba(0,0,0,0.64)",
-  brilhoLaranja: "0 0 0 1px rgba(255,90,31,0.28), 0 12px 34px -8px rgba(255,90,31,0.45)",
+  brilhoLaranja: "0 0 0 1px rgba(232,93,31,0.22), 0 10px 26px -10px rgba(232,93,31,0.30)",
   vidroForte: "rgba(255,255,255,0.075)",
-  agua: "#38BDF8", menta: "#7FD1C0" };
+  agua: "#38BDF8", menta: "#8FC7B8" };
 /* Estilos base. Mexer aqui muda o app todo de uma vez: cartao, botao e campo
    ganharam profundidade (degrade sutil + sombra) e canto um pouco mais macio. */
 const S = {
   /* isolation:isolate faz deste div um contexto proprio de empilhamento. Sem isso
      o brilho animado (#root>div::before, z-index -1 na folha de estilo global)
      ficaria ATRAS deste fundo opaco e ninguem veria nada. */
-  app: { minHeight: "100vh", isolation: "isolate", background: "radial-gradient(1100px 520px at 50% -8%, rgba(0,103,102,0.28), transparent 60%), radial-gradient(900px 460px at 8% 4%, rgba(127,209,192,0.07), transparent 62%), radial-gradient(820px 520px at 96% 90%, rgba(0,103,102,0.16), transparent 64%), linear-gradient(180deg, #0a2427, " + C.preto + " 55%, #04181a), " + C.preto, color: C.branco, fontFamily: "-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif" },
+  app: { minHeight: "100vh", isolation: "isolate", background: "radial-gradient(1100px 520px at 50% -8%, rgba(0,103,102,0.34), transparent 60%), radial-gradient(900px 460px at 92% 4%, rgba(246,241,233,0.055), transparent 62%), radial-gradient(820px 520px at 4% 96%, rgba(0,103,102,0.20), transparent 64%), linear-gradient(180deg, #12211C, " + C.preto + " 58%, #0B100F), " + C.preto, color: C.branco, fontFamily: "-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif" },
   display: { fontFamily: "'Oswald','Arial Narrow',-apple-system,'Segoe UI',system-ui,sans-serif", textTransform: "uppercase", letterSpacing: "0.02em", fontWeight: 700 },
-  card: { borderRadius: 20, background: "linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.010) 44%, rgba(0,0,0,0.10)), " + C.carvao, border: "1px solid " + C.borda, padding: 20, boxShadow: C.sombra3d },
-  btn: { background: "linear-gradient(180deg, #ff7a3c, #ff5a1f 46%, #e04a10)", color: "#1a0700", fontWeight: 800, border: "none", borderRadius: 14, padding: "12px 20px", cursor: "pointer", fontSize: 15, textShadow: "0 1px 0 rgba(255,255,255,0.22)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.20), 0 8px 20px rgba(255,90,31,0.26), 0 18px 36px -14px rgba(255,90,31,0.38)" },
+  card: { borderRadius: 20, background: "linear-gradient(180deg, rgba(246,241,233,0.070), rgba(246,241,233,0.014) 44%, rgba(0,0,0,0.14)), " + C.carvao, border: "1px solid " + C.borda, padding: 20, boxShadow: C.sombra3d },
+  btn: { background: "linear-gradient(180deg, #FFFDF8, #F6F1E9 55%, #E7DCC8)", color: "#0B100F", fontWeight: 800, border: "1px solid rgba(0,103,102,0.45)", borderRadius: 14, padding: "12px 20px", cursor: "pointer", fontSize: 15, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 #E85D1F, 0 10px 24px -8px rgba(0,0,0,0.55), 0 18px 36px -16px rgba(0,103,102,0.55)" },
   btnGhost: { background: "linear-gradient(180deg, " + C.vidroForte + ", rgba(255,255,255,0.015))", color: C.branco, border: "1px solid " + C.bordaForte, borderRadius: 14, padding: "10px 16px", cursor: "pointer", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07), 0 8px 18px -10px rgba(0,0,0,0.60)" },
   input: { background: C.grafite, border: "1px solid " + C.bordaForte, borderRadius: 14, padding: "12px 14px", color: C.branco, width: "100%", fontSize: 15, boxShadow: "inset 0 2px 6px rgba(0,0,0,0.28)" },
   tag: (bg, fg) => ({ background: bg, color: fg || "#111", borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 700, letterSpacing: "0.03em", display: "inline-block" }),
   /* Cartao de destaque: mais alto que um card comum. */
-  heroi: { position: "relative", overflow: "hidden", borderRadius: 22, padding: 28, background: "linear-gradient(180deg, rgba(255,255,255,0.065), rgba(255,255,255,0.010) 42%, rgba(0,0,0,0.14)), " + C.carvao, border: "1px solid " + C.bordaForte, boxShadow: C.sombra3dForte },
+  heroi: { position: "relative", overflow: "hidden", borderRadius: 22, padding: 28, background: "radial-gradient(90% 120% at 88% 0%, rgba(246,241,233,0.07), transparent 55%), linear-gradient(180deg, rgba(0,103,102,0.20), rgba(246,241,233,0.012) 46%, rgba(0,0,0,0.16)), " + C.carvao, border: "1px solid " + C.bordaForte, boxShadow: C.sombra3dForte },
   /* Etiqueta redonda de apoio (contadores, status curtos). */
   pilula: { display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 999, padding: "5px 12px", fontSize: 12, fontWeight: 700, color: C.branco, background: C.vidroForte, border: "1px solid " + C.bordaForte, boxShadow: C.luzTopo },
 };
@@ -7766,7 +7770,7 @@ function CenaDiaPonto({ dia, nomeEstado }) {
         </div>
         <div className="pr-cena-dia-anel" role="img"
           aria-label={cena.feitas + " de 4 partes do dia prontas"}
-          style={{ background: "conic-gradient(#7FD1C0 " + graus + "deg, rgba(255,255,255,.12) " + graus + "deg)" }}>
+          style={{ background: "conic-gradient(#8FC7B8 " + graus + "deg, rgba(246,241,233,.14) " + graus + "deg)" }}>
           <span>{cena.feitas} de 4</span>
         </div>
       </div>
@@ -7847,7 +7851,7 @@ function CenaEtapa4({ id, eyebrow, titulo, cena }) {
         </div>
         <div className="pr-cena-dia-anel" role="img"
           aria-label={feitas + " de " + etapas.length + " partes prontas"}
-          style={{ background: "conic-gradient(#7FD1C0 " + graus + "deg, rgba(255,255,255,.12) " + graus + "deg)" }}>
+          style={{ background: "conic-gradient(#8FC7B8 " + graus + "deg, rgba(246,241,233,.14) " + graus + "deg)" }}>
           <span>{feitas} de {etapas.length}</span>
         </div>
       </div>
@@ -8171,8 +8175,8 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
                   padding: "16px 20px",
                   opacity: batidaRecente ? 0.45 : 1,
                   boxShadow: batidaRecente
-                    ? "inset 0 2px 6px rgba(0,0,0,0.25), 0 4px 12px rgba(255,90,31,0.18)"
-                    : "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.20), 0 8px 20px rgba(255,90,31,0.26), 0 18px 36px -14px rgba(255,90,31,0.38)"
+                    ? "inset 0 2px 6px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.35)"
+                    : "inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 #E85D1F, 0 10px 24px -8px rgba(0,0,0,0.55), 0 18px 36px -16px rgba(0,103,102,0.55)"
                 }}
                 disabled={!!batidaRecente}
                 onClick={acionarBatidaPrincipal}

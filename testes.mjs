@@ -293,7 +293,7 @@ t('index.html traz a camada visual global (foco, toque, area segura, animacao)',
   htmlPub.includes(':focus-visible') && htmlPub.includes('env(safe-area-inset-top)') &&
   htmlPub.includes('prefers-reduced-motion') && htmlPub.includes('scrollbar-width:thin'));
 t('paleta e estilos base com os tokens novos, iguais nos dois arquivos',
-  src.includes('grafite: "#0f2f33"') && htmlPub.includes('grafite: "#0f2f33"') &&
+  src.includes('grafite: "#16241F"') && htmlPub.includes('grafite: "#16241F"') /* token v6 25/12, era #0f2f33 */ &&
   src.includes('boxShadow: C.sombra') && htmlPub.includes('boxShadow: C.sombra') &&
   src.includes('sombraForte') && htmlPub.includes('sombraForte'));
 
@@ -1886,6 +1886,33 @@ secao("Sua semana e próximo passo (somente leitura)");
     htmlSemana.includes(".pr-gaveta-botao{display:flex;align-items:center;gap:12px;width:100%;min-height:60px") &&
     htmlSemana.includes(".pr-gaveta-item{display:flex;align-items:center;width:100%;min-height:56px") &&
     htmlSemana.includes(".pr-gaveta-fundo,.pr-gaveta-painel,.pr-gaveta-corpo>*,.pr-gaveta-item{animation:none !important}"));
+  // ---------- Padrao livro vivo v6 no Ponto (Cleiton 25/12 11:37) ----------
+  t("v6 paleta: carvao/marfim/teal nos tokens e laranja oficial so acento",
+    src.includes('preto: "#0B100F"') && src.includes('branco: "#F6F1E9"') &&
+    src.includes('amarelo: "#E85D1F"') && src.includes("PADRAO-LIVRO-VIVO-V6-APROVADO-20261225-1108") &&
+    htmlSemana.includes("PADRAO-LIVRO-VIVO-V6-APROVADO-20261225-1108 aplicado ao Ponto") &&
+    htmlSemana.includes("--v6-teal:#006766") && htmlSemana.includes("--v6-laranja:#E85D1F"));
+  t("v6 CTA marfim: botao principal claro, texto carvao, filete laranja de 3px (sem bloco laranja)",
+    src.includes('background: "linear-gradient(180deg, #FFFDF8, #F6F1E9 55%, #E7DCC8)"') &&
+    src.includes('color: "#0B100F"') && src.includes("inset 0 -3px 0 #E85D1F") &&
+    !src.includes("#ff7a3c") && !src.includes("linear-gradient(180deg, #ff7a3c"));
+  t("v6 cena sem banho laranja e capitulo discreto",
+    htmlSemana.includes(".pr-cena-dia{color:#F6F1E9") &&
+    htmlSemana.includes("linear-gradient(155deg,#122A26,#0B100F 72%)") &&
+    htmlSemana.includes(".pr-cena-dia-palavra{-webkit-text-stroke:1px rgba(246,241,233,.10)}") &&
+    htmlSemana.includes(".estado-atual .pr-cena-camada-selo{background:#E85D1F"));
+  t("v6 relogio marfim/teal, laranja so nos segundos; anel marfim",
+    htmlSemana.includes(".pr-login-relogio-minuto{background:#8FC7B8}") &&
+    htmlSemana.includes(".pr-login-relogio-segundo{background:#E85D1F}") &&
+    src.includes('conic-gradient(#8FC7B8 ') && !src.includes("conic-gradient(#7FD1C0"));
+  t("v6 selo do gestor em fluxo, sem sobrepor o texto do botao Conteudo",
+    htmlSemana.includes(".pr-abrir-conteudo-selo{position:static;display:inline-block;align-self:flex-start") &&
+    htmlSemana.includes(".pr-abrir-conteudo{padding-right:14px") &&
+    htmlSemana.includes(".pr-mobile-mais .pr-abrir-conteudo-mais{padding-right:122px}") &&
+    src.includes("if (!podeAbrirConteudo(user)) return null;"));
+  t("v6 sem movimento continuo novo e reduced-motion estatico",
+    !htmlSemana.includes("linear infinite") && !htmlSemana.includes("ease-in-out infinite") &&
+    htmlSemana.includes(".pr-cena-dia,.pr-cena-camada,.pr-ponto-card button.pr-hoje-camada{transition:none !important}"));
 }
 
 console.log(`\n${"═".repeat(62)}`);
