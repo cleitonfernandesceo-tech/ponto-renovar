@@ -1664,6 +1664,8 @@ secao("Sua semana e próximo passo (somente leitura)");
   t("login: rotulos visiveis, autocomplete e 16px", src.includes('htmlFor="campo-email"') && src.includes('autoComplete="username"') && src.includes('autoComplete="current-password"') && src.includes("fontSize: 16, minHeight: 52"));
   t("login: erro em caixa com role=alert, sem emoji cru", src.includes('id="erro-login" role="alert"') && !src.includes("🔒 Acesso protegido"));
   const htmlSemana = readFileSync("index.html", "utf8");
+  t("3d padrao: marcador e camadas login/ponto/semana", htmlSemana.includes("EFEITOS-3D-SITES-20261224-2107") && htmlSemana.includes(".pr-ponto-card{") && htmlSemana.includes(".pr-login-card{") && htmlSemana.includes("[data-sua-semana]{") && src.includes('className="pr-login"') && src.includes('className="pr-login-card"'));
+  t("3d padrao: reduced-motion desliga fio/tilt e toque sem hover estatico", htmlSemana.includes(".pr-ponto-card::before{display:none}") && htmlSemana.includes("@media (hover:none)") && htmlSemana.includes(".pr-login-card,.pr-login-card:focus-within,.pr-login-card h1,"));
   t("css: input 16px tambem no desktop e reduced-motion completo", htmlSemana.includes("select,textarea{font-size:16px}") && htmlSemana.includes("animation-iteration-count:1 !important"));
 }
 

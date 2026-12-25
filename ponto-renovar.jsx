@@ -6963,8 +6963,8 @@ function TelaConvite({ token, onConcluir, onVoltar }) {
   const rotuloConvite = { display: "block", textAlign: "left", fontSize: 13, fontWeight: 700, color: C.branco, margin: "14px 0 6px" };
   const campoConvite = { ...S.input, fontSize: 16, minHeight: 52, boxSizing: "border-box" };
   return (
-    <div style={{ ...S.app, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
-      <main style={{ ...S.card, width: 460, maxWidth: "100%", boxSizing: "border-box", padding: "clamp(24px, 6vw, 40px)", borderRadius: 24 }}>
+    <div className="pr-login" style={{ ...S.app, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
+      <main className="pr-login-card" style={{ ...S.card, width: 460, maxWidth: "100%", boxSizing: "border-box", padding: "clamp(24px, 6vw, 40px)", borderRadius: 24 }}>
         <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 999, background: C.amarelo, marginBottom: 18 }} />
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
         <h1 style={{ ...S.display, fontSize: "clamp(30px, 9vw, 40px)", color: C.branco, lineHeight: 1.02, margin: "8px 0 0" }}>PONTO <span style={{ color: C.menta }}>RENOVAR</span></h1>
@@ -7053,8 +7053,8 @@ function Login({ onSupabase, onDemo, onReset }) {
   const rotuloCampo = { display: "block", textAlign: "left", fontSize: 13, fontWeight: 700, color: C.branco, marginBottom: 6 };
   const campoLogin = { ...S.input, fontSize: 16, minHeight: 52, boxSizing: "border-box" };
   return (
-    <div style={{ ...S.app, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
-      <main style={{ ...S.card, width: 460, maxWidth: "100%", boxSizing: "border-box", padding: "clamp(24px, 6vw, 40px)", borderRadius: 24 }}>
+    <div className="pr-login" style={{ ...S.app, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
+      <main className="pr-login-card" style={{ ...S.card, width: 460, maxWidth: "100%", boxSizing: "border-box", padding: "clamp(24px, 6vw, 40px)", borderRadius: 24 }}>
         <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 999, background: C.amarelo, marginBottom: 18 }} />
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
         <h1 style={{ ...S.display, fontSize: "clamp(30px, 9vw, 40px)", color: C.branco, lineHeight: 1.02, margin: "8px 0 0" }}>PONTO <span style={{ color: C.menta }}>RENOVAR</span></h1>
