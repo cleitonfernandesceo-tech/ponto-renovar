@@ -23,7 +23,7 @@
    idempotência) num só lugar.
    ========================================================================= */
 
-const VERSAO = '2026.12.24-5';
+const VERSAO = '2026.12.24-7';
 const CACHE = 'ponto-renovar-' + VERSAO;
 const CASCO = [
   './', './index.html', './manifest.json',

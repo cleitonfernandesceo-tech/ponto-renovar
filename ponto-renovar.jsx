@@ -1701,6 +1701,43 @@ function proximoPassoPonto({ doDia = [], expediente, agora, rotuloBatida } = {})
   return { titulo: "Próxima marcação: " + rotulo.toLowerCase(), texto: "Última batida às " + fmtHora(ultima.ts) + ".", tom: "neutro" };
 }
 
+
+/* EFEITOS-CRIATIVOS-CENA-20261224-2128: cena do dia montando em camadas
+   (entrada -> intervalo -> saida -> dia fechado), derivada somente do
+   estado que resumoSemanaPonto ja calculou. Nao inventa marcacao, nao
+   recalcula jornada, nao grava nada: e leitura visual do dia real. */
+function cenaDiaPonto(dia) {
+  const d = dia || {};
+  const q = Number(d.quantidade) || 0;
+  const estado = d.estado || "aguardando";
+  const horas = Array.isArray(d.marcacoes) ? d.marcacoes.map((m) => m && m.hora).filter(Boolean) : [];
+  const base = [
+    { id: "entrada", numero: "01", nome: "Entrada", detalhe: horas[0] ? "Marcada às " + horas[0] : "Primeira camada do dia" },
+    { id: "intervalo", numero: "02", nome: "Intervalo", detalhe: horas[1] && horas[2] ? horas[1] + " → " + horas[2] : q === 2 && estado === "completo" ? "Turno direto, sem pausa registrada" : horas[1] ? "Saiu às " + horas[1] : "Pausa que separa os turnos" },
+    { id: "saida", numero: "03", nome: "Saída", detalhe: horas.length >= 4 ? "Marcada às " + horas[horas.length - 1] : q === 2 && estado === "completo" ? "Marcada às " + horas[1] : "Última marcação do expediente" },
+    { id: "fechado", numero: "04", nome: "Dia fechado", detalhe: estado === "completo" ? "Pacote do dia selado" : "Fecha quando as camadas encaixam" },
+  ];
+  let estados;
+  if (estado === "completo") estados = ["feito", "feito", "feito", "feito"];
+  else if (estado === "folga" || estado === "previsto") estados = ["previsto", "previsto", "previsto", "previsto"];
+  else if (estado === "falta" || estado === "falta_justificada") estados = [d.alerta ? "alerta" : "previsto", "previsto", "previsto", "previsto"];
+  else if (q === 0) estados = [d.alerta ? "alerta" : "atual", "aguardando", "aguardando", "aguardando"];
+  else if (q === 1) estados = ["feito", estado === "incompleto" ? "alerta" : "atual", "aguardando", "aguardando"];
+  else if (q === 2) estados = ["feito", "feito", "atual", "aguardando"];
+  else if (q === 3) estados = ["feito", "feito", estado === "incompleto" ? "alerta" : "atual", "aguardando"];
+  else estados = ["feito", "feito", "feito", q % 2 === 1 ? "atual" : "feito"];
+  const etapas = base.map((e, i) => ({ ...e, estado: estados[i] }));
+  const feitas = etapas.filter((e) => e.estado === "feito").length;
+  const selo = estado === "completo" ? "Dia fechado"
+    : d.alerta ? "Conferir este dia"
+    : estado === "em_jornada" ? "Em jornada"
+    : estado === "folga" ? "Sem expediente"
+    : estado === "previsto" ? "Previsto"
+    : estado === "falta_justificada" ? "Falta justificada"
+    : "Aguardando camada";
+  return { etapas, feitas, progresso: feitas / etapas.length, selo, alerta: !!d.alerta };
+}
+
 /* ---------- correcao de marcacao (Portaria 671/2021) ----------------------
    A marcacao original nunca e apagada nem reescrita: ela e o registro fiel do
    coletor e continua indo inteira pro AFD. O que existe aqui e um PEDIDO de
@@ -7326,6 +7363,56 @@ function RelogioVivo() {
    clicavel dia a dia. Somente leitura: nao grava, nao corrige, nao inventa
    saldo. Alerta visual so onde o helper marcou (dia passado sem marcacao,
    marca impar ou falta sem justificativa). */
+
+/* Cena criativa do dia (EFEITOS-CRIATIVOS-CENA-20261224-2128): selecionar
+   um dia na semana remonta a pilha entrada/intervalo/saida/fechado com anel
+   de progresso e selo do estado real. Somente leitura, abaixo do botao de
+   bater ponto: utilidade primeiro, cena sem atrapalhar a batida. */
+function CenaDiaPonto({ dia, nomeEstado }) {
+  const cena = cenaDiaPonto(dia);
+  const graus = Math.round(cena.progresso * 360);
+  return (
+    <div className="pr-cena-dia" data-cena-dia key={dia.data + "-" + dia.estado + "-" + dia.quantidade}
+      aria-label={"Cena do dia: " + nomeEstado}>
+      <div className="pr-cena-dia-palavra" aria-hidden="true">{dia.rotulo}</div>
+      <div className="pr-cena-dia-topo">
+        <div>
+          <div className="pr-cena-dia-eyebrow">O dia montando em camadas</div>
+          <div className="pr-cena-dia-titulo">{nomeEstado}</div>
+        </div>
+        <div className="pr-cena-dia-anel" role="img"
+          aria-label={cena.feitas + " de 4 camadas do dia completas"}
+          style={{ background: "conic-gradient(#7FD1C0 " + graus + "deg, rgba(255,255,255,.12) " + graus + "deg)" }}>
+          <span>{cena.feitas}/4</span>
+        </div>
+      </div>
+      <div className="pr-cena-dia-pilha">
+        {cena.etapas.map((e, i) => (
+          <div key={e.id} className={"pr-cena-camada estado-" + e.estado} style={{ "--i": i }}>
+            <span className="pr-cena-camada-numero">{e.numero}</span>
+            <span className="pr-cena-camada-texto"><b>{e.nome}</b><small>{e.detalhe}</small></span>
+            <span className="pr-cena-camada-selo">
+              {e.estado === "feito" ? "✓ encaixou" : e.estado === "atual" ? "agora" : e.estado === "alerta" ? "conferir" : e.estado === "previsto" ? "previsto" : "aguardando"}
+            </span>
+          </div>
+        ))}
+        <div className={"pr-cena-pacote" + (dia.estado === "completo" ? " fechado" : "")} aria-hidden="true">
+          <span className="pr-cena-pacote-tampa" />
+          <b>{cena.selo}</b>
+          <small>entrada · intervalo · saída</small>
+        </div>
+      </div>
+      <div className="pr-marquee-dia" aria-hidden="true">
+        <div className="pr-marquee-dia-trilho">
+          {[0, 1].map((volta) => (
+            <span key={volta}>Entrada <b>◆</b> Intervalo <b>◆</b> Saída <b>◆</b> Dia fechado <b>◆</b>&nbsp;</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CartaoSuaSemana({ user, registros, faltas }) {
   const [selecionado, setSelecionado] = useState(null);
   if (!Array.isArray(registros)) return (
@@ -7340,7 +7427,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
   const corEstado = (d) => d.alerta ? C.vermelho : d.estado === "completo" || d.estado === "em_jornada" ? C.verde : d.estado === "aguardando" ? C.dourado : C.cinza;
   const dataLonga = dataLocal(dia.data).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
   return (
-    <section data-sua-semana style={{ ...S.card, padding: 14 }} aria-label="Sua semana">
+    <section data-sua-semana className="pr-semana-cena-card" style={{ ...S.card, padding: 14 }} aria-label="Sua semana">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <div>
           <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Leitura da semana</div>
@@ -7369,6 +7456,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
           );
         })}
       </div>
+      <CenaDiaPonto dia={dia} nomeEstado={nomeEstado[dia.estado]} />
       <div aria-live="polite" style={{ marginTop: 14, background: "rgba(255,255,255,0.03)", border: "1px solid " + C.borda, borderLeft: "3px solid " + corEstado(dia), borderRadius: 14, padding: "12px 14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
           <b style={{ fontSize: 14 }}>{dataLonga.charAt(0).toUpperCase() + dataLonga.slice(1)}{dia.ehHoje ? " · hoje" : ""}</b>

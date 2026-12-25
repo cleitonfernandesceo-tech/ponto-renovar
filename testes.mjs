@@ -39,7 +39,7 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   mensagemAmigavel, limparTexto, emailValido, uuidValido, dataValida, numeroValido, validarArquivo,
   nomeArquivoSeguro, FOTO_PERFIL, validarFotoPerfil, caminhoFotoPerfil, fotoPathValido, fmtData, dataLocal, addMeses, GEO_MOTIVOS, codigoGeoParaMotivo,\n  alertasConformidade, produtivasDoDia, CONF,
   agendaRH, urgenciaAgenda, prazoEmPalavras, AGENDA_JANELA_DIAS, legendaLembretes, telaInicial,
-  resumoBancoSemana, diagnosticoPush, resumoSemanaPonto, proximoPassoPonto,
+  resumoBancoSemana, diagnosticoPush, resumoSemanaPonto, proximoPassoPonto, cenaDiaPonto,
   custoDaEquipe, REGIMES_EMPRESA, STATUS_CANDIDATO, TIPOS_DOCUMENTO, DOCS_ADMISSAO, STATUS_EXAME,
   sortearAnjos, anjoPeriodoPadrao, ANJO_DIAS_PADRAO,
   numerosDoMes, compAnterior, compExtenso, ataNova, participantesDoDia, combinadosDaReuniao,
@@ -1663,9 +1663,20 @@ secao("Sua semana e próximo passo (somente leitura)");
   t("tela: Sua semana clicavel e proximo passo existem", src.includes("data-sua-semana") && src.includes("data-proximo-passo") && src.includes("CartaoSuaSemana") && src.includes("aria-pressed={ativo}"));
   t("login: rotulos visiveis, autocomplete e 16px", src.includes('htmlFor="campo-email"') && src.includes('autoComplete="username"') && src.includes('autoComplete="current-password"') && src.includes("fontSize: 16, minHeight: 52"));
   t("login: erro em caixa com role=alert, sem emoji cru", src.includes('id="erro-login" role="alert"') && !src.includes("🔒 Acesso protegido"));
+  const cenaCompleta = m.cenaDiaPonto(sem.dias[0]);
+  t("cena dia: completo monta 4 camadas e fecha pacote", cenaCompleta.feitas === 4 && cenaCompleta.progresso === 1 && cenaCompleta.selo === "Dia fechado" && cenaCompleta.etapas.every(e => e.estado === "feito"));
+  const cenaImpar = m.cenaDiaPonto(sem.dias[1]);
+  t("cena dia: marca impar passada alerta na camada que falta", cenaImpar.alerta && cenaImpar.etapas.some(e => e.estado === "alerta") && cenaImpar.selo === "Conferir este dia");
+  const cenaHoje = m.cenaDiaPonto(sem.dias[3]);
+  t("cena dia: hoje aguardando nao inventa marcacao", cenaHoje.feitas === 0 && cenaHoje.etapas[0].estado === "atual" && !cenaHoje.alerta);
+  const cenaJornada = m.cenaDiaPonto(m.resumoSemanaPonto("u", [reg("24", "08:30", "entrada")], [], "2026-12-24").dias[3]);
+  t("cena dia: em jornada encaixa entrada e aponta intervalo", cenaJornada.etapas[0].estado === "feito" && cenaJornada.etapas[1].estado === "atual" && cenaJornada.selo === "Em jornada");
+  t("cena dia: entrada invalida nao quebra", m.cenaDiaPonto(null).etapas.length === 4);
   const htmlSemana = readFileSync("index.html", "utf8");
   t("3d padrao: marcador e camadas login/ponto/semana", htmlSemana.includes("EFEITOS-3D-SITES-20261224-2107") && htmlSemana.includes(".pr-ponto-card{") && htmlSemana.includes(".pr-login-card{") && htmlSemana.includes("[data-sua-semana]{") && src.includes('className="pr-login"') && src.includes('className="pr-login-card"'));
   t("3d padrao: reduced-motion desliga fio/tilt e toque sem hover estatico", htmlSemana.includes(".pr-ponto-card::before{display:none}") && htmlSemana.includes("@media (hover:none)") && htmlSemana.includes(".pr-login-card,.pr-login-card:focus-within,.pr-login-card h1,"));
+  t("cena criativa: marcador, pilha, anel, pacote e marquee no publicado", htmlSemana.includes("EFEITOS-CRIATIVOS-CENA-20261224-2128") && htmlSemana.includes(".pr-cena-dia{") && htmlSemana.includes(".pr-cena-camada{") && htmlSemana.includes(".pr-cena-pacote.fechado") && htmlSemana.includes(".pr-marquee-dia") && src.includes("data-cena-dia") && src.includes("CenaDiaPonto"));
+  t("cena criativa: reduced-motion estatico e login com palavra em contorno", htmlSemana.includes(".pr-cena-dia-anel,.pr-cena-camada,.pr-marquee-dia-trilho{animation:none !important}") && htmlSemana.includes('.pr-login-card::before') && htmlSemana.includes('content:"PONTO"'));
   t("css: input 16px tambem no desktop e reduced-motion completo", htmlSemana.includes("select,textarea{font-size:16px}") && htmlSemana.includes("animation-iteration-count:1 !important"));
 }
 

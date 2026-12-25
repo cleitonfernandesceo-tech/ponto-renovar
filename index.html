@@ -373,6 +373,120 @@ body{font-size:15px;line-height:1.5}
   .pr-ponto-card button:not(:disabled){transform:none !important;transition:none !important}
 }
 
+
+/* =====================================================================
+   EFEITOS-CRIATIVOS-CENA-20261224-2128 - padrao permanente (Cleiton
+   24/12 21:28, referencia em video). Premium nao e so tilt/sombra:
+   cena narrativa, objeto montando em camadas, capitulo, configurador
+   visual, marquee e fechamento em pacote, traduzidos sem copiar a
+   referencia. No Ponto a cena e o dia (entrada/intervalo/saida/fechado)
+   a partir do estado real, abaixo do botao de bater ponto.
+   CSS leve, sem imagem/biblioteca/WebGL. Reduced-motion: estatico.
+   ===================================================================== */
+.pr-semana-cena-card{position:relative;overflow:hidden}
+.pr-cena-dia{
+  position:relative;overflow:hidden;border-radius:18px;margin-top:14px;padding:16px;
+  color:#E8F4F4;isolation:isolate;
+  background:radial-gradient(72% 110% at 88% 0%,rgba(255,90,31,.24),transparent 60%),
+    radial-gradient(80% 120% at 8% 0%,rgba(0,103,102,.55),transparent 64%),
+    linear-gradient(150deg,#0B1D1F,#04181A 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -18px 34px -24px rgba(0,0,0,.9),0 26px 48px -28px rgba(0,0,0,.9);
+}
+.pr-cena-dia-palavra{
+  position:absolute;z-index:0;right:6px;top:-8px;font-family:Oswald,Inter,sans-serif;
+  font-size:76px;line-height:1;font-weight:700;letter-spacing:-.03em;text-transform:uppercase;
+  color:transparent;-webkit-text-stroke:1px rgba(127,209,192,.28);pointer-events:none;
+}
+.pr-cena-dia-topo{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.pr-cena-dia-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7FD1C0}
+.pr-cena-dia-titulo{font-family:Oswald,Inter,sans-serif;font-size:clamp(24px,5vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.01em;margin-top:3px;text-shadow:0 3px 0 rgba(0,0,0,.5),0 16px 30px rgba(0,0,0,.5)}
+.pr-cena-dia-anel{
+  flex:0 0 auto;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
+  box-shadow:0 18px 34px -16px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.25);
+  animation:prCenaAnel .7s cubic-bezier(.16,.84,.24,1) backwards;
+}
+.pr-cena-dia-anel span{
+  display:grid;place-items:center;width:54px;height:54px;border-radius:50%;
+  background:#07191B;color:#E8F4F4;font-weight:900;font-size:15px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.8);
+}
+@keyframes prCenaAnel{from{transform:scale(.72) rotate(-24deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.pr-cena-dia-pilha{position:relative;z-index:1;display:grid;gap:7px;margin-top:14px;perspective:1000px}
+.pr-cena-camada{
+  display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 12px;border-radius:15px;
+  border:1px solid rgba(127,209,192,.34);
+  background:linear-gradient(120deg,rgba(0,103,102,.72),rgba(11,29,31,.94));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 20px 34px -22px rgba(0,0,0,.95);
+  transform:perspective(1000px) rotateX(5deg) translateZ(calc(var(--i)*7px));
+  animation:prCenaEncaixa .6s cubic-bezier(.16,.84,.24,1) backwards;
+  animation-delay:calc(var(--i)*90ms);
+}
+.pr-cena-camada.estado-aguardando,.pr-cena-camada.estado-previsto{opacity:.58;filter:saturate(.55)}
+.pr-cena-camada.estado-atual{border-color:rgba(255,90,31,.82)}
+.pr-cena-camada.estado-alerta{border-color:rgba(255,107,107,.9)}
+.pr-cena-camada-numero{flex:0 0 auto;font-family:Oswald,Inter,sans-serif;font-size:24px;font-weight:700;color:#7FD1C0}
+.pr-cena-camada.estado-atual .pr-cena-camada-numero{color:#FFB38A}
+.pr-cena-camada-texto{flex:1;min-width:0}
+.pr-cena-camada-texto b{display:block;font-size:15px;line-height:1.25}
+.pr-cena-camada-texto small{display:block;color:rgba(232,244,244,.76);font-size:12px;line-height:1.4;margin-top:1px}
+.pr-cena-camada-selo{
+  flex:0 0 auto;font-size:10.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;
+  padding:6px 8px;border-radius:999px;border:1px solid rgba(127,209,192,.45);color:#BDEBE2;
+}
+.estado-atual .pr-cena-camada-selo{background:#FF5A1F;border-color:#FF5A1F;color:#1A0E06}
+.estado-alerta .pr-cena-camada-selo{border-color:rgba(255,107,107,.8);color:#FFC4C4}
+@keyframes prCenaEncaixa{
+  from{opacity:0;transform:perspective(1000px) translate3d(0,-46px,-70px) rotateX(20deg) rotateZ(-1.4deg)}
+  to{opacity:1;transform:perspective(1000px) rotateX(5deg) translateZ(calc(var(--i)*7px))}
+}
+.pr-cena-pacote{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  min-height:52px;padding:18px 12px 10px;border-radius:14px;text-align:center;
+  border:1px dashed rgba(232,244,244,.36);color:rgba(232,244,244,.88);
+  transition:background .35s ease,color .35s ease,border-color .35s ease;
+}
+.pr-cena-pacote b{font-family:Oswald,Inter,sans-serif;font-size:19px;letter-spacing:.02em;text-transform:uppercase}
+.pr-cena-pacote small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.78}
+.pr-cena-pacote-tampa{
+  position:absolute;inset:0 0 auto;height:15px;border-radius:14px 14px 6px 6px;
+  background:linear-gradient(90deg,#006766 0 47%,#FF5A1F 47% 53%,#006766 53%);
+  transform-origin:50% 0;transform:rotateX(-52deg);transition:transform .6s cubic-bezier(.16,.84,.24,1);
+}
+.pr-cena-pacote.fechado{background:linear-gradient(150deg,#F6F1E9,#D9C7AE);color:#14201D;border-style:solid;border-color:#F6F1E9}
+.pr-cena-pacote.fechado .pr-cena-pacote-tampa{transform:rotateX(0)}
+.pr-marquee-dia{
+  overflow:hidden;margin:14px -16px -16px;padding:8px 0;transform:rotate(-1.1deg);
+  background:#006766;color:#E8F4F4;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+}
+.pr-marquee-dia-trilho{display:flex;width:max-content;animation:prMarqueeDia 18s linear infinite}
+.pr-marquee-dia span{white-space:nowrap;font-size:11px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.pr-marquee-dia b{color:#FFB38A;font-size:9px}
+@keyframes prMarqueeDia{to{transform:translateX(-50%)}}
+/* Login: palavra gigante em contorno atras do cartao, luz em camadas. */
+.pr-login-card::before{
+  content:"PONTO";position:absolute;z-index:-1;left:50%;top:-54px;transform:translateX(-50%);
+  font-family:Oswald,Inter,sans-serif;font-size:clamp(72px,18vw,132px);line-height:1;font-weight:700;
+  letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1px rgba(127,209,192,.30);
+  pointer-events:none;white-space:nowrap;
+}
+@media (max-width:820px){
+  .pr-cena-dia{padding:14px}
+  .pr-cena-dia-palavra{font-size:58px}
+  .pr-cena-dia-anel{width:64px;height:64px}
+  .pr-cena-dia-anel span{width:48px;height:48px}
+  .pr-cena-camada{min-height:56px;padding:8px 10px;gap:9px}
+  .pr-cena-camada-numero{font-size:21px}
+  .pr-cena-camada-selo{font-size:9.5px;padding:5px 7px}
+  .pr-marquee-dia{margin-inline:-14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pr-cena-dia-anel,.pr-cena-camada,.pr-marquee-dia-trilho{animation:none !important}
+  .pr-cena-camada,.pr-cena-pacote-tampa,.pr-marquee-dia,.pr-login-card::before{transform:none !important;transition:none !important}
+  .pr-cena-camada.estado-aguardando,.pr-cena-camada.estado-previsto{opacity:.82}
+}
+
 /* --- impressao de relatorio: papel branco e sem botoes --- */
 @media print{
   body{background:#fff;color:#111}
@@ -3175,6 +3289,53 @@ function proximoPassoPonto({
     titulo: "Próxima marcação: " + rotulo.toLowerCase(),
     texto: "Última batida às " + fmtHora(ultima.ts) + ".",
     tom: "neutro"
+  };
+}
+
+/* EFEITOS-CRIATIVOS-CENA-20261224-2128: cena do dia montando em camadas
+   (entrada -> intervalo -> saida -> dia fechado), derivada somente do
+   estado que resumoSemanaPonto ja calculou. Nao inventa marcacao, nao
+   recalcula jornada, nao grava nada: e leitura visual do dia real. */
+function cenaDiaPonto(dia) {
+  const d = dia || {};
+  const q = Number(d.quantidade) || 0;
+  const estado = d.estado || "aguardando";
+  const horas = Array.isArray(d.marcacoes) ? d.marcacoes.map(m => m && m.hora).filter(Boolean) : [];
+  const base = [{
+    id: "entrada",
+    numero: "01",
+    nome: "Entrada",
+    detalhe: horas[0] ? "Marcada às " + horas[0] : "Primeira camada do dia"
+  }, {
+    id: "intervalo",
+    numero: "02",
+    nome: "Intervalo",
+    detalhe: horas[1] && horas[2] ? horas[1] + " → " + horas[2] : q === 2 && estado === "completo" ? "Turno direto, sem pausa registrada" : horas[1] ? "Saiu às " + horas[1] : "Pausa que separa os turnos"
+  }, {
+    id: "saida",
+    numero: "03",
+    nome: "Saída",
+    detalhe: horas.length >= 4 ? "Marcada às " + horas[horas.length - 1] : q === 2 && estado === "completo" ? "Marcada às " + horas[1] : "Última marcação do expediente"
+  }, {
+    id: "fechado",
+    numero: "04",
+    nome: "Dia fechado",
+    detalhe: estado === "completo" ? "Pacote do dia selado" : "Fecha quando as camadas encaixam"
+  }];
+  let estados;
+  if (estado === "completo") estados = ["feito", "feito", "feito", "feito"];else if (estado === "folga" || estado === "previsto") estados = ["previsto", "previsto", "previsto", "previsto"];else if (estado === "falta" || estado === "falta_justificada") estados = [d.alerta ? "alerta" : "previsto", "previsto", "previsto", "previsto"];else if (q === 0) estados = [d.alerta ? "alerta" : "atual", "aguardando", "aguardando", "aguardando"];else if (q === 1) estados = ["feito", estado === "incompleto" ? "alerta" : "atual", "aguardando", "aguardando"];else if (q === 2) estados = ["feito", "feito", "atual", "aguardando"];else if (q === 3) estados = ["feito", "feito", estado === "incompleto" ? "alerta" : "atual", "aguardando"];else estados = ["feito", "feito", "feito", q % 2 === 1 ? "atual" : "feito"];
+  const etapas = base.map((e, i) => ({
+    ...e,
+    estado: estados[i]
+  }));
+  const feitas = etapas.filter(e => e.estado === "feito").length;
+  const selo = estado === "completo" ? "Dia fechado" : d.alerta ? "Conferir este dia" : estado === "em_jornada" ? "Em jornada" : estado === "folga" ? "Sem expediente" : estado === "previsto" ? "Previsto" : estado === "falta_justificada" ? "Falta justificada" : "Aguardando camada";
+  return {
+    etapas,
+    feitas,
+    progresso: feitas / etapas.length,
+    selo,
+    alerta: !!d.alerta
   };
 }
 
@@ -12654,6 +12815,66 @@ function RelogioVivo() {
    clicavel dia a dia. Somente leitura: nao grava, nao corrige, nao inventa
    saldo. Alerta visual so onde o helper marcou (dia passado sem marcacao,
    marca impar ou falta sem justificativa). */
+
+/* Cena criativa do dia (EFEITOS-CRIATIVOS-CENA-20261224-2128): selecionar
+   um dia na semana remonta a pilha entrada/intervalo/saida/fechado com anel
+   de progresso e selo do estado real. Somente leitura, abaixo do botao de
+   bater ponto: utilidade primeiro, cena sem atrapalhar a batida. */
+function CenaDiaPonto({
+  dia,
+  nomeEstado
+}) {
+  const cena = cenaDiaPonto(dia);
+  const graus = Math.round(cena.progresso * 360);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-dia",
+    "data-cena-dia": true,
+    key: dia.data + "-" + dia.estado + "-" + dia.quantidade,
+    "aria-label": "Cena do dia: " + nomeEstado
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-dia-palavra",
+    "aria-hidden": "true"
+  }, dia.rotulo), /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-dia-topo"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-dia-eyebrow"
+  }, "O dia montando em camadas"), /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-dia-titulo"
+  }, nomeEstado)), /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-dia-anel",
+    role: "img",
+    "aria-label": cena.feitas + " de 4 camadas do dia completas",
+    style: {
+      background: "conic-gradient(#7FD1C0 " + graus + "deg, rgba(255,255,255,.12) " + graus + "deg)"
+    }
+  }, /*#__PURE__*/React.createElement("span", null, cena.feitas, "/4"))), /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-dia-pilha"
+  }, cena.etapas.map((e, i) => /*#__PURE__*/React.createElement("div", {
+    key: e.id,
+    className: "pr-cena-camada estado-" + e.estado,
+    style: {
+      "--i": i
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pr-cena-camada-numero"
+  }, e.numero), /*#__PURE__*/React.createElement("span", {
+    className: "pr-cena-camada-texto"
+  }, /*#__PURE__*/React.createElement("b", null, e.nome), /*#__PURE__*/React.createElement("small", null, e.detalhe)), /*#__PURE__*/React.createElement("span", {
+    className: "pr-cena-camada-selo"
+  }, e.estado === "feito" ? "✓ encaixou" : e.estado === "atual" ? "agora" : e.estado === "alerta" ? "conferir" : e.estado === "previsto" ? "previsto" : "aguardando"))), /*#__PURE__*/React.createElement("div", {
+    className: "pr-cena-pacote" + (dia.estado === "completo" ? " fechado" : ""),
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pr-cena-pacote-tampa"
+  }), /*#__PURE__*/React.createElement("b", null, cena.selo), /*#__PURE__*/React.createElement("small", null, "entrada \xB7 intervalo \xB7 sa\xEDda"))), /*#__PURE__*/React.createElement("div", {
+    className: "pr-marquee-dia",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pr-marquee-dia-trilho"
+  }, [0, 1].map(volta => /*#__PURE__*/React.createElement("span", {
+    key: volta
+  }, "Entrada ", /*#__PURE__*/React.createElement("b", null, "\u25C6"), " Intervalo ", /*#__PURE__*/React.createElement("b", null, "\u25C6"), " Sa\xEDda ", /*#__PURE__*/React.createElement("b", null, "\u25C6"), " Dia fechado ", /*#__PURE__*/React.createElement("b", null, "\u25C6"), "\xA0")))));
+}
 function CartaoSuaSemana({
   user,
   registros,
@@ -12703,6 +12924,7 @@ function CartaoSuaSemana({
   });
   return /*#__PURE__*/React.createElement("section", {
     "data-sua-semana": true,
+    className: "pr-semana-cena-card",
     style: {
       ...S.card,
       padding: 14
@@ -12800,7 +13022,10 @@ function CartaoSuaSemana({
         marginTop: 3
       }
     }, d.quantidade ? d.quantidade + "×" : "—"));
-  })), /*#__PURE__*/React.createElement("div", {
+  })), /*#__PURE__*/React.createElement(CenaDiaPonto, {
+    dia: dia,
+    nomeEstado: nomeEstado[dia.estado]
+  }), /*#__PURE__*/React.createElement("div", {
     "aria-live": "polite",
     style: {
       marginTop: 14,
@@ -26670,7 +26895,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.12.24-5';
+window.__APP_VERSAO = '2026.12.24-7';
 (function () {
   var instalado = false;
   try {
