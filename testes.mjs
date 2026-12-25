@@ -41,6 +41,7 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   agendaRH, urgenciaAgenda, prazoEmPalavras, AGENDA_JANELA_DIAS, legendaLembretes, telaInicial,
   resumoBancoSemana, diagnosticoPush, resumoSemanaPonto, proximoPassoPonto, cenaDiaPonto,
   URL_RENOVAR_CONTEUDO, podeAbrirConteudo, inclinacaoToque, passoInicialCena, textoPassoCena,
+  resumoPedidosPonto, cenaPedidosPonto, cenaHorariosPonto, cenaPagamentoPonto, camadasHojePonto,
   custoDaEquipe, REGIMES_EMPRESA, STATUS_CANDIDATO, TIPOS_DOCUMENTO, DOCS_ADMISSAO, STATUS_EXAME,
   sortearAnjos, anjoPeriodoPadrao, ANJO_DIAS_PADRAO,
   numerosDoMes, compAnterior, compExtenso, ataNova, participantesDoDia, combinadosDaReuniao,
@@ -1748,6 +1749,82 @@ secao("Sua semana e próximo passo (somente leitura)");
     htmlSemana.includes(".pr-comprovante{animation:prEncaixaSucesso .42s") &&
     htmlSemana.includes(".pr-cena-dia.montar .pr-cena-camada.encaixada,.pr-cena-dia-titulo,.pr-cena-dia-palavra,.pr-comprovante{animation:none !important}") &&
     htmlSemana.includes(".pr-cena-camada.separada{opacity:.85;filter:none}"));
+  // ---------- Efeito pacote etapa 4 espalhado (Cleiton 25/12 00:12) ----------
+  const rp = m.resumoPedidosPonto([[{ status: "pendente" }, { status: "aprovada" }], [{ status: "rejeitado" }, { status: "cancelada" }, null], null]);
+  t("etapa4 pedidos: resumo conta pendente/respondido e ignora cancelado/invalido",
+    rp.pendentes === 1 && rp.respondidos === 2 && rp.total === 3 && m.resumoPedidosPonto(null).total === 0);
+  const cpVazio = m.cenaPedidosPonto({ pendentes: 0, respondidos: 0, total: 0 });
+  const cpPend = m.cenaPedidosPonto({ pendentes: 2, respondidos: 1, total: 3 });
+  const cpResp = m.cenaPedidosPonto({ pendentes: 0, respondidos: 2, total: 2 });
+  t("etapa4 pedidos: pedir -> gestor confere -> resposta, selo so tudo respondido",
+    cpVazio.etapas[0].estado === "atual" && !cpVazio.fechado &&
+    cpPend.etapas[1].estado === "atual" && cpPend.etapas[2].estado === "aguardando" && !cpPend.fechado &&
+    cpPend.progressoTexto.includes("2 pedidos esperando o gestor") && cpPend.nota.includes("esperar o gestor responder") &&
+    cpResp.fechado && cpResp.selo === "Tudo respondido ✓" && cpResp.etapas.every(e => e.estado === "feito"));
+  const chAceito = m.cenaHorariosPonto({ horas: ["08:30", "12:00", "13:00", "18:24"], totalTexto: "160h00", dias: 20, aceito: true });
+  const chFalta = m.cenaHorariosPonto({ horas: ["08:30", "12:00", "13:00"], totalTexto: "150h00", dias: 19, aceito: true, incompleto: true, ehHoje: false });
+  const chHoje = m.cenaHorariosPonto({ horas: ["08:30"], totalTexto: "0h00", dias: 1, incompleto: true, ehHoje: true });
+  const chVazio = m.cenaHorariosPonto({});
+  t("etapa4 horarios: entrada/pausa/saida/total, selo so aceito sem falta, falta nomeada sem acusar",
+    chAceito.fechado && chAceito.selo === "Mês conferido ✓" && chAceito.etapas[3].detalhe.includes("160h00") &&
+    !chFalta.fechado && chFalta.etapas[2].estado === "alerta" && chFalta.nota.includes("Faltou uma batida neste dia. Fale com seu gestor") &&
+    chHoje.etapas[1].estado === "atual" && !chHoje.etapas.some(e => e.estado === "alerta") &&
+    chVazio.etapas.length === 4 && !chVazio.fechado && chVazio.progressoTexto.includes("Nenhuma batida"));
+  const folhaBase = { salario: 3000, faltas: 0, atrasos: 0, inss: 300, irrf: 100, vt: 180, adiantamento: 0, compras: 0, liquido: 2420 };
+  const cgAssinado = m.cenaPagamentoPonto({ ...folhaBase, status: "fechada", assinadoEm: "2026-12-10T10:00:00" });
+  const cgFaltaAssinar = m.cenaPagamentoPonto({ ...folhaBase, status: "fechada", assinadoEm: null });
+  const cgRascunho = m.cenaPagamentoPonto({ ...folhaBase, status: "rascunho", assinadoEm: null });
+  t("etapa4 pagamento: bruto/descontos/liquido/assinatura dos valores reais, selo so assinado",
+    cgAssinado.fechado && cgAssinado.selo === "Assinado ✓" && cgAssinado.etapas[1].detalhe.includes("580") &&
+    cgAssinado.etapas[2].detalhe.includes("2.420") &&
+    !cgFaltaAssinar.fechado && cgFaltaAssinar.etapas[3].estado === "atual" && cgFaltaAssinar.selo === "Falta assinar" &&
+    !cgRascunho.fechado && cgRascunho.etapas[2].estado === "atual" && cgRascunho.progressoTexto.includes("rascunho") &&
+    m.cenaPagamentoPonto(null).etapas.length === 4);
+  const hoje2 = m.camadasHojePonto({ nomes: ["Entrada", "Saída almoço", "Volta almoço", "Saída"], feitas: 2 });
+  const hojeFim = m.camadasHojePonto({ nomes: ["Entrada", "Saída"], feitas: 9 });
+  t("etapa4 hoje: barra/camadas do proximo passo com clamp e completo real",
+    hoje2.feitas === 2 && hoje2.pct === 50 && hoje2.proximo === "Volta almoço" && hoje2.etapas[2].estado === "atual" &&
+    hoje2.texto === "Você já fez 2 de 4 batidas de hoje" &&
+    hojeFim.completo && hojeFim.feitas === 2 && hojeFim.texto.includes("todas as batidas") &&
+    m.camadasHojePonto({}).total === 2 && m.camadasHojePonto({ nomes: ["Entrada"], feitas: -3 }).feitas === 0);
+  t("etapa4 lugares: login/hoje/sucesso/semana/pedidos/horarios/pagamento/mais no codigo",
+    ["login", "hoje", "sucesso", "semana", "mais"].every(l => src.includes('data-etapa4="' + l + '"')) &&
+    ["pedidos", "horarios", "pagamento"].every(l => src.includes('id="' + l + '"')) &&
+    src.includes("data-etapa4={id}") &&
+    src.includes("RelogioCamadasLogin") && src.includes("CamadasHojePonto") && src.includes("PacoteSucessoPonto") &&
+    src.includes("CenaEtapa4") && htmlSemana.includes("EFEITO-PACOTE-ETAPA4-ESPALHADO-20261225-0012"));
+  t("etapa4 tecnica: encaixe 500ms overshoot, fio 1 passagem 600ms, capitulo mascara 550ms, selo 500ms",
+    htmlSemana.includes(".pr-cena-dia.montar .pr-cena-camada.encaixada{animation:prCenaEncaixa .5s cubic-bezier(.2,1.35,.3,1)") &&
+    htmlSemana.includes("animation:prFioLuz .6s ease-out .12s 1 backwards") &&
+    htmlSemana.includes(".pr-cena-dia-titulo{animation:prMascaraTitulo .55s") &&
+    htmlSemana.includes(".pr-cena-pacote.fechado{animation:prPacoteSelo .5s cubic-bezier(.2,1.5,.3,1)") &&
+    !htmlSemana.includes("infinite"));
+  t("etapa4 login: relogio tocavel com rotulo, Entrar/Esqueci continuam na tela",
+    src.includes('aria-label="Relógio em camadas: toque para separar e juntar"') &&
+    src.includes('className="pr-login-topo"') && src.includes(">Esqueci minha senha</button>") &&
+    htmlSemana.includes(".pr-login-relogio.separado .camada-1{transform:translate(14px,14px)}"));
+  t("etapa4 hoje: camadas abaixo do botao grande e so em dia de trabalho",
+    src.indexOf("CamadasHojePonto nomes=") > src.indexOf("Toque e arraste o cartão") &&
+    src.includes("expHoje.jornadaMin > 0 && <CamadasHojePonto") &&
+    src.includes("✓ Ponto guardado") && src.includes("Guardado no celular"));
+  t("etapa4 pedidos/horarios/pagamento: estado real ligado e numeros antes da cena",
+    src.includes("resumoPedidosPonto([justificativas, atestados, ferias, ajustes, folgas, compras]") &&
+    src.includes("Você pede, o gestor confere e a resposta aparece aqui.") &&
+    src.indexOf("Saldo do mês") < src.indexOf('id="horarios"') &&
+    src.indexOf("LÍQUIDO A RECEBER") < src.indexOf('id="pagamento"'));
+  t("etapa4 mais/gestor: hub em camadas e rotulo/link so gestor (fail-closed)",
+    src.includes('podeAbrirConteudo(user) && <div className="pr-mais-hub-rotulo"') &&
+    src.includes('className={"pr-hub-card"') && src.includes("Seus apps · área do gestor") &&
+    src.includes("área do gestor") && src.includes("if (!podeAbrirConteudo(user)) return null;") &&
+    htmlSemana.includes(".pr-mais-etapa4>*{animation:prMaisSobe .38s"));
+  t("etapa4 semana: camada faltando tracejada + nota, dia com selo e levanta no toque",
+    htmlSemana.includes(".pr-cena-camada.estado-alerta{border-style:dashed") &&
+    src.includes('className="pr-cena-nota-alerta"') && src.includes("pr-semana-dia-selo") &&
+    htmlSemana.includes(".pr-semana-dia.ativo{transform:perspective(700px) translate3d(0,-3px,14px) rotateX(4deg)}"));
+  t("etapa4 reduced-motion: fio some, animacoes desligam, separada legivel",
+    htmlSemana.includes(".pr-etapa4-fio,.pr-login-relogio-fio{display:none !important}") &&
+    htmlSemana.includes(".pr-pacote-sucesso-camada,.pr-pacote-sucesso-selo,.pr-pedido-item,.pr-mais-etapa4>*{animation:none !important}") &&
+    htmlSemana.includes(".pr-ponto-card button.pr-hoje-camada.separada{opacity:.85;filter:none}"));
 }
 
 console.log(`\n${"═".repeat(62)}`);

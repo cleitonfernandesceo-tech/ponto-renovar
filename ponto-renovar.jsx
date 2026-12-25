@@ -1778,6 +1778,110 @@ function textoPassoCena(cena, passo) {
   return "Passo " + (p + 1) + " de 4 — " + nome.charAt(0).toLowerCase() + nome.slice(1);
 }
 
+/* EFEITO-PACOTE-ETAPA4-ESPALHADO-20261225-0012 (Cleiton 25/12 00:12: efeitos
+   do Conteudo ficaram bons, colocar no Ponto em mais lugares e mais
+   elaborados como o diagnostico etapa 4). Etapa 4 aqui e linguagem de
+   conclusao: camadas em perspectiva encaixando (350-550ms, overshoot
+   controlado), fio de luz numa passagem so, palavra do capitulo com
+   mascara <=600ms, progresso em palavras e pacote que so fecha com selo
+   quando o estado REAL esta completo. Camada faltando aparece nomeada,
+   sem inventar batida/valor/fluxo e sem acusar ninguem. Os motores abaixo
+   so leem estado que a tela ja calculou: nao gravam, nao recalculam
+   jornada/folha, nao mudam regra de ponto. */
+function resumoPedidosPonto(listas) {
+  const respondido = (st) => /^(aprovad|recusad|rejeitad)/.test(String(st || ""));
+  let pendentes = 0, respondidos = 0;
+  (Array.isArray(listas) ? listas : []).forEach((lista) => {
+    (Array.isArray(lista) ? lista : []).forEach((item) => {
+      if (!item) return;
+      if (item.status === "pendente") pendentes++;
+      else if (respondido(item.status)) respondidos++;
+    });
+  });
+  return { pendentes, respondidos, total: pendentes + respondidos };
+}
+function cenaPedidosPonto(resumo) {
+  const r = resumo || { pendentes: 0, respondidos: 0, total: 0 };
+  const pend = Number(r.pendentes) || 0, resp = Number(r.respondidos) || 0, total = pend + resp;
+  const tudoRespondido = total > 0 && pend === 0 && resp > 0;
+  const etapas = [
+    { id: "pedir", numero: "01", nome: "Você pede", estado: total > 0 ? "feito" : "atual",
+      detalhe: total > 0 ? "Você já fez " + total + (total === 1 ? " pedido" : " pedidos") + " por aqui" : "Escolha abaixo o que você precisa" },
+    { id: "gestor", numero: "02", nome: "Gestor confere", estado: pend > 0 ? "atual" : resp > 0 ? "feito" : "aguardando",
+      detalhe: pend > 0 ? pend + (pend === 1 ? " pedido esperando" : " pedidos esperando") + " o gestor olhar" : resp > 0 ? "O gestor já olhou" : "Depois do pedido, o gestor confere" },
+    { id: "resposta", numero: "03", nome: "Resposta chega", estado: tudoRespondido ? "feito" : pend > 0 ? "aguardando" : "aguardando",
+      detalhe: tudoRespondido ? "Tudo respondido — veja em cada pedido" : pend > 0 ? "Ainda não chegou: quando o gestor responder, aparece aqui" : "A resposta aparece no próprio pedido" },
+  ];
+  return {
+    etapas, feitas: etapas.filter((e) => e.estado === "feito").length,
+    progressoTexto: tudoRespondido ? "Tudo respondido" : pend > 0 ? pend + (pend === 1 ? " pedido esperando o gestor" : " pedidos esperando o gestor") : "Nenhum pedido ainda — escolha abaixo",
+    selo: tudoRespondido ? "Tudo respondido ✓" : pend > 0 ? "Esperando o gestor" : "Comece por um pedido",
+    fechado: tudoRespondido,
+    nota: pend > 0 ? "Você não precisa fazer nada agora: é só esperar o gestor responder." : "",
+  };
+}
+function cenaHorariosPonto({ horas = [], totalTexto = "", dias = 0, aceito = false, incompleto = false, ehHoje = false } = {}) {
+  const hs = (Array.isArray(horas) ? horas : []).filter(Boolean);
+  const q = hs.length;
+  const faltaBatida = q % 2 === 1 && incompleto && !ehHoje;
+  const emDia = q % 2 === 1 && ehHoje;
+  const saidaFeita = q >= 2 && q % 2 === 0;
+  const etapas = [
+    { id: "entrada", numero: "01", nome: "Entrada", estado: q >= 1 ? "feito" : "aguardando",
+      detalhe: q >= 1 ? "Último dia com batida: você bateu às " + hs[0] : "Nenhuma batida neste mês ainda" },
+    { id: "pausa", numero: "02", nome: "Pausa", estado: q >= 3 ? "feito" : q === 2 ? "feito" : emDia ? "atual" : faltaBatida ? "alerta" : "aguardando",
+      detalhe: q >= 3 ? "Saiu " + hs[1] + " e voltou " + hs[2] : q === 2 ? "Sem pausa batida neste dia" : emDia ? "A pausa do meio do dia" : "A pausa do meio do dia" },
+    { id: "saida", numero: "03", nome: "Saída", estado: saidaFeita ? "feito" : faltaBatida ? "alerta" : emDia ? "aguardando" : "aguardando",
+      detalhe: saidaFeita ? "Você bateu às " + hs[q - 1] : faltaBatida ? "Faltou uma batida neste dia. Fale com seu gestor para corrigir." : emDia ? "A última batida do dia, quando você sair" : "A última batida do dia" },
+    { id: "total", numero: "04", nome: "Total do mês", estado: aceito && !faltaBatida ? "feito" : faltaBatida ? "aguardando" : q >= 1 ? "atual" : "aguardando",
+      detalhe: q >= 1 ? totalTexto + " trabalhadas em " + dias + (dias === 1 ? " dia" : " dias") + " — confira na tabela acima" : "O total aparece quando houver batida" },
+  ];
+  const fechado = !!aceito && !faltaBatida && q >= 2;
+  return {
+    etapas, feitas: etapas.filter((e) => e.estado === "feito").length,
+    progressoTexto: fechado ? "Mês conferido e aceito" : faltaBatida ? "Faltou uma batida — fale com seu gestor" : q === 0 ? "Nenhuma batida neste mês ainda" : "Confira os horários e aceite no fim da tela",
+    selo: fechado ? "Mês conferido ✓" : faltaBatida ? "Faltou uma batida" : "Confira seus horários",
+    fechado,
+    nota: faltaBatida ? "Faltou uma batida neste dia. Fale com seu gestor para corrigir — ele acerta o horário com você." : "",
+  };
+}
+function cenaPagamentoPonto(f) {
+  const folha = f || {};
+  const descontos = ["faltas", "atrasos", "inss", "irrf", "vt", "adiantamento", "compras"]
+    .reduce((soma, campo) => soma + (Number(folha[campo]) || 0), 0);
+  const fechada = folha.status === "fechada";
+  const assinado = !!folha.assinadoEm;
+  const etapas = [
+    { id: "bruto", numero: "01", nome: "Salário bruto", estado: "feito", detalhe: brl(folha.salario) + " antes dos descontos" },
+    { id: "descontos", numero: "02", nome: "Descontos", estado: "feito", detalhe: descontos > 0 ? "Saíram " + brl(descontos) + " — o detalhe está na tabela acima" : "Nenhum desconto neste mês" },
+    { id: "liquido", numero: "03", nome: "Líquido a receber", estado: fechada ? "feito" : "atual", detalhe: brl(folha.liquido) + (fechada ? " fechado pelo gestor" : " ainda em rascunho, pode mudar") },
+    { id: "assinatura", numero: "04", nome: "Assinatura", estado: assinado ? "feito" : fechada ? "atual" : "aguardando",
+      detalhe: assinado ? "Você já assinou pelo gov.br" : fechada ? "Falta assinar — o botão fica logo abaixo" : "Assina depois que o gestor fechar o mês" },
+  ];
+  return {
+    etapas, feitas: etapas.filter((e) => e.estado === "feito").length,
+    progressoTexto: assinado ? "Contracheque assinado" : fechada ? "Mês fechado — falta só assinar" : "Ainda é rascunho: os valores podem mudar",
+    selo: assinado ? "Assinado ✓" : fechada ? "Falta assinar" : "Rascunho do mês",
+    fechado: assinado && fechada,
+    nota: "",
+  };
+}
+function camadasHojePonto({ nomes = [], feitas = 0 } = {}) {
+  const lista = (Array.isArray(nomes) && nomes.length ? nomes : ["Entrada", "Saída"]).slice(0, 6);
+  const feitasOk = Math.min(lista.length, Math.max(0, Number(feitas) || 0));
+  const completo = feitasOk >= lista.length;
+  const etapas = lista.map((nome, i) => ({
+    id: "hoje-" + i, numero: "0" + (i + 1), nome,
+    estado: i < feitasOk ? "feito" : i === feitasOk ? "atual" : "aguardando",
+  }));
+  return {
+    etapas, feitas: feitasOk, total: lista.length, completo,
+    pct: Math.round((feitasOk / lista.length) * 100),
+    proximo: completo ? "" : lista[feitasOk],
+    texto: completo ? "Você fez todas as batidas de hoje ✓" : "Você já fez " + feitasOk + " de " + lista.length + " batidas de hoje",
+  };
+}
+
 /* ---------- correcao de marcacao (Portaria 671/2021) ----------------------
    A marcacao original nunca e apagada nem reescrita: ela e o registro fiel do
    coletor e continua indo inteira pro AFD. O que existe aqui e um PEDIDO de
@@ -6936,7 +7040,7 @@ function AppInterno() {
           )}
           {salvando && <div style={{ ...S.card, marginBottom: 14, padding: 10, fontSize: 13, color: C.cinza }}>⏳ Salvando no banco…</div>}
           {PEDIDOS_TELAS.some(([k]) => k === tela) && <button className="no-print" style={{ ...S.btnGhost, marginBottom: 12, padding: "6px 12px", fontSize: 12 }} onClick={() => setTela("pedidos")}>← Meus pedidos</button>}
-          {tela === "pedidos" && <TelaPedidos itens={PEDIDOS_TELAS} onIr={setTela} />}
+          {tela === "pedidos" && <TelaPedidos itens={PEDIDOS_TELAS} onIr={setTela} resumo={resumoPedidosPonto([justificativas, atestados, ferias, ajustes, folgas, compras].map((lista) => (lista || []).filter((x) => x && x.userId === user.id)))} />}
           {tela === "ponto" && <TelaPonto {...{ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto, geo, comprovante, iniciarBatida, concluirBatida, locais, bloqueioGeo, notifStatus, onPedirNotif: pedirPermissaoNotif, credenciais: credenciais.filter(c => c.userId === user.id), onIrConfigurar: () => setTela("lgpd"), onAbrirRoteiro: () => setTela("time"), acoes, onAlternarCombinado: alternarCombinado, token: sessao?.token, demo, onRegistrarSemLocalizacao: registrarSemLocalizacao, respostas: rit.respostas || [], salas, presencas, presencaNoBanco, onEntrarSala: entrarNaSala }} />}
           {tela === "espelho" && <TelaEspelho user={user} registros={registros} exportarAFD={exportarAFD} exportarAEJ={exportarAEJ} aceites={aceites} onAceitar={salvarAceite} ajustes={ajustes.filter((a) => a.userId === user.id)} onPedirAjuste={pedirAjuste} />}
           {tela === "justificar" && <TelaJustificar {...{ user, justificativas, onEnviar: enviarJustificativa }} />}
@@ -6960,13 +7064,16 @@ function AppInterno() {
       {/* Celular: navegacao embaixo, na zona do polegar. O topo fica so com
           logo + Sair; nada de menu horizontal cortado nem botao inalcançavel. */}
       {maisAberto && (
-        <div className="pr-mobile-mais no-print" role="menu" aria-label="Mais opções">
+        <div className="pr-mobile-mais pr-mais-etapa4 no-print" role="menu" aria-label="Mais opções" data-etapa4="mais">
+          {podeAbrirConteudo(user) && <div className="pr-mais-hub-rotulo" aria-hidden="true">Seus apps · área do gestor</div>}
           {user.papel === "gestor" && (
-            <button type="button" role="menuitem" className={tela === "gestor" ? "ativo" : ""} onClick={() => { setTela("gestor"); setMaisAberto(false); }}>Painel do gestor</button>
+            <button type="button" role="menuitem" className={"pr-hub-card" + (tela === "gestor" ? " ativo" : "")} style={{ "--i": 0 }} onClick={() => { setTela("gestor"); setMaisAberto(false); }}>
+              <span>Painel do gestor</span><small>Equipe, pedidos e folha</small>
+            </button>
           )}
           <BotaoAbrirConteudo user={user} variante="mais" />
-          {MAIS_TELAS.map(([k, label]) => (
-            <button key={k} type="button" role="menuitem" className={tela === k ? "ativo" : ""} onClick={() => { setTela(k); setMaisAberto(false); }}>{label}</button>
+          {MAIS_TELAS.map(([k, label], i) => (
+            <button key={k} type="button" role="menuitem" className={tela === k ? "ativo" : ""} style={{ "--i": i + 2 }} onClick={() => { setTela(k); setMaisAberto(false); }}>{label}</button>
           ))}
           <button type="button" onClick={() => setMaisAberto(false)}>Fechar</button>
         </div>
@@ -7156,9 +7263,14 @@ function Login({ onSupabase, onDemo, onReset }) {
     <div className="pr-login" style={{ ...S.app, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
       <main className="pr-login-card" style={{ ...S.card, width: 460, maxWidth: "100%", boxSizing: "border-box", padding: "clamp(24px, 6vw, 40px)", borderRadius: 24 }}>
         <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 999, background: C.amarelo, marginBottom: 18 }} />
-        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
-        <h1 style={{ ...S.display, fontSize: "clamp(30px, 9vw, 40px)", color: C.branco, lineHeight: 1.02, margin: "8px 0 0" }}>PONTO <span style={{ color: C.menta }}>RENOVAR</span></h1>
-        <p style={{ fontSize: 14, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>Entre para bater seu ponto e ver seus horários.</p>
+        <div className="pr-login-topo">
+          <div className="pr-login-topo-texto">
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
+            <h1 style={{ ...S.display, fontSize: "clamp(30px, 9vw, 40px)", color: C.branco, lineHeight: 1.02, margin: "8px 0 0" }}>PONTO <span style={{ color: C.menta }}>RENOVAR</span></h1>
+            <p style={{ fontSize: 14, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>Entre para bater seu ponto e ver seus horários.</p>
+          </div>
+          <RelogioCamadasLogin />
+        </div>
         <div style={{ marginTop: 26, display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
             <label htmlFor="campo-email" style={rotuloCampo}>Seu e-mail</label>
@@ -7443,9 +7555,10 @@ function RelogioVivo() {
 function BotaoAbrirConteudo({ user, variante }) {
   if (!podeAbrirConteudo(user)) return null;
   return (
-    <a className={"pr-abrir-conteudo pr-abrir-conteudo-" + (variante || "menu")} href={URL_RENOVAR_CONTEUDO}>
+    <a className={"pr-abrir-conteudo pr-abrir-conteudo-" + (variante || "menu")} style={{ "--i": 1 }} href={URL_RENOVAR_CONTEUDO}>
       <span>Abrir Renovar Conteúdo</span>
       <small>Pode pedir login de novo</small>
+      <span className="pr-abrir-conteudo-selo" aria-hidden="true">área do gestor</span>
     </a>
   );
 }
@@ -7499,8 +7612,9 @@ function CenaDiaPonto({ dia, nomeEstado }) {
   }, []);
   const etapaAtual = cena.etapas[passo] || cena.etapas[0];
   return (
-    <div ref={raizRef} className={"pr-cena-dia" + (montar ? " montar" : "") + (tocou ? " tocou" : "")} data-cena-dia
+    <div ref={raizRef} className={"pr-cena-dia pr-etapa4-semana" + (montar ? " montar" : "") + (tocou ? " tocou" : "")} data-cena-dia data-etapa4="semana"
       aria-label={"Cena do dia: " + nomeEstado}>
+      {montar && <div className="pr-etapa4-fio" aria-hidden="true" />}
       <div key={"palavra-" + passo} className="pr-cena-dia-palavra" aria-hidden="true">{etapaAtual.nome}</div>
       <div className="pr-cena-dia-topo">
         <div>
@@ -7540,6 +7654,150 @@ function CenaDiaPonto({ dia, nomeEstado }) {
           <small>entrada · pausa · saída</small>
         </div>
       </div>
+      {dia.alerta && <p className="pr-cena-nota-alerta">Faltou uma batida neste dia. Fale com seu gestor para corrigir — ele acerta o horário com você.</p>}
+    </div>
+  );
+}
+
+/* Cena etapa 4 generica (pedidos/horarios/pagamento): mesma linguagem da
+   cena da semana — camadas encaixando no toque, fio de luz 1 passagem ao
+   entrar na tela, palavra do capitulo com mascara, progresso em palavras
+   e pacote que so fecha com selo no estado real completo (cena.fechado,
+   calculado pelo motor puro de cada tela). Tocar so muda a leitura. */
+function CenaEtapa4({ id, eyebrow, titulo, cena }) {
+  const etapas = cena && Array.isArray(cena.etapas) ? cena.etapas : [];
+  const feitas = etapas.filter((e) => e.estado === "feito").length;
+  const graus = etapas.length ? Math.round((feitas / etapas.length) * 360) : 0;
+  const [passo, setPasso] = useState(() => passoInicialCena({ etapas, feitas }));
+  const [tocou, setTocou] = useState(false);
+  const [montar, setMontar] = useState(false);
+  const raizRef = useRef(null);
+  useEffect(() => {
+    const el = raizRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setMontar(true); return; }
+    const obs = new IntersectionObserver((entradas) => {
+      if (entradas.some((en) => en.isIntersecting)) { setMontar(true); obs.disconnect(); }
+    }, { threshold: 0.25 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const etapaAtual = etapas[passo] || etapas[0] || { nome: "" };
+  const seloCamada = (e) => e.estado === "feito" ? "✓ pronto" : e.estado === "atual" ? "agora" : e.estado === "alerta" ? "faltou" : e.estado === "previsto" ? "ainda não" : "esperando";
+  return (
+    <div ref={raizRef} className={"pr-cena-dia pr-etapa4" + (montar ? " montar" : "") + (tocou ? " tocou" : "")} data-etapa4={id}
+      aria-label={titulo + ": " + (cena ? cena.progressoTexto : "")}>
+      {montar && <div className="pr-etapa4-fio" aria-hidden="true" />}
+      <div key={"palavra-" + passo} className="pr-cena-dia-palavra" aria-hidden="true">{etapaAtual.nome}</div>
+      <div className="pr-cena-dia-topo">
+        <div>
+          <div className="pr-cena-dia-eyebrow">{eyebrow}</div>
+          <div key={"titulo-" + passo} className="pr-cena-dia-titulo">{titulo}</div>
+        </div>
+        <div className="pr-cena-dia-anel" role="img"
+          aria-label={feitas + " de " + etapas.length + " partes prontas"}
+          style={{ background: "conic-gradient(#7FD1C0 " + graus + "deg, rgba(255,255,255,.12) " + graus + "deg)" }}>
+          <span>{feitas} de {etapas.length}</span>
+        </div>
+      </div>
+      <div className="pr-cena-progresso" aria-live="polite">
+        <b>{cena ? cena.progressoTexto : ""}</b>
+        <span>Passo {passo + 1} de {etapas.length} — toque numa parte para montar</span>
+        <span className="pr-cena-progresso-barra" aria-hidden="true">
+          {etapas.map((e, i) => <i key={e.id} className={i <= passo ? "cheio" : ""} />)}
+        </span>
+      </div>
+      <div className="pr-cena-dia-pilha">
+        {etapas.map((e, i) => (
+          <button key={e.id} type="button" aria-pressed={passo === i}
+            aria-label={"Passo " + (i + 1) + " de " + etapas.length + ": " + e.nome + ". " + e.detalhe}
+            onClick={() => { setPasso(i); setTocou(true); setMontar(true); }}
+            className={"pr-cena-camada estado-" + e.estado + (i <= passo ? " encaixada" : " separada") + (i === passo ? " passo-atual" : "")}
+            style={{ "--i": i }}>
+            <span className="pr-cena-camada-numero">{e.numero}</span>
+            <span className="pr-cena-camada-texto"><b>{e.nome}</b><small>{e.detalhe}</small></span>
+            <span className="pr-cena-camada-selo">{seloCamada(e)}</span>
+          </button>
+        ))}
+        <div className={"pr-cena-pacote" + (cena && cena.fechado && passo === etapas.length - 1 ? " fechado" : "")} aria-hidden="true">
+          <span className="pr-cena-pacote-tampa" />
+          <b>{cena ? cena.selo : ""}</b>
+          <small>{etapas.map((e) => e.nome.toLowerCase()).join(" · ")}</small>
+        </div>
+      </div>
+      {cena && cena.nota && <p className="pr-cena-nota-alerta">{cena.nota}</p>}
+    </div>
+  );
+}
+
+/* Hoje: barra do dia + camadas do proximo passo, abaixo do botao grande
+   (nunca empurra a batida pra fora da primeira dobra). Tocar numa camada
+   separa/encaixa a leitura; o estado continua sendo o das batidas reais. */
+function CamadasHojePonto({ nomes, feitas }) {
+  const cena = camadasHojePonto({ nomes, feitas });
+  const [passo, setPasso] = useState(null);
+  const passoAtual = passo == null ? Math.min(cena.total - 1, Math.max(0, cena.feitas)) : passo;
+  return (
+    <div className="pr-hoje-camadas" data-etapa4="hoje">
+      <div className="pr-hoje-camadas-topo" aria-live="polite">
+        <b>{cena.texto}</b>
+        {!cena.completo && <span>Próxima: {cena.proximo.toLowerCase()}</span>}
+      </div>
+      <div className="pr-hoje-barra" role="img" aria-label={cena.feitas + " de " + cena.total + " batidas de hoje feitas"}>
+        <i style={{ width: cena.pct + "%" }} />
+      </div>
+      <div className="pr-hoje-pilha">
+        {cena.etapas.map((e, i) => (
+          <button key={e.id} type="button" aria-pressed={passoAtual === i}
+            aria-label={e.nome + ": " + (e.estado === "feito" ? "já bateu" : e.estado === "atual" ? "é a próxima batida" : "ainda não chegou")}
+            onClick={() => setPasso(i)}
+            className={"pr-hoje-camada estado-" + e.estado + (i <= passoAtual ? " encaixada" : " separada")}
+            style={{ "--i": i }}>
+            <span className="pr-hoje-camada-numero">{e.numero}</span>
+            <span className="pr-hoje-camada-nome">{e.nome}</span>
+            <span className="pr-hoje-camada-selo">{e.estado === "feito" ? "✓" : e.estado === "atual" ? "agora" : "depois"}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* Login: relogio em camadas de luz ao lado do titulo. Decorativo e leve:
+   nao atrasa Entrar/Esqueci (nenhum JS segurando a tela), toque separa e
+   junta as camadas, ponteiros mostram a hora de verdade. */
+function RelogioCamadasLogin() {
+  const [separado, setSeparado] = useState(false);
+  const agora = new Date();
+  const grauHora = ((agora.getHours() % 12) + agora.getMinutes() / 60) * 30;
+  const grauMinuto = agora.getMinutes() * 6;
+  return (
+    <button type="button" data-etapa4="login"
+      className={"pr-login-relogio" + (separado ? " separado" : "")}
+      aria-pressed={separado}
+      aria-label="Relógio em camadas: toque para separar e juntar"
+      onClick={() => setSeparado((v) => !v)}>
+      <span className="pr-login-relogio-camada camada-1" aria-hidden="true" />
+      <span className="pr-login-relogio-camada camada-2" aria-hidden="true" />
+      <span className="pr-login-relogio-face" aria-hidden="true">
+        <span className="pr-login-relogio-hora" style={{ transform: "rotate(" + grauHora + "deg)" }} />
+        <span className="pr-login-relogio-minuto" style={{ transform: "rotate(" + grauMinuto + "deg)" }} />
+        <span className="pr-login-relogio-centro" />
+      </span>
+      <span className="pr-login-relogio-fio" aria-hidden="true" />
+    </button>
+  );
+}
+
+/* Sucesso da batida: pacote fecha com selo em cima do comprovante. E so
+   visual, depois do registro gravado: nao atrasa nada nem esconde texto. */
+function PacoteSucessoPonto({ pendente }) {
+  return (
+    <div className={"pr-pacote-sucesso" + (pendente ? " pendente" : "")} data-etapa4="sucesso" aria-hidden="true">
+      <span className="pr-pacote-sucesso-camada camada-1" />
+      <span className="pr-pacote-sucesso-camada camada-2" />
+      <span className="pr-pacote-sucesso-camada camada-3" />
+      <span className="pr-pacote-sucesso-selo">{pendente ? "Guardado no celular" : "✓ Ponto guardado"}</span>
+      <span className="pr-etapa4-fio" />
     </div>
   );
 }
@@ -7573,7 +7831,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
         {semana.dias.map((d, iDia) => {
           const ativo = d.data === dia.data;
           return (
-            <button key={d.data} type="button" aria-pressed={ativo}
+            <button key={d.data} type="button" aria-pressed={ativo} className={"pr-semana-dia estado-" + d.estado + (ativo ? " ativo" : "")}
               aria-label={`${dataLocal(d.data).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}: ${nomeEstado[d.estado]}${d.quantidade ? ", " + d.quantidade + " marcação(ões)" : ""}`}
               onClick={() => setSelecionado(d.data)}
               style={{ minHeight: 74, minWidth: 0, padding: "7px 1px", borderRadius: 14, cursor: "pointer", lineHeight: 1.15,
@@ -7582,7 +7840,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
                 boxShadow: ativo ? C.luzTopo : "none", color: C.branco }}>
               <span style={{ display: "block", fontSize: 10.5, fontWeight: 700, lineHeight: 1.15, color: d.ehHoje ? C.menta : C.cinza }}>{nomeDia[iDia]}{d.ehHoje ? <span style={{ display: "block", fontSize: 9.5 }}>hoje</span> : null}</span>
               <span style={{ display: "block", ...S.display, fontSize: 18, lineHeight: 1.15, marginTop: 2 }}>{d.diaMes}</span>
-              <span aria-hidden="true" style={{ display: "block", width: 8, height: 8, borderRadius: "50%", background: corEstado(d), margin: "5px auto 0" }} />
+              <span aria-hidden="true" className="pr-semana-dia-selo" style={{ background: corEstado(d) }}>{d.estado === "completo" ? "✓" : d.alerta ? "!" : ""}</span>
               <span style={{ display: "block", fontSize: 10, color: C.cinza, marginTop: 3, lineHeight: 1.15 }}>{d.quantidade ? d.quantidade + (d.quantidade === 1 ? " batida" : " batidas") : "sem batida"}</span>
             </button>
           );
@@ -7679,6 +7937,9 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
 
   const a = analisarAssiduidade(user.id, registros, faltas);
   const eleg = elegibilidadePremio(user.id, registros, faltas);
+  const nomesHoje = temLancheHoje
+    ? (lanchePreHoje ? ["Entrada", "Saída almoço", "Volta almoço", "Saída"] : ["Entrada", "Saída almoço", "Volta almoço", "Saída lanche", "Volta lanche", "Saída"])
+    : expHoje.almocoMin > 0 ? ["Entrada", "Saída almoço", "Volta almoço", "Saída"] : ["Entrada", "Saída"];
   const passo = proximoPassoPonto({ doDia, expediente: expHoje, agora: new Date(), rotuloBatida });
   const corPasso = passo.tom === "ok" ? C.verde : passo.tom === "atencao" ? C.dourado : C.bordaForte;
   const emAlerta = eleg.medidores.filter(m => m.estourou || (m.limite && m.valor / m.limite >= 0.7));
@@ -7759,6 +8020,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
                 {batidaRecente ? `Aguarde ${batidaRecente}s` : rotuloBatida}
               </button>
               <p aria-hidden="true" style={{ fontSize: 11.5, color: C.cinza, margin: "10px 0 0" }}>Toque e arraste o cartão de leve para inclinar</p>
+              {expHoje.jornadaMin > 0 && <CamadasHojePonto nomes={nomesHoje} feitas={doDia.length} />}
               {avisoLanche && (
                 <div role="alert" style={{ marginTop: 14, background: "#3A1A1A", border: "1px solid " + C.vermelho, borderRadius: 10, padding: 12, textAlign: "left" }}>
                   <div style={{ color: C.branco, fontWeight: 700, fontSize: 13.5 }}>Ponto registrado — lembrete do lanche</div>
@@ -7798,6 +8060,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
               <div className="pr-sucesso" role="status" style={{ ...S.display, color: comprovante.pendente ? C.dourado : C.verde, fontSize: 20, lineHeight: 1.3 }}>
                 {comprovante.pendente ? "⏳ Ponto guardado no celular" : "✓ Pronto! Ponto batido às " + fmtHora(comprovante.ts)}
               </div>
+              <PacoteSucessoPonto pendente={!!comprovante.pendente} />
               <p style={{ fontSize: 15, color: C.branco, lineHeight: 1.55, margin: "6px 0 0" }}>{comprovante.pendente ? "Sem internet agora: seu horário já ficou guardado e vai sozinho quando a rede voltar. Não precisa bater de novo." : "Pode fechar a tela. Quando for a próxima batida, o botão grande já mostra o que fazer."}</p>
               <div style={{ ...S.display, color: C.cinza, fontSize: 13, marginTop: 10 }}>Comprovante do seu ponto (guarde se precisar)</div>
               {comprovante.pendente && (
@@ -7911,13 +8174,27 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
 }
 
 /* Central de pedidos do colaborador: um lugar so para tudo o que ele pede ou envia. */
-function TelaPedidos({ itens, onIr }) {
+function TelaPedidos({ itens, onIr, resumo }) {
+  const descricoes = {
+    justificar: "Faltou ou atrasou? Conte o motivo aqui.",
+    atestados: "Mande a foto ou o arquivo do atestado.",
+    ferias: "Peça suas férias e veja a resposta.",
+    banco: "Veja suas horas a mais e peça folga.",
+    compras: "Veja o que comprou na empresa e as parcelas.",
+  };
   return (
     <div>
       <h1 style={{ ...S.display, fontSize: 26, margin: 0 }}>Meus pedidos</h1>
-      <p style={{ fontSize: 13, color: C.cinza, margin: "6px 0 14px" }}>Escolha o que você precisa.</p>
+      <p style={{ fontSize: 15, color: C.cinza, margin: "6px 0 4px", lineHeight: 1.5 }}>Você pede, o gestor confere e a resposta aparece aqui.</p>
+      <CenaEtapa4 id="pedidos" eyebrow="Como anda seu pedido" titulo="Pedir, conferir, responder" cena={cenaPedidosPonto(resumo)} />
+      <p style={{ fontSize: 15, fontWeight: 700, color: C.branco, margin: "18px 0 10px" }}>Escolha o que você precisa:</p>
       <div style={{ display: "grid", gap: 10 }}>
-        {itens.map(([k, label]) => <button key={k} style={{ ...S.card, textAlign: "left", cursor: "pointer", fontSize: 16, color: C.branco, padding: "16px 18px" }} onClick={() => onIr(k)}>{label}</button>)}
+        {itens.map(([k, label], i) => (
+          <button key={k} className="pr-pedido-item" style={{ ...S.card, textAlign: "left", cursor: "pointer", color: C.branco, padding: "16px 18px", "--i": i }} onClick={() => onIr(k)}>
+            <span className="pr-pedido-item-texto"><b>{label}</b><small>{descricoes[k] || ""}</small></span>
+            <span className="pr-pedido-item-seta" aria-hidden="true">›</span>
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -8044,6 +8321,20 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
           </div>
         ))}
       </div>
+      {(() => {
+        const chaves = Object.keys(dias);
+        const ultimoDia = chaves.length ? dias[chaves[chaves.length - 1]] : [];
+        const ultimoIso = ultimoDia.length ? dataISO(new Date(ultimoDia[0].ts)) : "";
+        return (
+          <CenaEtapa4 id="horarios" eyebrow="Seu mês em camadas" titulo="Entrada, pausa, saída, total"
+            cena={cenaHorariosPonto({
+              horas: ultimoDia.map((r) => fmtHora(r.ts)),
+              totalTexto: hmm(totais.trab), dias: totais.dias,
+              aceito: !!aceite, incompleto: ultimoDia.length % 2 === 1,
+              ehHoje: ultimoIso === dataISO(new Date()),
+            })} />
+        );
+      })()}
       {onAceitar && <ConfereEspelho comp={comp} aceite={aceite} onAceitar={onAceitar} />}
     </div>
   );
@@ -11131,6 +11422,8 @@ function CardHoleriteItem({ f, user, onAssinarFolha, compras = [], vtCustoMensal
           </tr>
         </tbody>
       </table>
+      <CenaEtapa4 id="pagamento" eyebrow="Seu pagamento em camadas" titulo="Bruto, descontos, líquido"
+        cena={cenaPagamentoPonto(f)} />
       {f.vt > 0 && (() => {
         const dv = dividirVT({ salarioBase: f.salario, custoMensal: Math.max(vtCustoMensal, f.vt) });
         return <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0", lineHeight: 1.6 }}>🚌 Vale-transporte: você paga até 6% do salário ({brl(f.vt)} neste mês){dv.custoEmpresa > 0 ? `; a empresa paga o restante (${brl(dv.custoEmpresa)}).` : "."}</p>;
