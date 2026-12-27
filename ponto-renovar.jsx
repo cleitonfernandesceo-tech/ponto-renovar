@@ -7462,7 +7462,7 @@ function CartaoReuniao({ user, doDia, onAbrirRoteiro, acoes = [], respostas = []
           <p style={{ fontSize: 12.5, color: C.cinza, margin: "4px 0 8px", lineHeight: 1.6 }}>{r.resumo}</p>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {r.blocos.map((b, i) => (
-              <span key={i} style={{ ...S.tag, fontSize: 11 }}>{b.min + " min · " + b.titulo}</span>
+              <span key={i} style={{ ...S.tag(C.grafite, C.cinza), fontSize: 11 }}>{b.min + " min · " + b.titulo}</span>
             ))}
           </div>
           {(pauta[iR] || []).length ? (
@@ -7545,7 +7545,7 @@ function Roteiro({ ritual, rodape, children }) {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
         {ritual.blocos.map((b, i) => (
           <button key={i} onClick={() => irPara(i)}
-            style={{ ...S.tag, fontSize: 11, cursor: "pointer", border: "1px solid " + (i === idx ? C.amarelo : C.borda), color: i === idx ? C.amarelo : C.cinza, background: "transparent" }}>
+            style={{ ...S.tag(C.grafite, C.cinza), fontSize: 11, cursor: "pointer", border: "1px solid " + (i === idx ? C.amarelo : C.borda), color: i === idx ? C.amarelo : C.cinza, background: "transparent" }}>
             {(i + 1) + ". " + b.titulo}
           </button>
         ))}
@@ -7764,7 +7764,7 @@ function RespostasDoTime({ user, usuarios, respostas, respostasNoBanco, hojeIso,
           <div key={l.nome} style={{ border: "1px solid " + C.borda, borderRadius: 12, padding: "10px 12px" }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <b style={{ fontSize: 13, color: C.branco }}>{l.nome}</b>
-              {l.eu ? <span style={{ ...S.tag, fontSize: 11 }}>você</span> : null}
+              {l.eu ? <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 11 }}>você</span> : null}
             </div>
             {!l.r || respostaVazia(l.r) ? (
               <div style={{ fontSize: 12, color: C.cinza, marginTop: 6 }}>ainda não escreveu — dá para responder na hora, em voz alta.</div>
@@ -7973,7 +7973,7 @@ function TelaTime({ user, usuarios, acoes, onCriar, onAlternar, acoesNoBanco, sa
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
             {RITUAIS.map((r) => (
               <button key={r.id} onClick={() => setRitualId(r.id)}
-                style={{ ...S.tag, cursor: "pointer", fontSize: 12, background: "transparent", border: "1px solid " + (r.id === ritualId ? C.amarelo : C.borda), color: r.id === ritualId ? C.amarelo : C.cinza }}>
+                style={{ ...S.tag(C.grafite, C.cinza), cursor: "pointer", fontSize: 12, background: "transparent", border: "1px solid " + (r.id === ritualId ? C.amarelo : C.borda), color: r.id === ritualId ? C.amarelo : C.cinza }}>
                 {r.icone + " " + r.nome}
               </button>
             ))}
