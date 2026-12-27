@@ -64,7 +64,8 @@ export { EXPEDIENTE, PREMIO, expedienteDoDia, setFeriadosGlobal, entradaPontual,
   validarAlteracaoSalario, custoVT, dividirVT, dependentesIRRF, prazoESocial, mapCadastro, estaDesligado,
   faltaNoCadastro, resumoESocial, MOTIVOS_DESLIGAMENTO, asoDoColaborador,
   termoREPP, pdfTermoREPP, pacoteContador, pdfPacoteContador, fmtCNPJ,
-  LEI_JORNADA, leiJornadaEm, avisosLeiJornada, divisorHorasDe, CONVENCAO_COLETIVA, convencaoEm, limiteDiarioMinEm };`;
+  LEI_JORNADA, leiJornadaEm, avisosLeiJornada, divisorHorasDe, CONVENCAO_COLETIVA, convencaoEm, limiteDiarioMinEm,
+  calcRescisao, avosFerias, avos13, avisoTabelaVencida, deducaoIRRF };`;
 const entrada = join(dir, "motores.jsx");
 writeFileSync(entrada, src.slice(ini, fim) + exports);
 const saida = join(dir, "motores.mjs");
@@ -1913,6 +1914,52 @@ secao("Sua semana e próximo passo (somente leitura)");
   t("v6 sem movimento continuo novo e reduced-motion estatico",
     !htmlSemana.includes("linear infinite") && !htmlSemana.includes("ease-in-out infinite") &&
     htmlSemana.includes(".pr-cena-dia,.pr-cena-camada,.pr-ponto-card button.pr-hoje-camada{transition:none !important}"));
+}
+
+// ============================================================
+secao("Rescisão (RESCISAO-2712: valores conferidos à mão)");
+{
+  const perto = (a, b) => Math.abs(a - b) < 0.011;
+  const R = (adm, fim, motivo, aviso, op, sal = 3000) => m.calcRescisao({ salario: sal, admissao: adm, dependentes: 0 }, fim, motivo, aviso, op);
+  const p = R("2026-10-04", "2026-12-04", "pedido_demissao", null);
+  t("primeiro ano recebe férias proporcionais (2/12 + 1/3)", p.avosFeriasProp === 2 && perto(p.verbas.feriasProp, 500) && perto(p.verbas.tercoFeriasProp, 166.67));
+  t("13º conta da admissão, não de janeiro (out e nov = 2/12)", p.avosDecimo === 2 && perto(p.verbas.decimoProp, 500), String(p.avosDecimo));
+  t("saldo de 4 dias", perto(p.verbas.saldoSalario, 400));
+  t("prazo de pagamento: 10 dias", p.pagarAte === "2026-12-14");
+  t("dia 31 não paga 31/30", perto(R("2025-01-01", "2026-12-31", "pedido_demissao").verbas.saldoSalario, 3000));
+  t("fevereiro inteiro paga o salário inteiro", perto(R("2025-01-01", "2026-02-28", "pedido_demissao").verbas.saldoSalario, 3000));
+  t("admitido no dia 1º e saiu no fim do mesmo mês: salário inteiro", perto(R("2026-07-01", "2026-07-31", "pedido_demissao").verbas.saldoSalario, 3000));
+  t("14 dias não viram mês; 15 dias viram", m.avosFerias(new Date(2026, 0, 10), new Date(2026, 1, 23)) === 1 && m.avosFerias(new Date(2026, 0, 10), new Date(2026, 1, 24)) === 2);
+  const s = R("2024-03-10", "2026-06-20", "dispensa_sem_justa_causa", "indenizado");
+  t("aviso: 2 anos completos = 36 dias", s.diasAviso === 36 && perto(s.verbas.valorAviso, 3600));
+  t("aviso indenizado empurra o 13º (até 26/07 = 7/12)", s.avosDecimo === 7 && perto(s.verbas.decimoProp, 1750), String(s.avosDecimo));
+  t("aviso indenizado empurra as férias (10/03 a 26/07 = 5/12)", s.avosFeriasProp === 5, String(s.avosFeriasProp));
+  t("multa do FGTS é 40% do FGTS estimado, não 100%", perto(s.verbas.multaFgts, m.r2(s.verbas.fgtsEstimado * 0.4)));
+  t("multa do FGTS fica fora do valor pago na mão", perto(s.totalProventos, m.r2(2000 + 3600 + 1750 + s.verbas.feriasProp + s.verbas.tercoFeriasProp)));
+  t("INSS do 13º é separado do salário", perto(s.verbas.inssRescisao, m.r2(m.calcINSS(2000) + m.calcINSS(1750))));
+  const a = R("2024-03-10", "2026-06-20", "acordo_484a", "indenizado");
+  t("acordo: aviso pela metade e multa de 20%", perto(a.verbas.valorAviso, 1800) && perto(a.verbas.multaFgts, m.r2(a.verbas.fgtsEstimado * 0.2)));
+  const j = R("2024-03-10", "2026-06-20", "dispensa_com_justa_causa", null, { diasFeriasVencidas: 30 });
+  t("justa causa: sem 13º e sem férias proporcionais, mas paga as vencidas + 1/3", j.verbas.decimoProp === 0 && j.verbas.feriasProp === 0 && perto(j.verbas.feriasVencidas, 3000) && perto(j.verbas.tercoFeriasVencidas, 1000));
+  t("férias vencidas não passam dos períodos completos", R("2026-10-04", "2026-12-04", "pedido_demissao", null, { diasFeriasVencidas: 30 }).verbas.feriasVencidas === 0);
+  const d = R("2025-01-01", "2026-12-20", "pedido_demissao", null, { decimoJaPago: 3000 });
+  t("13º já pago no ano é descontado, nunca além do devido", perto(d.verbas.descDecimoPago, 3000) && R("2025-01-01", "2026-06-20", "pedido_demissao", null, { decimoJaPago: 9999 }).verbas.descDecimoPago === 1500);
+  let erro = ""; try { R("2026-10-04", "2026-09-01", "pedido_demissao"); } catch (e) { erro = e.message; }
+  t("desligamento antes da admissão é recusado", /anterior/.test(erro));
+  let erro2 = ""; try { R(null, "2026-09-01", "pedido_demissao"); } catch (e) { erro2 = e.message; }
+  t("sem admissão no cadastro: pede para preencher", /admiss/.test(erro2));
+}
+
+// ============================================================
+secao("Tabelas de imposto: desconto simplificado e virada de ano");
+t("IRRF usa a dedução mais favorável (simplificada 607,20)", Math.abs(m.deducaoIRRF(500, 0) - 607.2) < 0.001 && Math.abs(m.deducaoIRRF(988.09, 1) - 1177.68) < 0.001);
+t("logo acima de 5.000 o imposto começa perto de zero", m.calcIRRF(5000.01, m.calcINSS(5000.01), 0) < 0.02);
+t("dezembro/2026 sem aviso; janeiro/2027 avisa tabela antiga", m.avisoTabelaVencida("2026-12") === null && /2027/.test(m.avisoTabelaVencida("2027-01") || ""));
+{
+  const fonte = readFileSync("ponto-renovar.jsx", "utf8"), pagina = readFileSync("index.html", "utf8");
+  t("ao entrar, a tela comeca do topo", fonte.includes("window.scrollTo(0, 0)"));
+  const cartao = (pagina.match(/\.pr-login-card\{[^}]*\}/) || [""])[0].replace(/\/\*[\s\S]*?\*\//g, "");
+  t("cartao da entrada sem 3D que rouba o clique do Entrar", cartao.length > 20 && !cartao.includes("preserve-3d") && !/\.pr-login-card:focus-within\{transform:persp/.test(pagina));
 }
 
 console.log(`\n${"═".repeat(62)}`);

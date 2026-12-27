@@ -1188,6 +1188,7 @@ const TABELAS_2026 = {
       { ate: Infinity, aliq: 0.275, deduz: 908.73 },
     ],
     porDependente: 189.59,
+    simplificado: 607.20, // desconto simplificado mensal (25% da 1ª faixa): vale quando é melhor que INSS + dependentes
     // Camada da Lei 15.270/2025 sobre o RENDIMENTO TRIBUTÁVEL mensal:
     reforma: { isentoAte: 5000.00, reducaoAte: 7350.00, a: 978.62, b: 0.133145 }, // redução = a − b×rendimento
   },
@@ -1211,9 +1212,17 @@ function calcINSS(base) {
   return r2(total);
 }
 
+// Dedução do mês: a maior entre a legal (INSS + dependentes) e a simplificada. A mais favorável ao colaborador.
+const deducaoIRRF = (inss, dependentes) => Math.max((+inss || 0) + (+dependentes || 0) * TABELAS_2026.irrf.porDependente, TABELAS_2026.irrf.simplificado);
+// As tabelas acima são de 2026. Virou o ano sem trocar a tabela: a tela da folha avisa, em vez de calcular calada.
+const ANO_TABELAS = 2026;
+const avisoTabelaVencida = (comp) => {
+  const ano = +String(comp || "").slice(0, 4);
+  return ano > ANO_TABELAS ? `As tabelas de INSS e imposto de renda do app ainda são de ${ANO_TABELAS}. Antes de fechar a folha de ${ano}, confira os valores com o contador e peça a atualização do app.` : null;
+};
 function calcIRRF(rendimentoTributavel, inss, dependentes) {
   const T = TABELAS_2026.irrf;
-  const base = Math.max(0, rendimentoTributavel - inss - dependentes * T.porDependente);
+  const base = Math.max(0, rendimentoTributavel - deducaoIRRF(inss, dependentes));
   const fx = T.faixas.find(f => base <= f.ate);
   const tradicional = Math.max(0, base * fx.aliq - fx.deduz);
   // Reforma da Renda: isenção total até 5 mil; redução linear até 7.350 (sobre o rendimento tributável)
@@ -1245,46 +1254,86 @@ function diasAvisoPrevio(mesesServico) {
    const anosCompletos = Math.floor(mesesServico / 12);
    return Math.min(90, 30 + anosCompletos * 3);
 }
-function mesesProporcionais(dataInicio, dataFim) {
-   let meses = mesesEntre(dataInicio, dataFim);
-   if (dataFim.getDate() >= 15) meses += 1;
-   return Math.max(0, Math.min(12, meses));
+/* RESCISAO-2712: contas refeitas em 27/12/2026 (testes na secao "Rescisao" do testes.mjs).
+   Avos: cada mes contado da admissao (ferias) ou do calendario (13o) vale 1/12; sobra de 15 dias ou mais conta como mes. */
+const diasEntreInclusivo = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000) + 1;
+function mesesCompletosAte(inicio, fim) { // fim conta como dia trabalhado
+   const depois = new Date(fim.getFullYear(), fim.getMonth(), fim.getDate() + 1);
+   let n = 0;
+   while (addMeses(inicio, n + 1) <= depois) n++;
+   return n;
 }
-function calcRescisao(u, dataDesligStr, motivoKey, avisoTipo) {
+function avosFerias(inicio, fim) {
+   if (fim < inicio) return 0;
+   const n = mesesCompletosAte(inicio, fim);
+   const resto = diasEntreInclusivo(addMeses(inicio, n), fim);
+   return n + (resto >= 15 ? 1 : 0);
+}
+function avos13(inicio, fim) {
+   let n = 0;
+   for (let d = new Date(inicio.getFullYear(), inicio.getMonth(), 1); d <= fim; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+      const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      if (diasEntreInclusivo(d > inicio ? d : inicio, ultimo < fim ? ultimo : fim) >= 15) n++;
+   }
+   return n;
+}
+function calcRescisao(u, dataDesligStr, motivoKey, avisoTipo, { diasFeriasVencidas = 0, decimoJaPago = 0 } = {}) {
    const motivo = MOTIVOS_RESCISAO[motivoKey];
    if (!motivo) throw new Error("Motivo de desligamento invalido.");
    const sal = +u.salario || 0;
-   const dataDeslig = dataLocal(dataDesligStr);
-   const adm = dataLocal(u.admissao);
-   const diaDeslig = dataDeslig.getDate();
-   const saldoSalario = r2((sal / 30) * diaDeslig);
-   const mesesServico = mesesEntre(adm, dataDeslig);
+   const meiaNoite = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+   const dataDeslig = meiaNoite(dataLocal(dataDesligStr));
+   const adm = meiaNoite(dataLocal(u.admissao));
+   if (!u.admissao || isNaN(adm)) throw new Error("Preencha a data de admissão no cadastro antes de calcular a rescisão.");
+   if (dataDeslig < adm) throw new Error("A data de desligamento é anterior à admissão.");
+   // Saldo: mes comercial de 30 dias (dia 31 nao paga a mais; mes inteiro paga o salario inteiro).
+   const iniMes = new Date(dataDeslig.getFullYear(), dataDeslig.getMonth(), 1);
+   const ultimoDia = new Date(dataDeslig.getFullYear(), dataDeslig.getMonth() + 1, 0).getDate();
+   const mesInteiro = adm <= iniMes && dataDeslig.getDate() === ultimoDia;
+   const diasSaldo = mesInteiro ? 30 : Math.min(30, diasEntreInclusivo(adm > iniMes ? adm : iniMes, dataDeslig));
+   const saldoSalario = r2((sal / 30) * diasSaldo);
+   const mesesServico = mesesCompletosAte(adm, dataDeslig);
    const diasAviso = motivo.avisoDevido ? diasAvisoPrevio(mesesServico) : 0;
    const avisoIndenizado = motivo.avisoDevido && avisoTipo === "indenizado";
-   const valorAviso = avisoIndenizado ? r2((sal / 30) * diasAviso) : 0;
-   const mesesAnoCorrente = motivo.direito13Prop ? Math.min(12, dataDeslig.getMonth() + (diaDeslig >= 15 ? 1 : 0)) : 0;
-   const decimoProp = r2((sal / 12) * mesesAnoCorrente);
-   const aq = periodoAquisitivo(u.admissao, dataDesligStr);
-   const mesesPeriodoAtual = motivo.direitoFeriasProp ? mesesProporcionais(aq.inicio, dataDeslig) : 0;
-   const feriasProp = r2((sal / 12) * mesesPeriodoAtual);
+   // Acordo (art. 484-A, I, "a"): o aviso indenizado e pago pela metade.
+   const diasAvisoPagos = avisoIndenizado ? (motivoKey === "acordo_484a" ? diasAviso / 2 : diasAviso) : 0;
+   const valorAviso = r2((sal / 30) * diasAvisoPagos);
+   // Aviso indenizado conta como tempo de servico (CLT art. 487 par.1): empurra o fim do contrato para o 13o e as ferias.
+   const fimProjetado = new Date(dataDeslig.getFullYear(), dataDeslig.getMonth(), dataDeslig.getDate() + Math.floor(diasAvisoPagos));
+   const iniAno = new Date(dataDeslig.getFullYear(), 0, 1);
+   const avosDecimo = motivo.direito13Prop ? avos13(adm > iniAno ? adm : iniAno, fimProjetado) : 0;
+   const decimoProp = r2((sal / 12) * avosDecimo);
+   const descDecimoPago = Math.min(decimoProp, r2(Math.max(0, +decimoJaPago || 0)));
+   const periodosCompletos = Math.floor(mesesServico / 12);
+   const avosFeriasProp = motivo.direitoFeriasProp ? avosFerias(addMeses(adm, periodosCompletos * 12), fimProjetado) : 0;
+   const feriasProp = r2((sal / 12) * avosFeriasProp);
    const tercoFeriasProp = r2(feriasProp / 3);
-   const feriasVencidas = 0, tercoFeriasVencidas = 0;
-   const fgtsEstimado = r2(sal * TABELAS_2026.fgtsPatronal * mesesServico);
-   const multaFgts = r2(fgtsEstimado * (motivo.multaFgts || 0));
-   const baseInssRescisao = r2(saldoSalario + decimoProp);
-   const inssRescisao = calcINSS(baseInssRescisao);
-   const irrfRescisao = calcIRRF(baseInssRescisao, inssRescisao, +u.dependentes || 0);
-   const totalProventos = r2(saldoSalario + valorAviso + decimoProp + feriasProp + tercoFeriasProp + feriasVencidas + tercoFeriasVencidas + multaFgts);
-   const totalDescontos = r2(inssRescisao + irrfRescisao);
+   // Ferias vencidas sao devidas em qualquer motivo, ate na justa causa. Quem informa os dias e o gestor.
+   const diasVencidas = Math.max(0, Math.min(periodosCompletos * 30, +diasFeriasVencidas || 0));
+   const feriasVencidas = r2((sal / 30) * diasVencidas);
+   const tercoFeriasVencidas = r2(feriasVencidas / 3);
+   // FGTS estimado: salarios + 13os do periodo + aviso indenizado. O valor certo e o do extrato.
+   const avosHistoricos = adm < iniAno ? avos13(adm, new Date(dataDeslig.getFullYear() - 1, 11, 31)) : 0;
+   const fgtsEstimado = r2(TABELAS_2026.fgtsPatronal * (sal * (diasEntreInclusivo(adm, dataDeslig) / 365.25) * 12 + (sal / 12) * avosHistoricos + decimoProp + valorAviso));
+   const multaFgts = r2(fgtsEstimado * 0.4 * (motivo.multaFgts || 0));
+   // INSS e imposto do 13o sao separados do salario. Aviso e ferias indenizados nao entram na base.
+   const dep = +u.dependentes || 0;
+   const inssSaldo = calcINSS(saldoSalario), inss13 = calcINSS(decimoProp);
+   const inssRescisao = r2(inssSaldo + inss13);
+   const irrfRescisao = r2(calcIRRF(saldoSalario, inssSaldo, dep) + calcIRRF(decimoProp, inss13, dep));
+   // A multa do FGTS e depositada na conta do FGTS, nao entra no valor pago na mao.
+   const totalProventos = r2(saldoSalario + valorAviso + decimoProp + feriasProp + tercoFeriasProp + feriasVencidas + tercoFeriasVencidas);
+   const totalDescontos = r2(inssRescisao + irrfRescisao + descDecimoPago);
    const liquido = r2(totalProventos - totalDescontos);
    return {
-      motivo: motivoKey, motivoLabel: motivo.label, mesesServico, diasAviso, avisoIndenizado,
-      verbas: { saldoSalario, valorAviso, decimoProp, feriasProp, tercoFeriasProp, feriasVencidas, tercoFeriasVencidas, fgtsEstimado, multaFgts, inssRescisao, irrfRescisao },
-      totalProventos, totalDescontos, liquido,
+      motivo: motivoKey, motivoLabel: motivo.label, mesesServico, diasAviso, avisoIndenizado, avosDecimo, avosFeriasProp, periodosCompletos,
+      pagarAte: dataISO(new Date(dataDeslig.getFullYear(), dataDeslig.getMonth(), dataDeslig.getDate() + 10)), // CLT art. 477 par.6
+      verbas: { saldoSalario, valorAviso, decimoProp, feriasProp, tercoFeriasProp, feriasVencidas, tercoFeriasVencidas, descDecimoPago, fgtsEstimado, multaFgts, inssRescisao, irrfRescisao },
+      totalProventos, totalDescontos, liquido, custoEmpresa: r2(totalProventos - descDecimoPago + multaFgts),
       direitos: { saqueFgts: !!motivo.saqueFgts, saqueFgtsPct: motivo.saqueFgtsPct ?? (motivo.saqueFgts ? 1 : 0), seguroDesemprego: !!motivo.seguroDesemprego },
    };
 }
-const AVISO_RESCISAO = "Calculo de apoio a decisao gerencial (CLT arts. 477/478/487, Lei 12.506/2011, Lei 8.036/90 art. 18 par.1). Ferias vencidas nao gozadas devem ser confirmadas manualmente pelo gestor. Nao substitui o TRCT oficial, a homologacao (quando exigida) nem o calculo definitivo do contador com o extrato real do FGTS.";
+const AVISO_RESCISAO = "Cálculo de apoio à decisão do gestor (CLT arts. 477, 478 e 487, Lei 12.506/2011 e Lei 8.036/90, art. 18, § 1º). Informe as férias vencidas e o 13º já pago no ano. Não calcula o desconto de aviso não cumprido no pedido de demissão. Não substitui o TRCT oficial, a homologação (quando exigida) nem o cálculo definitivo do contador com o extrato real do FGTS.";
 /* --------- custo real da equipe: encargos e provisoes ---------
    O liquido do holerite nao e o que a empresa gasta. Alem do bruto entram FGTS,
    provisao de 13o e de ferias com 1/3 e - fora do Simples - INSS patronal, RAT
@@ -2347,7 +2396,7 @@ function pdfReciboFolha(f, u, compISO) {
   const base = r2(bruto - (+f.faltas || 0) - (+f.atrasos || 0));
   const fgts = r2(base * TABELAS_2026.fgtsPatronal);
   const dep = +u?.dependentes || 0;
-  const baseIrrf = r2(Math.max(0, base - (+f.inss || 0) - dep * TABELAS_2026.irrf.porDependente));
+  const baseIrrf = r2(Math.max(0, base - deducaoIRRF(f.inss, dep)));
   const dias = +u?.salario > 0 ? Math.min(30, Math.max(1, Math.round(bruto / (+u.salario / 30)))) : 30;
   const pct = (v) => (base > 0 ? `${((v / base) * 100).toFixed(2).replace(".", ",")}%` : "");
   const linhas = [
@@ -4830,6 +4879,8 @@ function AppInterno() {
   const [demo, setDemo] = useState(false);
   const [sessao, setSessao] = useState(null); // { token, uid }
   const [user, setUser] = useState(null);
+  // Entrou ou saiu: a tela começa do topo (no celular ela herdava a rolagem do login e abria no meio).
+  useEffect(() => { try { window.scrollTo(0, 0); } catch (e) { /* sem rolagem */ } }, [user?.id]);
   const [usuarios, setUsuarios] = useState([]);
   const [registrosBrutos, setRegistros] = useState([]);
   const [ajustes, setAjustes] = useState([]);
@@ -6476,7 +6527,7 @@ function AppInterno() {
       if (!u) throw new Error("Colaborador nao encontrado.");
       const motivoInfo = MOTIVOS_RESCISAO[dados.motivo];
       const avisoTipo = motivoInfo.avisoDevido ? (dados.avisoTipo === "indenizado" ? "indenizado" : "trabalhado") : null;
-      const calc = calcRescisao(u, dados.dataDeslig, dados.motivo, avisoTipo);
+      const calc = calcRescisao(u, dados.dataDeslig, dados.motivo, avisoTipo, { diasFeriasVencidas: dados.diasFeriasVencidas, decimoJaPago: dados.decimoJaPago });
       const linha = {
          usuario_id: u.id, data_desligamento: dados.dataDeslig, motivo: dados.motivo, aviso_tipo: avisoTipo,
          calculo: calc, total_proventos: calc.totalProventos, total_descontos: calc.totalDescontos, valor_liquido: calc.liquido,
@@ -10934,6 +10985,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
     <div style={{ ...S.card, marginTop: 14 }}>
       <div style={{ ...S.display, fontSize: 15, color: C.cinza }}>💰 Folha de pagamento</div>
       <p style={{ fontSize: 11, color: C.cinza, margin: "6px 0 0" }}>{AVISO_FOLHA}</p>
+      {avisoTabelaVencida(comp) && <div role="alert" style={{ border: "1px solid " + C.amarelo, borderRadius: 12, padding: "10px 12px", marginTop: 10, fontSize: 13, lineHeight: 1.6, color: C.branco }}>{avisoTabelaVencida(comp)}</div>}
       <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
         <input type="month" aria-label="Competência da folha (mês/ano)" style={{ ...S.input, width: 170 }} value={comp} onChange={e => setComp(e.target.value)} />
         <button style={{ ...S.btn, padding: "8px 14px", fontSize: 13, opacity: ocupado ? 0.6 : 1 }} disabled={ocupado} onClick={() => rodar(() => onGerarFolha(compData), n => `Rascunho gerado pra ${n} colaborador(es). Confira e feche quando estiver certo.`)}>{ocupado ? "⏳…" : "Gerar folha (rascunho)"}</button>
@@ -11070,7 +11122,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
   );
 }
 
-function SecaoRescisao({ usuarios, rescisoes, onCriarRescisao, onConfirmarRescisao }) { const h = React.createElement; const nome = (id) => usuarios.find(u => u.id === id)?.nome || id; const [form, setForm] = useState({ userId: "", dataDeslig: "", motivo: "dispensa_sem_justa_causa", avisoTipo: "indenizado" }); const [resultado, setResultado] = useState(null); const [msg, setMsg] = useState(null); const [ocupado, setOcupado] = useState(false); const [confirmando, setConfirmando] = useState(null); const motivoInfo = MOTIVOS_RESCISAO[form.motivo]; const calcular = async () => { if (!form.userId || !form.dataDeslig) { setMsg({ ok: false, txt: "Escolha o colaborador e a data de desligamento." }); return; } setOcupado(true); setMsg(null); try { const novo = await onCriarRescisao(form); setResultado(novo); setMsg({ ok: true, txt: "Cálculo gerado como rascunho." }); } catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e) }); } finally { setOcupado(false); } }; const confirmar = async (id) => { setOcupado(true); try { await onConfirmarRescisao(id); setConfirmando(null); setMsg({ ok: true, txt: "Rescisão confirmada." }); } catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e) }); } finally { setOcupado(false); } }; return h("div", { style: { ...S.card, marginTop: 14 } }, h("div", { style: { ...S.display, fontSize: 15, color: C.cinza } }, "Rescisão — cálculo de verbas (desligamento)"), h("p", { style: { fontSize: 11, color: C.cinza, margin: "6px 0 0" } }, AVISO_RESCISAO), h("div", { style: { display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "center" } }, h("select", { style: { ...S.input, width: 200 }, value: form.userId, onChange: e => setForm({ ...form, userId: e.target.value }) }, h("option", { value: "" }, "Colaborador…"), usuarios.filter(u => u.ativo !== false).map(u => h("option", { key: u.id, value: u.id }, u.nome))), h("input", { type: "date", style: { ...S.input, width: 170 }, value: form.dataDeslig, onChange: e => setForm({ ...form, dataDeslig: e.target.value }) }), h("select", { style: { ...S.input, width: 260 }, value: form.motivo, onChange: e => setForm({ ...form, motivo: e.target.value }) }, Object.entries(MOTIVOS_RESCISAO).map(([k, v]) => h("option", { key: k, value: k }, v.label))), motivoInfo.avisoDevido ? h("select", { style: { ...S.input, width: 160 }, value: form.avisoTipo, onChange: e => setForm({ ...form, avisoTipo: e.target.value }) }, h("option", { value: "indenizado" }, "Aviso indenizado"), h("option", { value: "trabalhado" }, "Aviso trabalhado")) : null, h("button", { style: { ...S.btn, opacity: ocupado ? 0.6 : 1 }, disabled: ocupado, onClick: calcular }, ocupado ? "Calculando…" : "Calcular rescisão")), msg ? h("p", { style: { fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 } }, msg.txt) : null, resultado ? h("div", { style: { background: C.grafite, borderRadius: 10, padding: 14, marginTop: 12 } }, h("div", { style: { ...S.display, fontSize: 14, color: C.branco } }, nome(resultado.userId) + " · " + resultado.motivoLabel + " · desligamento " + fmtData(resultado.dataDeslig)), h("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13, marginTop: 8 } }, h("tbody", null, [["Saldo de salário", resultado.calculo.verbas.saldoSalario], ["Aviso prévio indenizado", resultado.calculo.verbas.valorAviso], ["13º proporcional", resultado.calculo.verbas.decimoProp], ["Férias proporcionais", resultado.calculo.verbas.feriasProp], ["1/3 de férias proporcionais", resultado.calculo.verbas.tercoFeriasProp], ["Multa FGTS", resultado.calculo.verbas.multaFgts], ["INSS", -resultado.calculo.verbas.inssRescisao], ["IRRF", -resultado.calculo.verbas.irrfRescisao]].filter(([, v]) => v !== 0).map(([l, v]) => h("tr", { key: l, style: { borderTop: "1px solid rgba(191,227,227,.18)" } }, h("td", { style: { padding: 6 } }, l), h("td", { style: { padding: 6, textAlign: "right", color: v < 0 ? C.vermelho : C.branco } }, brl(v)))), h("tr", { style: { borderTop: "2px solid rgba(191,227,227,.30)", fontWeight: 700 } }, h("td", { style: { padding: 6 } }, "LÍQUIDO ESTIMADO"), h("td", { style: { padding: 6, textAlign: "right", color: C.verde, fontSize: 16 } }, brl(resultado.liquido))))), h("div", { style: { fontSize: 12, color: C.cinza, marginTop: 8 } }, "FGTS estimado (8% patronal acumulado): " + brl(resultado.calculo.verbas.fgtsEstimado) + " · direito a saque FGTS: " + (resultado.calculo.direitos.saqueFgts ? Math.round(resultado.calculo.direitos.saqueFgtsPct * 100) + "%" : "não") + " · seguro-desemprego: " + (resultado.calculo.direitos.seguroDesemprego ? "sim" : "não")), resultado.status === "rascunho" ? h("button", { style: { ...S.btn, marginTop: 10, padding: "8px 16px", fontSize: 13 }, disabled: ocupado, onClick: () => setConfirmando(resultado.id) }, "Confirmar rescisão e desativar colaborador") : null) : null, confirmando ? h(ModalConfirm, { titulo: "Confirmar rescisão?", texto: "O colaborador será desativado no sistema e a rescisão marcada como confirmada.", rotuloOk: "Confirmar rescisão", ocupado: ocupado, onCancelar: () => setConfirmando(null), onConfirmar: () => confirmar(confirmando) }) : null, rescisoes.length > 0 ? h("div", { style: { marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 } }, h("div", { style: { ...S.display, fontSize: 13, color: C.cinza } }, "Rescisões registradas"), rescisoes.map(r => h("div", { key: r.id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "7px 0", fontSize: 13, gap: 10 } }, h("span", null, nome(r.userId) + " · " + r.motivoLabel + " · desligamento " + fmtData(r.dataDeslig) + " · líquido " + brl(r.liquido)), h(Badge, { st: r.status === "confirmado" ? "aprovado" : "pendente" })))) : null); }/* Exames ocupacionais (NR-7). Duas coisas diferentes numa tela: AGENDAR o que
+function SecaoRescisao({ usuarios, rescisoes, onCriarRescisao, onConfirmarRescisao }) { const h = React.createElement; const nome = (id) => usuarios.find(u => u.id === id)?.nome || id; const [form, setForm] = useState({ userId: "", dataDeslig: "", motivo: "dispensa_sem_justa_causa", avisoTipo: "indenizado", diasFeriasVencidas: "", decimoJaPago: "" }); const [resultado, setResultado] = useState(null); const [msg, setMsg] = useState(null); const [ocupado, setOcupado] = useState(false); const [confirmando, setConfirmando] = useState(null); const motivoInfo = MOTIVOS_RESCISAO[form.motivo]; const calcular = async () => { if (!form.userId || !form.dataDeslig) { setMsg({ ok: false, txt: "Escolha o colaborador e a data de desligamento." }); return; } setOcupado(true); setMsg(null); try { const novo = await onCriarRescisao(form); setResultado(novo); setMsg({ ok: true, txt: "Cálculo gerado como rascunho." }); } catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e) }); } finally { setOcupado(false); } }; const confirmar = async (id) => { setOcupado(true); try { await onConfirmarRescisao(id); setConfirmando(null); setMsg({ ok: true, txt: "Rescisão confirmada." }); } catch (e) { setMsg({ ok: false, txt: mensagemAmigavel(e) }); } finally { setOcupado(false); } }; return h("div", { style: { ...S.card, marginTop: 14 } }, h("div", { style: { ...S.display, fontSize: 15, color: C.cinza } }, "Rescisão — cálculo de verbas (desligamento)"), h("p", { style: { fontSize: 12.5, lineHeight: 1.5, color: C.cinza, margin: "6px 0 0" } }, AVISO_RESCISAO), h("div", { style: { display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "center" } }, h("select", { style: { ...S.input, width: 200 }, value: form.userId, onChange: e => setForm({ ...form, userId: e.target.value }) }, h("option", { value: "" }, "Colaborador…"), usuarios.filter(u => u.ativo !== false).map(u => h("option", { key: u.id, value: u.id }, u.nome))), h("input", { type: "date", style: { ...S.input, width: 170 }, value: form.dataDeslig, onChange: e => setForm({ ...form, dataDeslig: e.target.value }) }), h("select", { style: { ...S.input, width: 260 }, value: form.motivo, onChange: e => setForm({ ...form, motivo: e.target.value }) }, Object.entries(MOTIVOS_RESCISAO).map(([k, v]) => h("option", { key: k, value: k }, v.label))), motivoInfo.avisoDevido ? h("select", { style: { ...S.input, width: 160 }, value: form.avisoTipo, onChange: e => setForm({ ...form, avisoTipo: e.target.value }) }, h("option", { value: "indenizado" }, "Aviso indenizado"), h("option", { value: "trabalhado" }, "Aviso trabalhado")) : null, h("label", { style: { fontSize: 12, color: C.cinza } }, "Férias vencidas não tiradas (dias)", h("input", { type: "number", min: 0, step: 1, inputMode: "numeric", placeholder: "0", style: { ...S.input, width: 170, display: "block", marginTop: 4 }, value: form.diasFeriasVencidas, onChange: e => setForm({ ...form, diasFeriasVencidas: e.target.value }) })), h("label", { style: { fontSize: 12, color: C.cinza } }, "13º já pago neste ano (R$)", h("input", { type: "number", min: 0, step: "0.01", inputMode: "decimal", placeholder: "0,00", style: { ...S.input, width: 170, display: "block", marginTop: 4 }, value: form.decimoJaPago, onChange: e => setForm({ ...form, decimoJaPago: e.target.value }) })), h("button", { style: { ...S.btn, opacity: ocupado ? 0.6 : 1 }, disabled: ocupado, onClick: calcular }, ocupado ? "Calculando…" : "Calcular rescisão")), msg ? h("p", { style: { fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 } }, msg.txt) : null, resultado ? h("div", { style: { background: C.grafite, borderRadius: 10, padding: 14, marginTop: 12 } }, h("div", { style: { ...S.display, fontSize: 14, color: C.branco } }, nome(resultado.userId) + " · " + resultado.motivoLabel + " · desligamento " + fmtData(resultado.dataDeslig)), h("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13, marginTop: 8 } }, h("tbody", null, [["Saldo de salário", resultado.calculo.verbas.saldoSalario], ["Aviso prévio indenizado", resultado.calculo.verbas.valorAviso], ["13º proporcional", resultado.calculo.verbas.decimoProp], ["Férias proporcionais", resultado.calculo.verbas.feriasProp], ["1/3 de férias proporcionais", resultado.calculo.verbas.tercoFeriasProp], ["Férias vencidas", resultado.calculo.verbas.feriasVencidas || 0], ["1/3 de férias vencidas", resultado.calculo.verbas.tercoFeriasVencidas || 0], ["13º já pago no ano", -(resultado.calculo.verbas.descDecimoPago || 0)], ["INSS", -resultado.calculo.verbas.inssRescisao], ["IRRF", -resultado.calculo.verbas.irrfRescisao]].filter(([, v]) => v !== 0).map(([l, v]) => h("tr", { key: l, style: { borderTop: "1px solid rgba(191,227,227,.18)" } }, h("td", { style: { padding: 6 } }, l), h("td", { style: { padding: 6, textAlign: "right", color: v < 0 ? C.vermelho : C.branco } }, brl(v)))), h("tr", { style: { borderTop: "2px solid rgba(191,227,227,.30)", fontWeight: 700 } }, h("td", { style: { padding: 6 } }, "LÍQUIDO ESTIMADO"), h("td", { style: { padding: 6, textAlign: "right", color: C.verde, fontSize: 16 } }, brl(resultado.liquido))))), h("div", { style: { fontSize: 13, color: C.branco, marginTop: 10, lineHeight: 1.6 } }, "Pagar até " + fmtData(resultado.calculo.pagarAte) + (resultado.calculo.verbas.multaFgts > 0 ? " · multa do FGTS a depositar (estimada): " + brl(resultado.calculo.verbas.multaFgts) : "")), resultado.calculo.periodosCompletos > 0 && !(resultado.calculo.verbas.feriasVencidas > 0) ? h("div", { role: "alert", style: { fontSize: 13, color: C.amarelo, marginTop: 6 } }, "Esta pessoa já completou " + resultado.calculo.periodosCompletos + " ano(s) de casa e nenhum dia de férias vencidas foi informado. Confira antes de pagar.") : null, h("div", { style: { fontSize: 12, color: C.cinza, marginTop: 8 } }, "FGTS estimado (8% patronal acumulado): " + brl(resultado.calculo.verbas.fgtsEstimado) + " · direito a saque FGTS: " + (resultado.calculo.direitos.saqueFgts ? Math.round(resultado.calculo.direitos.saqueFgtsPct * 100) + "%" : "não") + " · seguro-desemprego: " + (resultado.calculo.direitos.seguroDesemprego ? "sim" : "não")), resultado.status === "rascunho" ? h("button", { style: { ...S.btn, marginTop: 10, padding: "8px 16px", fontSize: 13 }, disabled: ocupado, onClick: () => setConfirmando(resultado.id) }, "Confirmar rescisão e desativar colaborador") : null) : null, confirmando ? h(ModalConfirm, { titulo: "Confirmar rescisão?", texto: "O colaborador será desativado no sistema e a rescisão marcada como confirmada.", rotuloOk: "Confirmar rescisão", ocupado: ocupado, onCancelar: () => setConfirmando(null), onConfirmar: () => confirmar(confirmando) }) : null, rescisoes.length > 0 ? h("div", { style: { marginTop: 14, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 } }, h("div", { style: { ...S.display, fontSize: 13, color: C.cinza } }, "Rescisões registradas"), rescisoes.map(r => h("div", { key: r.id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "7px 0", fontSize: 13, gap: 10 } }, h("span", null, nome(r.userId) + " · " + r.motivoLabel + " · desligamento " + fmtData(r.dataDeslig) + " · líquido " + brl(r.liquido)), h("span", { style: { flexShrink: 0, whiteSpace: "nowrap" } }, h(Badge, { st: r.status === "confirmado" ? "aprovado" : "pendente" }))))) : null); }/* Exames ocupacionais (NR-7). Duas coisas diferentes numa tela: AGENDAR o que
    ainda vai acontecer (data prevista, sem resultado) e LANCAR o que ja aconteceu
    com o ASO em anexo. O agendado alimenta a Agenda do RH; o realizado zera o prazo. */
 function SecaoExames({ usuarios, exames = [], rescisoes = [], onCriarExame, onAgendar, onConcluir, onAbrir }) {
