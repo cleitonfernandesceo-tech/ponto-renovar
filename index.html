@@ -264,6 +264,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{fo
 }
 /* premium 24/12 noite: escala, foco e movimento contido */
 .pr-semana-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+/* LINHA-ESPREMIDA-2712: no celular o texto ocupa a linha toda e os botoes descem (o nome saia letra por letra). */
+.pr-linha-quebra>:first-child{min-width:0;flex:1 1 240px}
+@media (max-width:420px){.pr-semana-dias{gap:3px}.pr-semana-dias button{padding-left:0 !important;padding-right:0 !important}}
 :root{--ren-menta:#7fd1c0;--ren-teal:#006766}
 body{font-size:15px;line-height:1.5}
 :focus-visible{outline:3px solid #7fd1c0;outline-offset:2px}
@@ -399,7 +402,7 @@ body{font-size:15px;line-height:1.5}
   color:transparent;-webkit-text-stroke:1px rgba(127,209,192,.16);pointer-events:none;
 }
 .pr-cena-dia-topo{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:14px}
-.pr-cena-dia-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7FD1C0}
+.pr-cena-dia-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7FD1C0}
 .pr-cena-dia-titulo{font-family:Oswald,Inter,sans-serif;font-size:clamp(20px,4.5vw,26px);line-height:1.1;font-weight:700;letter-spacing:-.01em;margin-top:3px;text-shadow:0 3px 0 rgba(0,0,0,.5),0 16px 30px rgba(0,0,0,.5)}
 .pr-cena-dia-anel{
   flex:0 0 auto;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
@@ -431,7 +434,7 @@ body{font-size:15px;line-height:1.5}
 .pr-cena-camada-texto b{display:block;font-size:15px;line-height:1.25}
 .pr-cena-camada-texto small{display:block;color:rgba(232,244,244,.76);font-size:12px;line-height:1.4;margin-top:1px}
 .pr-cena-camada-selo{
-  flex:0 0 auto;font-size:10.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;
+  flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;
   padding:6px 8px;border-radius:999px;border:1px solid rgba(127,209,192,.45);color:#BDEBE2;
 }
 .estado-atual .pr-cena-camada-selo{background:#FF5A1F;border-color:#FF5A1F;color:#1A0E06}
@@ -471,7 +474,7 @@ body{font-size:15px;line-height:1.5}
   .pr-cena-dia-anel span{width:48px;height:48px}
   .pr-cena-camada{min-height:56px;padding:8px 10px;gap:9px}
   .pr-cena-camada-numero{font-size:21px}
-  .pr-cena-camada-selo{font-size:9.5px;padding:5px 7px}
+  .pr-cena-camada-selo{font-size:11px;padding:5px 7px}
 }
 @media (prefers-reduced-motion:reduce){
   .pr-cena-dia-anel,.pr-cena-camada,.pr-sucesso{animation:none !important}
@@ -707,7 +710,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 .pr-hoje-camada-numero{font-family:Oswald,Inter,sans-serif;font-size:17px;font-weight:700;line-height:1;color:#7FD1C0}
 .pr-hoje-camada.estado-atual .pr-hoje-camada-numero{color:#FFB38A}
 .pr-hoje-camada-nome{font-size:12.5px;font-weight:700;line-height:1.2}
-.pr-hoje-camada-selo{font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#BDEBE2}
+.pr-hoje-camada-selo{font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#BDEBE2}
 .pr-hoje-camada.estado-feito .pr-hoje-camada-selo{color:#35C26E}
 /* Sucesso: pacote fecha com selo sobre o comprovante (registro ja gravado) */
 .pr-pacote-sucesso{position:relative;height:58px;margin-top:12px;border-radius:14px;overflow:hidden;
@@ -751,7 +754,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 .pr-hub-card:active::after,.pr-abrir-conteudo:active::after{animation:prFioLuz .55s ease-out 1}
 .pr-mobile-mais button:active,.pr-mobile-mais .pr-abrir-conteudo:active{transform:translateY(2px) scale(.985)}
 .pr-abrir-conteudo{position:relative;overflow:hidden;padding-right:96px}
-.pr-abrir-conteudo-selo{position:absolute;top:8px;right:10px;font-size:9.5px;font-weight:900;letter-spacing:.08em;
+.pr-abrir-conteudo-selo{position:absolute;top:8px;right:10px;font-size:11px;font-weight:900;letter-spacing:.08em;
   text-transform:uppercase;color:#BDEBE2;border:1px solid rgba(127,209,192,.5);border-radius:999px;padding:3px 7px}
 /* Menu desktop: profundidade no toque/hover sem esconder nada */
 .sidebar .menu button{transition:transform .25s cubic-bezier(.2,1.3,.3,1),background .2s ease,border-color .2s ease}
@@ -842,7 +845,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 .pr-login-relogio-segundo{position:absolute;bottom:50%;left:calc(50% - .75px);width:1.5px;height:42%;
   border-radius:999px;background:#FF5A1F;transform-origin:50% 100%}
 /* Semana: selo com simbolo do estado real, nunca circulo vazio de loading */
-.pr-semana-dia-selo{font-size:10.5px}
+.pr-semana-dia-selo{font-size:11px}
 /* ---------- Gavetas anti-poluicao ---------- */
 .pr-gaveta-botao{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
   padding:12px 16px;border-radius:16px;cursor:pointer;text-align:left;color:#E8F4F4;font:inherit;
@@ -11906,7 +11909,7 @@ function AppInterno() {
           .topo-status span { font-size: 11px !important; white-space: nowrap; }
           .perfil { grid-area: perfil; margin-top: 0 !important; border-top: none !important; padding-top: 0 !important; display: flex; align-items: center; gap: 8px; }
           .perfil > div:first-child > div:last-child { display: none; }
-          .perfil > div:first-child > div:first-child { width: 32px !important; height: 32px !important; font-size: 12px; }
+          .perfil > div:first-child > div:first-child { width: 44px !important; height: 44px !important; font-size: 14px; }
           .perfil > button { width: auto !important; min-height: 44px !important; padding: 0 12px !important; font-size: 12px !important; }
           /* o menu vira uma fita de atalhos que rola de lado, em vez de ocupar a tela toda */
           .sidebar .menu {
@@ -12051,7 +12054,7 @@ function AppInterno() {
   }, (i === 0 || i === 4) && /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
     style: {
-      fontSize: 10.5,
+      fontSize: 11,
       fontWeight: 800,
       letterSpacing: "0.12em",
       textTransform: "uppercase",
@@ -12083,7 +12086,7 @@ function AppInterno() {
   }, /*#__PURE__*/React.createElement(AvatarFoto, {
     pessoa: user,
     token: sessao?.token,
-    tamanho: 36
+    tamanho: 44
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
@@ -14551,7 +14554,7 @@ function CartaoSuaSemana({
     }, /*#__PURE__*/React.createElement("span", {
       style: {
         display: "block",
-        fontSize: 10.5,
+        fontSize: 11,
         fontWeight: 700,
         lineHeight: 1.15,
         color: d.ehHoje ? C.menta : C.cinza
@@ -14559,7 +14562,7 @@ function CartaoSuaSemana({
     }, nomeDia[iDia], d.ehHoje ? /*#__PURE__*/React.createElement("span", {
       style: {
         display: "block",
-        fontSize: 9.5
+        fontSize: 11
       }
     }, "hoje") : null), /*#__PURE__*/React.createElement("span", {
       style: {
@@ -14578,7 +14581,8 @@ function CartaoSuaSemana({
     }, simboloDiaSemana(d)), /*#__PURE__*/React.createElement("span", {
       style: {
         display: "block",
-        fontSize: 10,
+        fontSize: 11,
+        letterSpacing: "-.03em",
         color: C.cinza,
         marginTop: 3,
         lineHeight: 1.15
@@ -22001,8 +22005,10 @@ function SecaoEquipe({
     },
     onClick: () => setEditando(null)
   }, "Cancelar")) : /*#__PURE__*/React.createElement("div", {
+    className: "pr-linha-quebra",
     style: {
       display: "flex",
+      flexWrap: "wrap",
       justifyContent: "space-between",
       alignItems: "center",
       gap: 10
@@ -22010,6 +22016,7 @@ function SecaoEquipe({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 14,
+      minWidth: 0,
       opacity: u.ativo === false ? 0.45 : 1,
       display: "flex",
       alignItems: "center",
@@ -22018,7 +22025,7 @@ function SecaoEquipe({
   }, /*#__PURE__*/React.createElement(AvatarFoto, {
     pessoa: u,
     token: token,
-    tamanho: 36
+    tamanho: 44
   }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, u.nome), " ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: C.cinza,
@@ -22027,9 +22034,9 @@ function SecaoEquipe({
   }, "\xB7 ", u.email, u.cargo ? ` · ${u.cargo}` : "", " \xB7 ", u.papel === "gestor" ? "Gestor" : "Colaborador", " \xB7 admiss\xE3o ", fmtData((u.admissao || "").slice(0, 10)) || "—"))), /*#__PURE__*/React.createElement("span", {
     style: {
       display: "flex",
+      flexWrap: "wrap",
       gap: 8,
-      alignItems: "center",
-      flexShrink: 0
+      alignItems: "center"
     }
   }, estaDesligado(u, cadDe(u.id)) ? /*#__PURE__*/React.createElement("span", {
     style: S.tag(C.vermelho, C.preto)
@@ -22153,7 +22160,7 @@ function SecaoEquipe({
   }), /*#__PURE__*/React.createElement("input", {
     style: {
       ...S.input,
-      width: 170
+      width: 230
     },
     placeholder: "WhatsApp (31) 99999-9999",
     value: form.telefone,
@@ -22763,7 +22770,7 @@ function SecaoFolha({
     title: `Assinado em ${fmtDataHora(f.assinadoEm)}${f.assinaturaSha256 ? ` · SHA-256: ${f.assinaturaSha256}` : ""}`
   }, "\u2713 Assinado"), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 10,
+      fontSize: 11,
       color: C.cinza,
       marginTop: 2
     }
@@ -22772,7 +22779,7 @@ function SecaoFolha({
     target: "_blank",
     rel: "noopener noreferrer",
     style: {
-      fontSize: 10,
+      fontSize: 11,
       color: C.azul,
       textDecoration: "underline",
       display: "block"
@@ -23107,7 +23114,7 @@ function SecaoRescisao({
   }, v.label))), motivoInfo.avisoDevido ? h("select", {
     style: {
       ...S.input,
-      width: 160
+      width: 200
     },
     value: form.avisoTipo,
     onChange: e => setForm({
@@ -27867,8 +27874,10 @@ function SecaoLocais({
     }
   }, locais.filter(l => l.ativo).length === 0 ? "Sem nenhum local ativo, as batidas ficam liberadas sem verificação de raio. " : "", "Cadastre estando dentro do local \u2014 50 m cobre a maioria dos casos urbanos."), locais.length > 0 && locais.map(l => /*#__PURE__*/React.createElement("div", {
     key: l.id,
+    className: "pr-linha-quebra",
     style: {
       display: "flex",
+      flexWrap: "wrap",
       justifyContent: "space-between",
       alignItems: "center",
       borderTop: "1px solid rgba(191,227,227,.18)",
@@ -28565,8 +28574,10 @@ function TelaGestor({
     }
   }, "Nada por aqui.") : lista.map(item => /*#__PURE__*/React.createElement("div", {
     key: item.id,
+    className: "pr-linha-quebra",
     style: {
       display: "flex",
+      flexWrap: "wrap",
       justifyContent: "space-between",
       alignItems: "center",
       borderTop: "1px solid rgba(191,227,227,.18)",
@@ -28731,7 +28742,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.12.27-5';
+window.__APP_VERSAO = '2026.12.27-8';
 (function () {
   var instalado = false;
   try {
