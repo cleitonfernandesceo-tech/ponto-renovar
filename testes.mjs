@@ -279,6 +279,13 @@ t('versão do sw.js e do index.html combinam (senão o cache velho gruda)',
   !!vSw && vSw === vHtml, (vSw || '?') + ' / ' + (vHtml || '?'));
 
 // ==============================================================
+// P1 (auditoria 28/12): React do unpkg com versao exata e conferencia do arquivo
+const tagsReact = htmlPub.match(/<script[^>]+src="https:\/\/unpkg\.com\/[^"]+"[^>]*>/g) || [];
+t('React vem em versao exata, com integrity e crossorigin',
+  tagsReact.length === 2 && tagsReact.every((g) => /@\d+\.\d+\.\d+\//.test(g) && /integrity="sha384-[A-Za-z0-9+\/=]{64}"/.test(g) && g.includes('crossorigin="anonymous"')));
+t('o service worker guarda os mesmos arquivos de React da pagina',
+  tagsReact.length === 2 && tagsReact.every((g) => swTxt.includes(g.match(/src="([^"]+)"/)[1])));
+
 secao('Velocidade e acabamento visual');
 t('o service worker abre o app com o casco guardado (nao espera a rede)',
   swTxt.includes('async function cascoPrimeiro') && swTxt.includes('ev.respondWith(cascoPrimeiro(req))'));
