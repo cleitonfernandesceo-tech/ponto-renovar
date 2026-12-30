@@ -7494,7 +7494,7 @@ const C = {
   azul: "#4C9AFF",
   dourado: "#F5C36B",
   borda: "#22332C",
-  bordaForte: "#4A7D74",
+  bordaForte: "#40757a",
   vidro: "rgba(255,255,255,0.04)",
   sombra: "0 10px 28px rgba(0,0,0,0.30)",
   sombraForte: "0 18px 44px rgba(0,0,0,0.45)",
@@ -11835,7 +11835,7 @@ function AppInterno() {
           .topo-status span { font-size: 11px !important; white-space: nowrap; }
           .perfil { grid-area: perfil; margin-top: 0 !important; border-top: none !important; padding-top: 0 !important; display: flex; align-items: center; gap: 8px; }
           .perfil > div:first-child > div:last-child { display: none; }
-          .perfil > div:first-child > div:first-child { width: 32px !important; height: 32px !important; font-size: 12px; }
+          .perfil > div:first-child > div:first-child { width: 44px !important; height: 44px !important; font-size: 14px; }
           .perfil > button { width: auto !important; min-height: 44px !important; padding: 0 12px !important; font-size: 12px !important; }
           /* o menu vira uma fita de atalhos que rola de lado, em vez de ocupar a tela toda */
           .sidebar .menu {
@@ -12012,7 +12012,7 @@ function AppInterno() {
   }, /*#__PURE__*/React.createElement(AvatarFoto, {
     pessoa: user,
     token: sessao?.token,
-    tamanho: 36
+    tamanho: 44
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
@@ -14878,7 +14878,7 @@ function TelaPonto({
       ...S.btn,
       display: "block",
       width: "100%",
-      maxWidth: 460,
+      maxWidth: 420,
       minHeight: 64,
       margin: "16px auto 0",
       fontSize: 20,
@@ -21947,7 +21947,7 @@ function SecaoEquipe({
   }, /*#__PURE__*/React.createElement(AvatarFoto, {
     pessoa: u,
     token: token,
-    tamanho: 36
+    tamanho: 44
   }), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, u.nome), " ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: C.cinza,
@@ -28583,7 +28583,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.12.25-14';
+window.__APP_VERSAO = '2026.12.30-1';
 (function () {
   var instalado = false;
   try {
