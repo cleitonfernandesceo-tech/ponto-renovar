@@ -4186,7 +4186,7 @@ function MedidorPremio({ m }) {
       <div style={{ background: "#0f2f33", borderRadius: 999, height: 10, marginTop: 6, overflow: "hidden" }}>
         <div style={{ width: `${pct * 100}%`, background: cor, height: "100%", transition: "width .4s" }} />
       </div>
-      <div style={{ fontSize: 11, color: m.estourou ? C.vermelho : C.cinza, marginTop: 4 }}>
+      <div style={{ fontSize: 12, color: m.estourou ? C.vermelho : C.cinza, marginTop: 4 }}>
         {m.estourou ? `⛔ Limite ultrapassado — ${m.regraTexto}` : pct >= 0.7 ? `⚠️ Atenção: você está a ${m.limite - m.valor}${m.unidade || ""} do limite (${m.regraTexto})` : `Regra: ${m.regraTexto}`}
       </div>
     </div>
@@ -4587,9 +4587,9 @@ const S = {
   app: { minHeight: "100vh", isolation: "isolate", background: "radial-gradient(1100px 520px at 50% -8%, rgba(0,103,102,0.34), transparent 60%), radial-gradient(900px 460px at 92% 4%, rgba(246,241,233,0.055), transparent 62%), radial-gradient(820px 520px at 4% 96%, rgba(0,103,102,0.20), transparent 64%), linear-gradient(180deg, #12211C, " + C.preto + " 58%, #0B100F), " + C.preto, color: C.branco, fontFamily: "-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif" },
   display: { fontFamily: "'Oswald','Arial Narrow',-apple-system,'Segoe UI',system-ui,sans-serif", textTransform: "uppercase", letterSpacing: "0.02em", fontWeight: 700 },
   card: { borderRadius: 20, background: "linear-gradient(180deg, rgba(246,241,233,0.070), rgba(246,241,233,0.014) 44%, rgba(0,0,0,0.14)), " + C.carvao, border: "1px solid " + C.borda, padding: 20, boxShadow: C.sombra3d },
-  btn: { background: "linear-gradient(180deg, #FFFDF8, #F6F1E9 55%, #E7DCC8)", color: "#0B100F", fontWeight: 800, border: "1px solid rgba(0,103,102,0.45)", borderRadius: 14, padding: "12px 20px", cursor: "pointer", fontSize: 15, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 #E85D1F, 0 10px 24px -8px rgba(0,0,0,0.55), 0 18px 36px -16px rgba(0,103,102,0.55)" },
+  btn: { background: "linear-gradient(180deg, #FFFDF8, #F6F1E9 55%, #E7DCC8)", color: "#0B100F", fontWeight: 800, border: "1px solid rgba(0,103,102,0.45)", borderRadius: 14, padding: "12px 20px", cursor: "pointer", fontSize: 15, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 #E85D1F, 0 10px 24px -8px rgba(2,12,11,0.55), 0 18px 36px -16px rgba(0,103,102,0.55)" },
   btnGhost: { background: "linear-gradient(180deg, " + C.vidroForte + ", rgba(255,255,255,0.015))", color: C.branco, border: "1px solid " + C.bordaForte, borderRadius: 14, padding: "10px 16px", cursor: "pointer", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07), 0 8px 18px -10px rgba(0,0,0,0.60)" },
-  input: { background: C.grafite, border: "1px solid " + C.bordaForte, borderRadius: 14, padding: "12px 14px", color: C.branco, width: "100%", fontSize: 15, boxShadow: "inset 0 2px 6px rgba(0,0,0,0.28)" },
+  input: { background: C.grafite, border: "1px solid " + C.bordaForte, borderRadius: 14, padding: "12px 14px", color: C.branco, width: "100%", fontSize: 15, boxShadow: "inset 0 2px 6px rgba(2,12,11,0.28)" },
   tag: (bg, fg) => ({ background: bg, color: fg || "#111", borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 700, letterSpacing: "0.03em", display: "inline-block" }),
   /* Cartao de destaque: mais alto que um card comum. */
   heroi: { position: "relative", overflow: "hidden", borderRadius: 22, padding: 28, background: "radial-gradient(90% 120% at 88% 0%, rgba(246,241,233,0.07), transparent 55%), linear-gradient(180deg, rgba(0,103,102,0.20), rgba(246,241,233,0.012) 46%, rgba(0,0,0,0.16)), " + C.carvao, border: "1px solid " + C.bordaForte, boxShadow: C.sombra3dForte },
@@ -4621,7 +4621,7 @@ function AvatarFoto({ pessoa, token, tamanho }) {
   }, [path, token, fotoUrl]);
   const base = { width: t, height: t, borderRadius: "50%", background: C.grafite, color: C.branco, border: "1px solid " + C.bordaForte, boxSizing: "border-box",
     display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800,
-    fontSize: Math.max(11, Math.round(t * 0.38)), flexShrink: 0, overflow: "hidden" };
+    fontSize: Math.max(12, Math.round(t * 0.38)), flexShrink: 0, overflow: "hidden" };
   if (url && !falhou) return React.createElement("img", { src: url, alt: "Foto de " + ((pessoa && pessoa.nome) || "colaborador"),
     width: t, height: t, onError: () => setFalhou(true), style: { ...base, objectFit: "cover" } });
   return React.createElement("div", { style: base, "aria-hidden": "true" }, (pessoa && pessoa.avatar) || "?");
@@ -4746,7 +4746,7 @@ function BiometriaCheck({ credenciais, onAprovado, onSemVerificacao, onIrConfigu
             Registrar ponto sem verificação
           </button>
         </div>
-        <p style={{ fontSize: 11.5, color: C.cinza, marginTop: 10, lineHeight: 1.5 }}>
+        <p style={{ fontSize: 12, color: C.cinza, marginTop: 10, lineHeight: 1.5 }}>
           A batida sem verificação <b>é registrada normalmente</b> (sua jornada não fica prejudicada), mas fica <b>sinalizada pro gestor</b> no espelho e na trilha de auditoria como "sem verificação biométrica".
         </p>
       </div>
@@ -4757,7 +4757,7 @@ function BiometriaCheck({ credenciais, onAprovado, onSemVerificacao, onIrConfigu
     <div role="group" aria-label="Verificação de identidade" style={{ marginTop: 16, textAlign: "center" }}>
       <div style={{ fontSize: 46 }} aria-hidden="true">🔒</div>
       <p style={{ fontSize: 14, color: C.branco, marginTop: 6 }}>Confirme sua identidade com <b>Face ID / digital do seu aparelho</b></p>
-      <p style={{ fontSize: 11.5, color: C.cinza, marginTop: 4, lineHeight: 1.5 }}>A checagem acontece no próprio celular — a empresa não recebe nem guarda sua face ou digital. {demo ? "(modo demonstração: sem validação no servidor)" : "A assinatura é validada no servidor antes do ponto ser gravado."}</p>
+      <p style={{ fontSize: 12, color: C.cinza, marginTop: 4, lineHeight: 1.5 }}>A checagem acontece no próprio celular — a empresa não recebe nem guarda sua face ou digital. {demo ? "(modo demonstração: sem validação no servidor)" : "A assinatura é validada no servidor antes do ponto ser gravado."}</p>
       <button aria-label="Confirmar identidade com a biometria do aparelho e registrar o ponto" style={{ ...S.btn, marginTop: 14, fontSize: 16, padding: "14px 28px", opacity: estado === "verificando" ? 0.6 : 1 }} disabled={estado === "verificando"} onClick={verificar}>
         {estado === "verificando" ? "⏳ Aguardando biometria…" : "Verificar e registrar ponto"}
       </button>
@@ -4768,7 +4768,7 @@ function BiometriaCheck({ credenciais, onAprovado, onSemVerificacao, onIrConfigu
             <button style={{ ...S.btnGhost, padding: "8px 14px", fontSize: 12 }} onClick={verificar}>Tentar de novo</button>
             <button style={{ ...S.btnGhost, padding: "8px 14px", fontSize: 12 }} onClick={() => onSemVerificacao(motivo)}>Registrar sem verificação</button>
           </div>
-          <p style={{ fontSize: 11, color: C.cinza, marginTop: 8 }}>Registrar sem verificação não bloqueia sua jornada, mas fica sinalizado pro gestor.</p>
+          <p style={{ fontSize: 12, color: C.cinza, marginTop: 8 }}>Registrar sem verificação não bloqueia sua jornada, mas fica sinalizado pro gestor.</p>
         </div>
       )}
     </div>
@@ -4857,7 +4857,7 @@ class RedeDeSeguranca extends React.Component {
             <button style={{ ...S.btn }} onClick={() => { try { window.location.reload(); } catch (e) {} }}>Recarregar o app</button>
             <button style={{ ...S.btnGhost, fontSize: 12.5 }} onClick={this.copiar}>Copiar detalhes</button>
           </div>
-          <p style={{ fontSize: 11, color: C.cinza, margin: "12px 0 0", lineHeight: 1.5, wordBreak: "break-word" }}>
+          <p style={{ fontSize: 12, color: C.cinza, margin: "12px 0 0", lineHeight: 1.5, wordBreak: "break-word" }}>
             [ref: {descreveErro(this.state.erro)}]
           </p>
         </div>
@@ -6956,7 +6956,7 @@ function AppInterno() {
           .topo-logo span { margin-left: 4px; }
           .topo-empresa { display: none !important; }
           .topo-status { grid-area: status; margin-top: 0 !important; overflow: hidden; text-align: center; }
-          .topo-status span { font-size: 11px !important; white-space: nowrap; }
+          .topo-status span { font-size: 12px !important; white-space: nowrap; }
           .perfil { grid-area: perfil; margin-top: 0 !important; border-top: none !important; padding-top: 0 !important; display: flex; align-items: center; gap: 8px; }
           .perfil > div:first-child > div:last-child { display: none; }
           .perfil > div:first-child > div:first-child { width: 44px !important; height: 44px !important; font-size: 14px; }
@@ -7022,7 +7022,7 @@ function AppInterno() {
       <div className="layout" style={{ display: "flex", minHeight: "100vh" }}>
         <aside className="no-print sidebar" style={{ width: 230, background: C.carvao, borderRight: "1px solid rgba(191,227,227,.18)", padding: 18, flexShrink: 0 }}>
           <div className="topo-logo" style={{ ...S.display, fontSize: 22, color: C.branco, lineHeight: 1 }}>PONTO<br /><span style={{ color: C.menta }}>RENOVAR</span></div>
-          <div className="topo-empresa" style={{ fontSize: 11, color: C.cinza, marginTop: 6 }}>{EMPRESA.nome}</div>
+          <div className="topo-empresa" style={{ fontSize: 12, color: C.cinza, marginTop: 6 }}>{EMPRESA.nome}</div>
           <div className="topo-status" style={{ marginTop: 8 }}>
             {demo
               ? <span style={S.tag(C.grafite, C.cinza)}>modo de demonstração</span>
@@ -7036,7 +7036,7 @@ function AppInterno() {
             <button aria-expanded={maisAberto || emMais} onClick={() => setMaisAberto((v) => !v)} style={{ ...S.btnGhost, textAlign: "left", background: "transparent", borderColor: "#2f5558", color: C.cinza }}>{(maisAberto || emMais) ? "▾ Mais" : "▸ Mais"}</button>
             {(maisAberto || emMais) && MAIS_TELAS.map(([k, label], i) => (
               <span key={k} style={{ display: "contents" }}>
-                {(i === 0 || i === 4) && <span aria-hidden="true" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza, padding: "8px 4px 0" }}>{i === 0 ? "Meu ponto" : "Ajuda"}</span>}
+                {(i === 0 || i === 4) && <span aria-hidden="true" style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza, padding: "8px 4px 0" }}>{i === 0 ? "Meu ponto" : "Ajuda"}</span>}
                 <button onClick={() => setTela(k)} style={{ ...S.btnGhost, textAlign: "left", fontSize: 13, background: tela === k ? C.grafite : "transparent", borderColor: tela === k ? C.bordaForte : "#2f5558" }}>{label}</button>
               </span>
             ))}
@@ -7046,11 +7046,11 @@ function AppInterno() {
               <AvatarFoto pessoa={user} token={sessao?.token} tamanho={44} />
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700 }}>{user.nome}</div>
-                <div style={{ fontSize: 11, color: C.cinza }}>{user.papel === "gestor" ? "Gestor" : "Colaborador"}{user.matricula ? ` · ${user.matricula}` : ""}</div>
+                <div style={{ fontSize: 12, color: C.cinza }}>{user.papel === "gestor" ? "Gestor" : "Colaborador"}{user.matricula ? ` · ${user.matricula}` : ""}</div>
               </div>
             </div>
             <button style={{ ...S.btnGhost, marginTop: 12, width: "100%", fontSize: 13 }} aria-label="Sair da conta" onClick={sair}>Sair</button>
-            <div className="rodape-empresa" style={{ marginTop: 14, fontSize: 11, color: C.cinza, lineHeight: 1.6, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
+            <div className="rodape-empresa" style={{ marginTop: 14, fontSize: 12, color: C.cinza, lineHeight: 1.6, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
               <b style={{ color: C.branco }}>{EMPRESA.nome}</b><br />
               CNPJ {EMPRESA.cnpj}<br />
               {EMPRESA.endereco}<br />
@@ -7286,7 +7286,7 @@ function TelaConvite({ token, onConcluir, onVoltar }) {
     <div className="pr-login" style={{ ...S.app, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
       <main className="pr-login-card" style={{ ...S.card, width: 460, maxWidth: "100%", boxSizing: "border-box", padding: "clamp(24px, 6vw, 40px)", borderRadius: 24 }}>
         <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 999, background: C.amarelo, marginBottom: 18 }} />
-        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
+        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
         <h1 className="pr-login-titulo" style={{ ...S.display, fontSize: "clamp(30px, 9vw, 40px)", color: C.branco, lineHeight: 1.02, margin: "8px 0 0" }}>PONTO <span style={{ color: C.menta }}>RENOVAR</span></h1>
         <p style={{ fontSize: 14, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>Convite para criar sua conta.</p>
         {carregando && <p role="status" style={{ color: C.cinza, marginTop: 24, fontSize: 14 }}>Verificando convite…</p>}
@@ -7378,7 +7378,7 @@ function Login({ onSupabase, onDemo, onReset }) {
         <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 999, background: C.amarelo, marginBottom: 18 }} />
         <div className="pr-login-topo">
           <div className="pr-login-topo-texto">
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.cinza }}>Renovar Tech · Jornada</div>
             <h1 style={{ ...S.display, fontSize: "clamp(30px, 9vw, 40px)", color: C.branco, lineHeight: 1.02, margin: "8px 0 0" }}>PONTO <span style={{ color: C.menta }}>RENOVAR</span></h1>
             <p style={{ fontSize: 14, color: C.cinza, margin: "10px 0 0", lineHeight: 1.55 }}>Entre para bater seu ponto e ver seus horários.</p>
           </div>
@@ -7555,7 +7555,7 @@ function CartaoBemEstar({ userId }) {
         <div style={{ ...S.display, fontSize: 14, color: C.agua }}>💧 Hidratação de hoje</div>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }} title="Meta de copos por dia">
           <button style={{ ...S.btnGhost, width: 44, minHeight: 44, padding: 0, fontSize: 16, lineHeight: 1 }} aria-label="Diminuir a meta de copos" onClick={() => setMeta(aguaGravarMeta(userId, meta - 1))}>−</button>
-          <span style={{ fontSize: 11, color: C.cinza, minWidth: 62, textAlign: "center" }}>meta {meta} copos</span>
+          <span style={{ fontSize: 12, color: C.cinza, minWidth: 62, textAlign: "center" }}>meta {meta} copos</span>
           <button style={{ ...S.btnGhost, width: 44, minHeight: 44, padding: 0, fontSize: 16, lineHeight: 1 }} aria-label="Aumentar a meta de copos" onClick={() => setMeta(aguaGravarMeta(userId, meta + 1))}>+</button>
         </div>
       </div>
@@ -7568,7 +7568,7 @@ function CartaoBemEstar({ userId }) {
               boxShadow: i < copos ? "inset 0 1px 0 rgba(255,255,255,0.55), 0 8px 16px -8px rgba(56,189,248,0.85)" : "inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -2px 6px rgba(0,0,0,0.35)" }} />
         ))}
       </div>
-      <div style={{ textAlign: "right", fontSize: 11, color: atrasado ? C.agua : C.cinza, marginTop: 12 }}>{copos * AGUA_COPO_ML} / {meta * AGUA_COPO_ML} ml</div>
+      <div style={{ textAlign: "right", fontSize: 12, color: atrasado ? C.agua : C.cinza, marginTop: 12 }}>{copos * AGUA_COPO_ML} / {meta * AGUA_COPO_ML} ml</div>
       <div style={{ background: "rgba(255,255,255,0.06)", borderRadius: 999, height: 7, marginTop: 6, overflow: "hidden", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.55)" }}>
         <div style={{ width: pct + "%", height: "100%", borderRadius: 999, background: "linear-gradient(90deg, #0EA5E9, " + C.agua + ")", boxShadow: "0 0 14px rgba(56,189,248,0.65)" }} />
       </div>
@@ -7615,7 +7615,7 @@ function CartaoDespedida({ usuarios = [], rescisoes = [] }) {
           </div>
         );
       })}
-      {copiado === "erro" && <p style={{ fontSize: 11.5, color: C.vermelho, margin: "8px 0 0" }}>Não foi possível copiar neste navegador — selecione o texto na mão.</p>}
+      {copiado === "erro" && <p style={{ fontSize: 12, color: C.vermelho, margin: "8px 0 0" }}>Não foi possível copiar neste navegador — selecione o texto na mão.</p>}
     </div>
   );
 }
@@ -8039,7 +8039,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
     <section data-sua-semana className="pr-semana-cena-card" style={{ ...S.card, padding: 14 }} aria-label="Sua semana">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Toque num dia para ver os horários</div>
+          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Toque num dia para ver os horários</div>
           <div style={{ ...S.display, fontSize: 18, color: C.branco, marginTop: 2 }}>Sua semana</div>
         </div>
         <div style={{ fontSize: 12.5, color: semana.alertas ? C.vermelho : C.cinza, fontWeight: 700 }}>
@@ -8057,10 +8057,10 @@ function CartaoSuaSemana({ user, registros, faltas }) {
                 background: ativo ? C.grafite : "rgba(255,255,255,0.025)",
                 border: "1px solid " + (ativo ? C.bordaForte : C.borda),
                 boxShadow: ativo ? C.luzTopo : "none", color: C.branco }}>
-              <span style={{ display: "block", fontSize: 11, fontWeight: 700, lineHeight: 1.15, color: d.ehHoje ? C.menta : C.cinza }}>{nomeDia[iDia]}{d.ehHoje ? <span style={{ display: "block", fontSize: 11 }}>hoje</span> : null}</span>
+              <span style={{ display: "block", fontSize: 12, fontWeight: 700, lineHeight: 1.15, color: d.ehHoje ? C.menta : C.cinza }}>{nomeDia[iDia]}{d.ehHoje ? <span style={{ display: "block", fontSize: 12 }}>hoje</span> : null}</span>
               <span style={{ display: "block", ...S.display, fontSize: 18, lineHeight: 1.15, marginTop: 2 }}>{d.diaMes}</span>
               <span aria-hidden="true" className="pr-semana-dia-selo" style={{ background: corEstado(d) }}>{simboloDiaSemana(d)}</span>
-              <span style={{ display: "block", fontSize: 11, letterSpacing: "-.03em", color: C.cinza, marginTop: 3, lineHeight: 1.15 }}>{rotuloDiaSemana(d)}</span>
+              <span style={{ display: "block", fontSize: 12, letterSpacing: "-.03em", color: C.cinza, marginTop: 3, lineHeight: 1.15 }}>{rotuloDiaSemana(d)}</span>
             </button>
           );
         })}
@@ -8094,7 +8094,7 @@ function CartaoSuaSemana({ user, registros, faltas }) {
               {dia.alerta && <p style={{ fontSize: 14, color: C.vermelho, lineHeight: 1.55, margin: "6px 0 0" }}>Faltou uma batida neste dia. Fale com seu gestor para corrigir — ele acerta o horário com você.</p>}
             </div>}
       </div>
-      <p style={{ fontSize: 11.5, color: C.cinza, lineHeight: 1.55, margin: "10px 0 0" }}>Aqui você só vê os horários já batidos. Se algum estiver errado, fale com seu gestor para corrigir.</p>
+      <p style={{ fontSize: 12, color: C.cinza, lineHeight: 1.55, margin: "10px 0 0" }}>Aqui você só vê os horários já batidos. Se algum estiver errado, fale com seu gestor para corrigir.</p>
       </GavetaPonto>
     </section>
   );
@@ -8235,7 +8235,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
               >
                 {batidaRecente ? `Aguarde ${batidaRecente}s` : rotuloBatida}
               </button>
-              <p aria-hidden="true" style={{ fontSize: 11.5, color: C.cinza, margin: "10px 0 0" }}>Toque e arraste o cartão de leve para inclinar</p>
+              <p aria-hidden="true" style={{ fontSize: 12, color: C.cinza, margin: "10px 0 0" }}>Toque e arraste o cartão de leve para inclinar</p>
               {expHoje.jornadaMin > 0 && <CamadasHojePonto nomes={nomesHoje} feitas={doDia.length} />}
               {avisoLanche && (
                 <div role="alert" style={{ marginTop: 14, background: "#3A1A1A", border: "1px solid " + C.vermelho, borderRadius: 10, padding: 12, textAlign: "left" }}>
@@ -8250,7 +8250,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
             <div style={{ marginTop: 20 }}>
               <p style={{ color: C.cinza, fontSize: 13, fontWeight: 700, margin: 0 }}>Passo 1 de 2</p>
               <p style={{ color: C.branco, fontSize: 16, fontWeight: 700, marginTop: 4 }}>Procurando onde você está…</p>
-              <p style={{ color: C.cinza, fontSize: 11.5, marginTop: 4 }}>Se o celular perguntar, toque em "Permitir". Dentro de prédio pode demorar alguns segundos — não feche a tela.</p>
+              <p style={{ color: C.cinza, fontSize: 12, marginTop: 4 }}>Se o celular perguntar, toque em "Permitir". Dentro de prédio pode demorar alguns segundos — não feche a tela.</p>
             </div>
           )}
           {fluxoPonto === "biometria" && (
@@ -8293,7 +8293,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
                 Programa (REP-P): {CONFIG_FISCAL.ptrp.nome} {CONFIG_FISCAL.ptrp.versao} · INPI {/^0*$/.test(CONFIG_FISCAL.nrInpi) ? "registro em andamento" : CONFIG_FISCAL.nrInpi}<br />
                 Marcação: <b>{comprovante.tipo.toUpperCase()}</b> em {fmtDataHora(comprovante.ts)}<br />
                 Geo: {comprovante.lat != null ? `${comprovante.lat}, ${comprovante.lng}` : (comprovante.geoStatus === "dispensado_por_falha" ? "sem localização (justificada)" : comprovante.geoStatus === "sem_geofence" ? "não exigida" : "indisponível")}{geo?.local ? ` · dentro do raio de "${geo.local}"` : ""} · Identidade: {comprovante.metodo === "webauthn_servidor" ? "biometria validada no servidor" : comprovante.metodo === "webauthn_local" ? "biometria conferida localmente (demo)" : "sem verificação biométrica"}<br />
-                Hash SHA-256: <b style={{ fontFamily: "monospace", fontSize: 11 }}>{comprovante.hashSha256 ? comprovante.hashSha256.substring(0, 16) + "…" : "—"}</b>{comprovante.hashSha256 && <span title={comprovante.hashSha256} style={{ cursor: "help", marginLeft: 4 }}>ⓘ</span>}
+                Hash SHA-256: <b style={{ fontFamily: "monospace", fontSize: 12 }}>{comprovante.hashSha256 ? comprovante.hashSha256.substring(0, 16) + "…" : "—"}</b>{comprovante.hashSha256 && <span title={comprovante.hashSha256} style={{ cursor: "help", marginLeft: 4 }}>ⓘ</span>}
               </div>
 
               <div style={{ display: "flex", gap: 10, marginTop: 12 }} className="no-print">
@@ -8305,7 +8305,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ ...S.card, padding: 18 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Hoje</div>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Hoje</div>
             <div style={{ fontSize: 13, color: C.cinza, marginTop: 3 }}>Horário de trabalho: {expHoje.rotulo}</div>
             <div data-proximo-passo hidden aria-hidden="true" />
             {doDia.length === 0 ? <p style={{ fontSize: 13.5, color: C.cinza, lineHeight: 1.6, margin: "12px 0 0" }}>Você ainda não bateu o ponto hoje. Quando bater, o horário aparece aqui na hora.</p> :
@@ -8328,7 +8328,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
           </div>
           <CartaoSuaSemana user={user} registros={registros} faltas={faltas} />
           <div style={{ ...S.card, padding: 18 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Suas horas a mais ou a menos (10 dias)</div>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: C.cinza }}>Suas horas a mais ou a menos (10 dias)</div>
             <div style={{ ...S.display, fontSize: 30, color: a.saldoMin >= 0 ? C.verde : C.vermelho }}>{hmm(a.saldoMin)}</div>
             <div style={{ fontSize: 13, color: C.cinza }}>{a.atrasos} {a.atrasos === 1 ? "atraso" : "atrasos"} · {a.faltas} {a.faltas === 1 ? "falta" : "faltas"}</div>
           </div>
@@ -8356,7 +8356,7 @@ function TelaPonto({ user, relogio, registros, faltas, fluxoPonto, setFluxoPonto
         </div>
       )}
       {(notifStatus === "denied" || notifStatus === "unsupported") && (
-        <p style={{ fontSize: 11, color: C.cinza, margin: "8px 0 0" }}>
+        <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0" }}>
           {legendaLembretes(notifStatus, appInstalado())}
         </p>
       )}
@@ -8458,7 +8458,7 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
       <div style={{ ...S.card, marginTop: 14, display: "flex", gap: 22, flexWrap: "wrap" }}>
         {[["Dias com marcação", String(totais.dias)], ["Trabalhado", hmm(totais.trab)], ["Previsto", hmm(totais.prev)], ["Saldo do mês", hmm(totais.saldo)]].map(([rot, val]) => (
           <div key={rot}>
-            <div style={{ fontSize: 11, color: C.cinza }}>{rot}</div>
+            <div style={{ fontSize: 12, color: C.cinza }}>{rot}</div>
             <div style={{ ...S.display, fontSize: 20, color: rot === "Saldo do mês" ? (totais.saldo >= 0 ? C.verde : C.vermelho) : C.branco }}>{val}</div>
           </div>
         ))}
@@ -8480,7 +8480,7 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
               const saldo = min - desc - exp.jornadaMin;
               return (
                 <tr key={dia} style={{ borderTop: "1px solid rgba(191,227,227,.18)" }}>
-                  <td style={{ padding: 8, fontWeight: 700 }}>{dia} <span style={{ fontSize: 11, color: C.cinza, fontWeight: 400 }}>{exp.rotulo}</span></td>
+                  <td style={{ padding: 8, fontWeight: 700 }}>{dia} <span style={{ fontSize: 12, color: C.cinza, fontWeight: 400 }}>{exp.rotulo}</span></td>
                   <td>{regs.map(r => fmtHora(r.ts) + (r.ajustada ? "*" : r.automatica ? "ᴬ" : "") + (r.metodo === "sem_verificacao" ? "⚠" : "") + (r.pendente ? "⏳" : r.offline ? "ᶠ" : "") + (r.geoStatus === "dispensado_por_falha" ? "📍" : "")).join(" · ")}</td>
                   <td>{hmm(Math.max(0, min - desc))}</td>
                   <td style={{ color: saldo >= 0 ? C.verde : C.vermelho, fontWeight: 700 }}>{hmm(saldo)}</td>
@@ -8488,12 +8488,12 @@ function TelaEspelho({ user, registros, exportarAFD, exportarAEJ, aceites = [], 
                     {(() => {
                       const doDia = ajustes.filter((a) => a.dia === dataISO(new Date(regs[0].ts)));
                       const pend = doDia.find((a) => a.status === "pendente");
-                      if (pend) return <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 11 }} title={pend.motivo}>em análise</span>;
+                      if (pend) return <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 12 }} title={pend.motivo}>em análise</span>;
                       const recusado = doDia.find((a) => a.status === "recusado");
                       return (
                         <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-                          {recusado && <span style={{ ...S.tag(C.vermelho, C.preto), fontSize: 11 }} title={recusado.resposta || "sem resposta"}>recusado</span>}
-                          <button style={{ ...S.btnGhost, padding: "5px 10px", fontSize: 11 }} onClick={() => setPedindo({ dia: dataISO(new Date(regs[0].ts)), regs })}>Pedir correção</button>
+                          {recusado && <span style={{ ...S.tag(C.vermelho, C.preto), fontSize: 12 }} title={recusado.resposta || "sem resposta"}>recusado</span>}
+                          <button style={{ ...S.btnGhost, padding: "5px 10px", fontSize: 12 }} onClick={() => setPedindo({ dia: dataISO(new Date(regs[0].ts)), regs })}>Pedir correção</button>
                         </span>
                       );
                     })()}
@@ -8890,7 +8890,7 @@ function CartaoReuniao({ user, doDia, onAbrirRoteiro, acoes = [], respostas = []
           <p style={{ fontSize: 12.5, color: C.cinza, margin: "4px 0 8px", lineHeight: 1.6 }}>{r.resumo}</p>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {r.blocos.map((b, i) => (
-              <span key={i} style={{ ...S.tag(C.grafite, C.cinza), fontSize: 11 }}>{b.min + " min · " + b.titulo}</span>
+              <span key={i} style={{ ...S.tag(C.grafite, C.cinza), fontSize: 12 }}>{b.min + " min · " + b.titulo}</span>
             ))}
           </div>
           {(pauta[iR] || []).length ? (
@@ -8973,7 +8973,7 @@ function Roteiro({ ritual, rodape, children }) {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
         {ritual.blocos.map((b, i) => (
           <button key={i} onClick={() => irPara(i)}
-            style={{ ...S.tag(C.grafite, C.cinza), fontSize: 11, cursor: "pointer", border: "1px solid " + (i === idx ? C.amarelo : C.borda), color: i === idx ? C.amarelo : C.cinza, background: "transparent" }}>
+            style={{ ...S.tag(C.grafite, C.cinza), fontSize: 12, cursor: "pointer", border: "1px solid " + (i === idx ? C.amarelo : C.borda), color: i === idx ? C.amarelo : C.cinza, background: "transparent" }}>
             {(i + 1) + ". " + b.titulo}
           </button>
         ))}
@@ -8982,7 +8982,7 @@ function Roteiro({ ritual, rodape, children }) {
       <p style={{ fontSize: 13, color: C.cinza, margin: "6px 0 14px", lineHeight: 1.65 }}>{bloco.detalhe}</p>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
         <div style={{ ...S.display, fontSize: 34, color: estourou ? C.vermelho : C.amarelo, letterSpacing: 1 }}>{mmss(restam)}</div>
-        <div style={{ fontSize: 11.5, color: C.cinza }}>{"bloco de " + bloco.min + " min"}</div>
+        <div style={{ fontSize: 12, color: C.cinza }}>{"bloco de " + bloco.min + " min"}</div>
       </div>
       <div style={{ height: 8, borderRadius: 99, background: C.vidro, overflow: "hidden", marginTop: 8 }}>
         <div style={{ height: "100%", width: pct + "%", borderRadius: 99, background: estourou ? C.vermelho : C.amarelo, transition: "width .4s ease" }} />
@@ -9025,7 +9025,7 @@ function FormEnergia({ user, hojeIso }) {
           onClick={() => { energiaGravar(user.id, hojeIso, nota, motivo, ajuda); setSalvo(true); }}>Guardar check-in</button>
         {salvo && <span style={{ fontSize: 12, color: C.verde }}>guardado neste aparelho ✔</span>}
       </div>
-      <p style={{ fontSize: 11.5, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>
+      <p style={{ fontSize: 12, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>
         Fica só no seu navegador, como a hidratação. O gestor não enxerga sua nota.
       </p>
     </div>
@@ -9117,20 +9117,20 @@ function PainelImpedimentos({ respostas, acoes, hojeIso, ritual, onVirarCombinad
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <div style={{ fontSize: 12.5, color: C.branco }}>{x.autor}</div>
                   {x.travado ? (
-                    <span style={{ fontSize: 11, color: C.vermelho, border: "1px solid " + C.vermelho, borderRadius: 20, padding: "1px 8px" }}>
+                    <span style={{ fontSize: 12, color: C.vermelho, border: "1px solid " + C.vermelho, borderRadius: 20, padding: "1px 8px" }}>
                       já pediu em {fmtData(x.desde)}
                     </span>
                   ) : null}
                 </div>
                 <div style={{ fontSize: 12.5, color: C.cinza, marginTop: 3, whiteSpace: "pre-wrap" }}>{x.texto}</div>
                 {x.travado && x.anterior && x.anterior !== x.texto ? (
-                  <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 4, opacity: 0.85, whiteSpace: "pre-wrap" }}>
+                  <div style={{ fontSize: 12, color: C.cinza, marginTop: 4, opacity: 0.85, whiteSpace: "pre-wrap" }}>
                     na reunião passada: {x.anterior}
                   </div>
                 ) : null}
                 {onVirarCombinado ? (
                   <button
-                    style={{ ...S.btnGhost, padding: "4px 10px", fontSize: 11.5, marginTop: 8 }}
+                    style={{ ...S.btnGhost, padding: "4px 10px", fontSize: 12, marginTop: 8 }}
                     onClick={() => onVirarCombinado(x)}
                   >
                     Virar combinado
@@ -9192,7 +9192,7 @@ function RespostasDoTime({ user, usuarios, respostas, respostasNoBanco, hojeIso,
           <div key={l.nome} style={{ border: "1px solid " + C.borda, borderRadius: 12, padding: "10px 12px" }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <b style={{ fontSize: 13, color: C.branco }}>{l.nome}</b>
-              {l.eu ? <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 11 }}>você</span> : null}
+              {l.eu ? <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 12 }}>você</span> : null}
             </div>
             {!l.r || respostaVazia(l.r) ? (
               <div style={{ fontSize: 12, color: C.cinza, marginTop: 6 }}>ainda não escreveu — dá para responder na hora, em voz alta.</div>
@@ -9255,7 +9255,7 @@ function FormCombinado({ user, usuarios, origem, onCriar, rascunho }) {
     <div>
       <div style={{ fontSize: 13, color: C.branco, marginBottom: 8 }}>Registrar um combinado desta etapa</div>
       {veioDe && texto.trim() ? (
-        <p style={{ fontSize: 11.5, color: C.branco, margin: "0 0 6px", lineHeight: 1.5 }}>
+        <p style={{ fontSize: 12, color: C.branco, margin: "0 0 6px", lineHeight: 1.5 }}>
           Veio do pedido de ajuda de {veioDe}. Escolha quem destrava e até quando — sem dono e sem data isto volta igual na próxima reunião.
         </p>
       ) : null}
@@ -9300,7 +9300,7 @@ function ListaCombinados({ acoes, onAlternar, hojeIso, compacta }) {
               style={{ width: 22, height: 22, marginTop: 2, flex: "0 0 auto", borderRadius: 6, cursor: "pointer", border: "1px solid " + (a.feito ? C.verde : C.bordaForte), background: a.feito ? C.verde : "transparent", color: C.preto, fontSize: 13, lineHeight: 1 }}>{a.feito ? "✓" : ""}</button>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 13, color: a.feito ? C.cinza : C.branco, textDecoration: a.feito ? "line-through" : "none", lineHeight: 1.5 }}>{a.texto}</div>
-              <div style={{ fontSize: 11.5, color: atrasado ? C.vermelho : C.cinza, marginTop: 3 }}>
+              <div style={{ fontSize: 12, color: atrasado ? C.vermelho : C.cinza, marginTop: 3 }}>
                 {(a.dono ? a.dono : "sem dono") + (a.prazo ? " · até " + a.prazo.split("-").reverse().join("/") : " · sem prazo") + (a.origem ? " · " + a.origem : "")}
               </div>
             </div>
@@ -9308,7 +9308,7 @@ function ListaCombinados({ acoes, onAlternar, hojeIso, compacta }) {
         );
       })}
       {compacta && abertas.length > 4 && (
-        <p style={{ fontSize: 11.5, color: C.cinza, margin: "8px 0 0" }}>{"e mais " + (abertas.length - 4) + " em Nosso time."}</p>
+        <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0" }}>{"e mais " + (abertas.length - 4) + " em Nosso time."}</p>
       )}
     </div>
   );
@@ -9449,7 +9449,7 @@ function TelaTime({ user, usuarios, acoes, onCriar, onAlternar, acoesNoBanco, sa
               {hist.map((e) => (
                 <div key={e.data} style={{ flex: 1, textAlign: "center" }} title={e.motivo || ""}>
                   <div style={{ height: (e.nota * 9) + "px", borderRadius: "6px 6px 0 0", background: corEnergia(e.nota) }} />
-                  <div style={{ fontSize: 11, color: C.cinza, marginTop: 5 }}>{e.data.slice(8) + "/" + e.data.slice(5, 7)}</div>
+                  <div style={{ fontSize: 12, color: C.cinza, marginTop: 5 }}>{e.data.slice(8) + "/" + e.data.slice(5, 7)}</div>
                 </div>
               ))}
             </div>
@@ -9510,7 +9510,7 @@ function TelaTime({ user, usuarios, acoes, onCriar, onAlternar, acoesNoBanco, sa
             <button style={{ ...S.btn, padding: "8px 18px", fontSize: 13 }} onClick={salvarSala} disabled={salvandoSala}>{salvandoSala ? "Salvando..." : "Salvar"}</button>
             <button style={{ ...S.btnGhost, padding: "8px 18px", fontSize: 13 }} onClick={sugerirSalas} disabled={salvandoSala}>Sugerir endereços</button>
           </div>
-          <p style={{ fontSize: 11.5, color: C.cinza, margin: "8px 0 0", lineHeight: 1.5 }}>
+          <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0", lineHeight: 1.5 }}>
             Sugerir endereços só preenche o que estiver vazio, com um nome de sala sorteado, difícil de alguém de fora adivinhar. Link de chamada do WhatsApp não dá pra sortear: esse tem que ser criado dentro do WhatsApp e colado aqui. O app não cria nem administra a sala: abra o endereço uma vez para conferir se funciona antes de contar com ele.
           </p>
           {avisoSala && <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0", lineHeight: 1.5 }}>{avisoSala}</p>}
@@ -9587,7 +9587,7 @@ function AbaMural({ user, usuarios, conquistas, elogios, onConquista, onElogio, 
               <div style={{ fontSize: 13.5, color: C.branco, lineHeight: 1.5 }}>
                 <span style={{ marginRight: 6 }}>{c.tipo === "superacao" ? "💪" : "🏆"}</span>{c.texto}
               </div>
-              <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 4 }}>{(c.autor || "alguém do time") + (diaCurtoIso(c.criadoEm) ? " · " + diaCurtoIso(c.criadoEm) : "")}</div>
+              <div style={{ fontSize: 12, color: C.cinza, marginTop: 4 }}>{(c.autor || "alguém do time") + (diaCurtoIso(c.criadoEm) ? " · " + diaCurtoIso(c.criadoEm) : "")}</div>
             </div>
           )) : <EmptyState icone="🏆" titulo="Mural vazio" descricao="A primeira conquista pode ser pequena — o que importa é começar a contar." />}
         </div>
@@ -9617,11 +9617,11 @@ function AbaMural({ user, usuarios, conquistas, elogios, onConquista, onElogio, 
           {(elogios || []).length ? (elogios || []).map((e) => (
             <div key={e.id} style={{ borderTop: "1px solid " + C.borda, padding: "10px 0" }}>
               <div style={{ fontSize: 13.5, color: C.branco, lineHeight: 1.5 }}>{e.texto}</div>
-              <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 4 }}>{(e.de || "alguém") + " → " + (e.para || "time") + (diaCurtoIso(e.criadoEm) ? " · " + diaCurtoIso(e.criadoEm) : "")}</div>
+              <div style={{ fontSize: 12, color: C.cinza, marginTop: 4 }}>{(e.de || "alguém") + " → " + (e.para || "time") + (diaCurtoIso(e.criadoEm) ? " · " + diaCurtoIso(e.criadoEm) : "")}</div>
             </div>
           )) : <EmptyState icone="💬" titulo="Nenhum elogio ainda" descricao="Seja o primeiro a reconhecer alguém do time." />}
         </div>
-        <p style={{ fontSize: 11.5, color: C.cinza, margin: "14px 0 0", lineHeight: 1.6, borderTop: "1px solid " + C.borda, paddingTop: 12 }}>
+        <p style={{ fontSize: 12, color: C.cinza, margin: "14px 0 0", lineHeight: 1.6, borderTop: "1px solid " + C.borda, paddingTop: 12 }}>
           Elogio e conquista não valem ponto no prêmio nem na gamificação, de propósito: reconhecimento que vira nota deixa de ser reconhecimento e vira meta.
         </p>
       </div>
@@ -9659,7 +9659,7 @@ function AbaMotiva({ user, motivadores, motivaNoBanco, onSalvar }) {
           <button style={{ ...S.btn, padding: "8px 16px", fontSize: 13 }} onClick={() => guardar(true)} disabled={salvando}>{salvando ? "Gravando..." : "Compartilhar com a liderança"}</button>
         </div>
         {aviso && <p style={{ fontSize: 12, color: C.cinza, margin: "10px 0 0", lineHeight: 1.5 }}>{aviso}</p>}
-        <p style={{ fontSize: 11.5, color: C.cinza, margin: "12px 0 0", lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12, color: C.cinza, margin: "12px 0 0", lineHeight: 1.6 }}>
           Para deixar de compartilhar, apague os três campos e compartilhe de novo.
         </p>
       </div>
@@ -9713,7 +9713,7 @@ function AbaAnjo({ user, usuarios, anjo, anjoNoBanco, onSortear }) {
         ) : (
           <div style={{ fontSize: 13.5, color: C.branco, marginTop: 8, lineHeight: 1.5 }}>Nenhuma rodada aberta no momento.</div>
         )}
-        <p style={{ fontSize: 11.5, color: C.cinza, margin: "12px 0 0", lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12, color: C.cinza, margin: "12px 0 0", lineHeight: 1.6 }}>
           {anjoNoBanco
             ? "Só você enxerga de quem você é anjo: a regra está no banco, não na tela. Quem administra o Supabase sempre consegue olhar — não prometa segredo absoluto."
             : "As tabelas do anjo ainda não existem no banco, então o sorteio fica só neste aparelho e serve apenas para experimentar."}
@@ -9750,9 +9750,9 @@ function AbaAnjo({ user, usuarios, anjo, anjoNoBanco, onSortear }) {
 function CartaoNumero({ rotulo, valor, nota, cor }) {
   return (
     <div className="pr-relevo" style={{ ...S.card, padding: 14, flex: "1 1 148px", minWidth: 148 }}>
-      <div style={{ fontSize: 11, color: C.cinza, letterSpacing: 0.7, textTransform: "uppercase" }}>{rotulo}</div>
+      <div style={{ fontSize: 12, color: C.cinza, letterSpacing: 0.7, textTransform: "uppercase" }}>{rotulo}</div>
       <div style={{ ...S.display, fontSize: 26, color: cor || C.branco, marginTop: 6 }}>{valor}</div>
-      {nota ? <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 5, lineHeight: 1.5 }}>{nota}</div> : null}
+      {nota ? <div style={{ fontSize: 12, color: C.cinza, marginTop: 5, lineHeight: 1.5 }}>{nota}</div> : null}
     </div>
   );
 }
@@ -9845,7 +9845,7 @@ function FormElogioReuniao({ user, usuarios, origem, onElogio }) {
       </button>
       {ok ? <p style={{ fontSize: 12.5, color: C.verde, marginTop: 8 }}>{ok}</p> : null}
       {erro ? <p style={{ fontSize: 12.5, color: C.vermelho, marginTop: 8 }}>{erro}</p> : null}
-      <p style={{ fontSize: 11.5, color: C.cinza, marginTop: 10, lineHeight: 1.6 }}>
+      <p style={{ fontSize: 12, color: C.cinza, marginTop: 10, lineHeight: 1.6 }}>
         Elogio não vale ponto no prêmio nem na gamificação. Reconhecimento que vira nota deixa de ser reconhecimento.
       </p>
     </div>
@@ -9915,7 +9915,7 @@ function EncerrarReuniao({ user, usuarios, registros, acoes, ritual, hojeIso, at
   }
   if (!ultimo) {
     return (
-      <p style={{ fontSize: 11.5, color: C.cinza, margin: 0, lineHeight: 1.6 }}>
+      <p style={{ fontSize: 12, color: C.cinza, margin: 0, lineHeight: 1.6 }}>
         No último bloco o app fecha a reunião e monta a ata sozinho, com os combinados que saíram daqui.
       </p>
     );
@@ -9939,7 +9939,7 @@ function EncerrarReuniao({ user, usuarios, registros, acoes, ritual, hojeIso, at
       )}
       {ok ? <p style={{ fontSize: 12.5, color: C.verde, marginTop: 8 }}>{ok}</p> : null}
       {erro ? <p style={{ fontSize: 12.5, color: C.vermelho, marginTop: 8 }}>{erro}</p> : null}
-      <p style={{ fontSize: 11.5, color: C.cinza, marginTop: 10, lineHeight: 1.6 }}>
+      <p style={{ fontSize: 12, color: C.cinza, marginTop: 10, lineHeight: 1.6 }}>
         A lista de quem estava trabalhando vem da marcação de ponto do dia. Não é chamada de reunião: aqui não existe falta, e nada disso entra em prêmio, avaliação ou desligamento.
       </p>
     </div>
@@ -9987,7 +9987,7 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
         <div style={{ ...S.card, marginTop: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 6 }}>
             <div style={{ ...S.display, fontSize: 15, color: C.branco }}>🏆 Ranking da equipe</div>
-            <div style={{ fontSize: 11, color: C.cinza }}>competição saudável · reconhecimento interno · sem impacto salarial</div>
+            <div style={{ fontSize: 12, color: C.cinza }}>competição saudável · reconhecimento interno · sem impacto salarial</div>
           </div>
           {ranking.map((r, i) => {
             const eu = r.id === user.id;
@@ -9997,7 +9997,7 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
                 <div style={{ fontSize: 22 }}>{r.nv.atual.icone}</div>
                 <div style={{ flex: 1 }}>
                   <b style={{ fontSize: 14 }}>{r.nome}{eu ? " (você)" : ""}</b>
-                  <div style={{ fontSize: 11, color: C.cinza }}>{r.nv.atual.nome}{r.streak >= 3 ? ` · 🔥 ${r.streak} dias` : ""}</div>
+                  <div style={{ fontSize: 12, color: C.cinza }}>{r.nv.atual.nome}{r.streak >= 3 ? ` · 🔥 ${r.streak} dias` : ""}</div>
                   <div style={{ background: "#0f2f33", borderRadius: 999, height: 5, marginTop: 4, maxWidth: 260, overflow: "hidden" }}>
                     <div style={{ width: `${Math.min(100, r.nv.progresso * 100)}%`, background: r.nv.atual.cor, height: "100%" }} />
                   </div>
@@ -10023,7 +10023,7 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
                 : <>Nível máximo alcançado — referência da equipe 💎</>}
             </div>
           </div>
-          <div style={{ fontSize: 11, color: C.cinza, textAlign: "right" }}>
+          <div style={{ fontSize: 12, color: C.cinza, textAlign: "right" }}>
             {NIVEIS.map(n => <div key={n.nome} style={{ color: n.nome === nv.atual.nome ? n.cor : C.cinza, fontWeight: n.nome === nv.atual.nome ? 700 : 400 }}>{n.icone} {n.nome} · {n.min}+ pts</div>)}
           </div>
         </div>
@@ -10064,7 +10064,7 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
             <div key={b.id} title={b.desc} style={{ background: C.grafite, border: `1px solid ${C.amarelo}`, borderRadius: 12, padding: 12, textAlign: "center" }}>
               <div style={{ fontSize: 30 }}>{b.icone}</div>
               <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>{b.nome}</div>
-              <div style={{ fontSize: 11, color: C.cinza, marginTop: 2 }}>{b.desc}</div>
+              <div style={{ fontSize: 12, color: C.cinza, marginTop: 2 }}>{b.desc}</div>
             </div>
           ))}
           {badges.filter(b => b.conquistada).length === 0 && <p style={{ fontSize: 13, color: C.cinza }}>Nenhuma conquista ainda — a primeira batida de ponto já destrava a primeira. 🌱</p>}
@@ -10079,7 +10079,7 @@ function TelaGame({ user, registros, faltas, rankingUsuarios = [] }) {
                   <b>{b.nome}</b>
                   <span style={{ color: C.cinza }}>{b.alvo > 1 ? `${Math.min(b.valor, b.alvo)}/${b.alvo}` : `${Math.round(b.pct * 100)}%`}</span>
                 </div>
-                <div style={{ fontSize: 11, color: C.cinza }}>{b.desc}</div>
+                <div style={{ fontSize: 12, color: C.cinza }}>{b.desc}</div>
                 <div style={{ background: "#0f2f33", borderRadius: 999, height: 6, marginTop: 5, overflow: "hidden" }}>
                   <div style={{ width: `${b.pct * 100}%`, background: b.pct >= 0.7 ? C.amarelo : "#555", height: "100%" }} />
                 </div>
@@ -10140,7 +10140,7 @@ function TelaBanco({ user, registros, faltas, folgas, onSolicitar }) {
         </div>
         {pendentesMin > 0 && <p style={{ fontSize: 12, color: C.cinza, marginTop: 8 }}>Você já tem {hmm(pendentesMin)} em solicitações pendentes — elas contam contra o disponível pra novas solicitações.</p>}
         {msg && <p style={{ fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 }}>{msg.txt}</p>}
-        <p style={{ fontSize: 11, color: C.cinza, marginTop: 8 }}>As horas só são debitadas depois da aprovação do gestor. 1 folga = as horas do dia escolhido: {jornada42h(hojeStr()) ? "8h24 de segunda a sexta (sem expediente aos sábados desde 16/12/2026)" : "8h de segunda a sexta ou 4h no sábado (a partir de 16/12/2026: 8h24 de segunda a sexta)"}. Base legal: CLT art. 59 §§ 5º-6º (acordo individual escrito).</p>
+        <p style={{ fontSize: 12, color: C.cinza, marginTop: 8 }}>As horas só são debitadas depois da aprovação do gestor. 1 folga = as horas do dia escolhido: {jornada42h(hojeStr()) ? "8h24 de segunda a sexta (sem expediente aos sábados desde 16/12/2026)" : "8h de segunda a sexta ou 4h no sábado (a partir de 16/12/2026: 8h24 de segunda a sexta)"}. Base legal: CLT art. 59 §§ 5º-6º (acordo individual escrito).</p>
       </div>
       {minhas.map(f => (
         <div key={f.id} style={{ ...S.card, marginTop: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
@@ -10244,7 +10244,7 @@ function GateConsentimentoLGPD({ user, onAceitar, onSair }) {
           <button style={{ ...S.btn, flex: 1, opacity: lido && !enviando ? 1 : 0.5 }} disabled={!lido || enviando} onClick={aceitar}>{enviando ? "Registrando…" : "Li e concordo"}</button>
           <button style={{ ...S.btnGhost, padding: "10px 16px" }} onClick={onSair} disabled={enviando}>Sair</button>
         </div>
-        <p style={{ fontSize: 11, color: C.cinza, marginTop: 10 }}>Ao clicar em "Li e concordo", seu aceite é registrado com data e hora no sistema. Sem o consentimento não é possível bater ponto pelo app.</p>
+        <p style={{ fontSize: 12, color: C.cinza, marginTop: 10 }}>Ao clicar em "Li e concordo", seu aceite é registrado com data e hora no sistema. Sem o consentimento não é possível bater ponto pelo app.</p>
       </div>
     </div>
   );
@@ -10302,12 +10302,12 @@ function SecaoDireitoImagem({ user, imagem, onSalvar }) {
       </label>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginTop: 12 }}>
         <button style={{ ...S.btn, padding: "8px 14px", fontSize: 13, opacity: !mudou || salvando ? 0.6 : 1 }} disabled={!mudou || salvando} onClick={salvar}>{salvando ? "⏳…" : "Salvar minha escolha"}</button>
-        <span style={{ fontSize: 11.5, color: C.cinza }}>
+        <span style={{ fontSize: 12, color: C.cinza }}>
           {imagem?.atualizadoEm ? `Registrado em ${fmtDataHora(imagem.atualizadoEm)} · uso de imagem: ${imagem.autorizada ? "autorizado" : "não autorizado"}` : "Ainda sem registro — marque as opções e salve."}
         </span>
       </div>
       {msg && <p style={{ fontSize: 12.5, color: msg.ok ? C.verde : C.vermelho, margin: "8px 0 0" }}>{msg.txt}</p>}
-      <p style={{ fontSize: 11, color: C.cinza, margin: "8px 0 0", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0", lineHeight: 1.5 }}>
         A ciência do CFTV é informativa — segurança patrimonial não depende de consentimento (LGPD art. 7º, IX). A autorização de imagem é opcional e revogável a qualquer momento. Dúvidas: dpo@renovartech.com.br.
       </p>
     </div>
@@ -10321,7 +10321,7 @@ function SecaoImagens({ usuarios, consImagem = [] }) {
   return (
     <div style={{ ...S.card, marginTop: 14 }}>
       <div style={{ ...S.display, fontSize: 15, color: C.cinza }}>📸 Autorizações de imagem</div>
-      <p style={{ fontSize: 11.5, color: sem.length ? C.amarelo : C.cinza, margin: "6px 0 0", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 12, color: sem.length ? C.amarelo : C.cinza, margin: "6px 0 0", lineHeight: 1.5 }}>
         {sem.length === 0
           ? "Toda a equipe autorizou o uso de imagem em conteúdo de divulgação."
           : `Antes de publicar foto ou vídeo: ${sem.map((u) => u.nome.split(" ")[0]).join(", ")} ${sem.length > 1 ? "não autorizaram" : "não autorizou"} o uso da própria imagem.`}
@@ -10344,7 +10344,7 @@ function SecaoImagens({ usuarios, consImagem = [] }) {
           </tbody>
         </table>
       </div>
-      <p style={{ fontSize: 11, color: C.cinza, margin: "8px 0 0", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0", lineHeight: 1.5 }}>
         Cada pessoa registra a própria escolha na aba 🔐 LGPD. Publicar imagem de quem não autorizou (ou de quem revogou) expõe a empresa a indenização por uso indevido (CF art. 5º, X; Código Civil art. 20).
       </p>
     </div>
@@ -10363,7 +10363,7 @@ function SecaoCodigoConduta({ aceite, onAceitar }) {
   };
   return (
     <div style={{ ...S.card, marginTop: 14 }}>
-      <div style={{ ...S.display, fontSize: 15, color: C.branco }}>📜 Código de conduta — regras internas <span style={{ fontSize: 11, color: C.cinza }}>· versão {CONDUTA_VERSAO}</span></div>
+      <div style={{ ...S.display, fontSize: 15, color: C.branco }}>📜 Código de conduta — regras internas <span style={{ fontSize: 12, color: C.cinza }}>· versão {CONDUTA_VERSAO}</span></div>
       <p style={{ fontSize: 12.5, color: C.branco, marginTop: 8, lineHeight: 1.6 }}>Além das políticas de dados acima, todo colaborador da {EMPRESA.nome} deve observar as regras de conduta abaixo. O descumprimento pode configurar falta grave, sujeita às medidas disciplinares previstas na CLT (incluindo art. 482, conforme a gravidade).</p>
       <Detalhes titulo={`Ler as ${CODIGO_CONDUTA.length} regras na íntegra`}>
         {CODIGO_CONDUTA.map((c, i) => (
@@ -10377,12 +10377,12 @@ function SecaoCodigoConduta({ aceite, onAceitar }) {
         <div style={{ borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 12, marginTop: 4 }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <button style={{ ...S.btn, padding: "8px 14px", fontSize: 13, opacity: salvando ? 0.6 : 1 }} disabled={salvando} onClick={aceitar}>{salvando ? "⏳…" : emDia ? "Confirmar de novo" : "Li e aceito estas regras"}</button>
-            <span style={{ fontSize: 11.5, color: emDia ? C.verde : C.cinza }}>
+            <span style={{ fontSize: 12, color: emDia ? C.verde : C.cinza }}>
               {aceite ? `Aceito em ${fmtDataHora(aceite.em)} (versão ${aceite.ref})${emDia ? "" : " — texto atualizado, precisa de novo aceite"}` : "Ainda sem aceite registrado."}
             </span>
           </div>
           {msg && <p style={{ fontSize: 12.5, color: msg.ok ? C.verde : C.vermelho, margin: "8px 0 0" }}>{msg.txt}</p>}
-          <p style={{ fontSize: 11, color: C.cinza, margin: "8px 0 0", lineHeight: 1.6 }}>O aceite guarda data, hora e versão do texto — é a prova de ciência das regras (CLT art. 456, parágrafo único). Não substitui o contrato de trabalho e não impede você de discutir a aplicação de qualquer regra.</p>
+          <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0", lineHeight: 1.6 }}>O aceite guarda data, hora e versão do texto — é a prova de ciência das regras (CLT art. 456, parágrafo único). Não substitui o contrato de trabalho e não impede você de discutir a aplicação de qualquer regra.</p>
         </div>
       )}
     </div>
@@ -10412,7 +10412,7 @@ function SecaoBiometria({ credenciais, onCadastrar, onRemover }) {
       {diag.ok && plataforma === false && <p style={{ fontSize: 12, color: C.cinza, marginTop: 10 }}>ℹ️ Este aparelho não reportou um sensor biométrico interno disponível. O cadastro pode falhar ou pedir outro método (PIN do aparelho, chave de segurança).</p>}
       {credenciais.length > 0 && credenciais.map(c => (
         <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "9px 0", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 13 }}>✅ <b>{c.dispositivo || "Aparelho"}</b> <span style={{ color: C.cinza, fontSize: 11 }}>· cadastrado em {fmtData(c.criadoEm)}{c.ultimoUso ? ` · último uso ${fmtData(c.ultimoUso)}` : ""}</span></span>
+          <span style={{ fontSize: 13 }}>✅ <b>{c.dispositivo || "Aparelho"}</b> <span style={{ color: C.cinza, fontSize: 12 }}>· cadastrado em {fmtData(c.criadoEm)}{c.ultimoUso ? ` · último uso ${fmtData(c.ultimoUso)}` : ""}</span></span>
           <button style={{ ...S.btnGhost, borderColor: C.vermelho, color: C.vermelho, padding: "5px 12px", fontSize: 12 }} aria-label="Remover credencial biométrica deste aparelho" onClick={() => onRemover(c.id)}>Remover</button>
         </div>
       ))}
@@ -10425,7 +10425,7 @@ function SecaoBiometria({ credenciais, onCadastrar, onRemover }) {
         </div>
       )}
       {msg && <p style={{ fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 10, lineHeight: 1.5 }}>{msg.txt}</p>}
-      <p style={{ fontSize: 11, color: C.cinza, marginTop: 10, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 12, color: C.cinza, marginTop: 10, lineHeight: 1.5 }}>
         Trocou de celular? Cadastre o novo aparelho e remova o antigo. Sem biometria configurada você ainda consegue bater ponto, mas a marcação fica sinalizada como "sem verificação" pro gestor.
       </p>
     </div>
@@ -10662,7 +10662,7 @@ function FichaColaborador({ u, cad, deps, hist, vtLinhasDoUser, regsESocial, exa
 
       {aba === "vt" && <>
         <p style={{ fontSize: 12, color: C.cinza, margin: "10px 0 0" }}>Cadastre as linhas de ônibus de ida e de volta. O colaborador paga no máximo 6% do salário base; o resto é custo da empresa (Lei 7.418/85).</p>
-        {vtLinhasDoUser.filter((l) => l.ativo !== false).map((l) => <div key={l.id} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid " + C.borda, padding: "6px 0", fontSize: 13 }}><span>{l.sentido === "ida" ? "➡️ Ida" : "⬅️ Volta"} · {l.linha} · {brl(l.valor)}</span><button style={{ ...S.btnGhost, padding: "3px 9px", fontSize: 11 }} onClick={() => roda(() => handlers.removerLinhaVT(l.id), "Linha removida.")}>Remover</button></div>)}
+        {vtLinhasDoUser.filter((l) => l.ativo !== false).map((l) => <div key={l.id} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid " + C.borda, padding: "6px 0", fontSize: 13 }}><span>{l.sentido === "ida" ? "➡️ Ida" : "⬅️ Volta"} · {l.linha} · {brl(l.valor)}</span><button style={{ ...S.btnGhost, padding: "3px 9px", fontSize: 12 }} onClick={() => roda(() => handlers.removerLinhaVT(l.id), "Linha removida.")}>Remover</button></div>)}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8, alignItems: "end" }}>
           <CampoFicha rot="Sentido" largura={110}><select style={inputFicha} value={lin.sentido} onChange={(e) => setLin({ ...lin, sentido: e.target.value })}><option value="ida">Ida</option><option value="volta">Volta</option></select></CampoFicha>
           <CampoFicha rot="Linha (nome ou número)" largura={200}><input style={inputFicha} value={lin.linha} onChange={(e) => setLin({ ...lin, linha: e.target.value })} /></CampoFicha>
@@ -10682,7 +10682,7 @@ function FichaColaborador({ u, cad, deps, hist, vtLinhasDoUser, regsESocial, exa
 
       {aba === "familia" && <>
         <p style={{ fontSize: 12, color: C.cinza, margin: "10px 0 0" }}>Dependentes que valem para o salário-família e para o desconto do imposto de renda (IRRF).</p>
-        {depsAtivos.map((x) => <div key={x.id} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid " + C.borda, padding: "6px 0", fontSize: 13, gap: 8 }}><span><b>{x.nome}</b> · {PARENTESCO_DEP[x.parentesco]} · nasc. {fmtData(x.nascimento)}{x.irrf ? " · IRRF" : ""}{x.salarioFamilia ? " · salário-família" : ""}</span><button style={{ ...S.btnGhost, padding: "3px 9px", fontSize: 11 }} onClick={() => roda(() => handlers.removerDependente(x.id), "Dependente removido.")}>Remover</button></div>)}
+        {depsAtivos.map((x) => <div key={x.id} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid " + C.borda, padding: "6px 0", fontSize: 13, gap: 8 }}><span><b>{x.nome}</b> · {PARENTESCO_DEP[x.parentesco]} · nasc. {fmtData(x.nascimento)}{x.irrf ? " · IRRF" : ""}{x.salarioFamilia ? " · salário-família" : ""}</span><button style={{ ...S.btnGhost, padding: "3px 9px", fontSize: 12 }} onClick={() => roda(() => handlers.removerDependente(x.id), "Dependente removido.")}>Remover</button></div>)}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8, alignItems: "end" }}>
           <CampoFicha rot="Nome" largura={200}><input style={inputFicha} value={dep.nome} onChange={(e) => setDep({ ...dep, nome: e.target.value })} /></CampoFicha>
           <CampoFicha rot="Parentesco" largura={130}><select style={inputFicha} value={dep.parentesco} onChange={(e) => setDep({ ...dep, parentesco: e.target.value })}>{Object.entries(PARENTESCO_DEP).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></CampoFicha>
@@ -10984,7 +10984,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
   return (
     <div style={{ ...S.card, marginTop: 14 }}>
       <div style={{ ...S.display, fontSize: 15, color: C.cinza }}>💰 Folha de pagamento</div>
-      <p style={{ fontSize: 11, color: C.cinza, margin: "6px 0 0" }}>{AVISO_FOLHA}</p>
+      <p style={{ fontSize: 12, color: C.cinza, margin: "6px 0 0" }}>{AVISO_FOLHA}</p>
       {avisoTabelaVencida(comp) && <div role="alert" style={{ border: "1px solid " + C.amarelo, borderRadius: 12, padding: "10px 12px", marginTop: 10, fontSize: 13, lineHeight: 1.6, color: C.branco }}>{avisoTabelaVencida(comp)}</div>}
       <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
         <input type="month" aria-label="Competência da folha (mês/ano)" style={{ ...S.input, width: 170 }} value={comp} onChange={e => setComp(e.target.value)} />
@@ -11036,7 +11036,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
                       <td title="As compras vêm da tela de compras">{brl(f.compras || 0)}</td>
                       <td style={{ fontWeight: 700 }}>{brl((+editRow.salario || 0) - (f.compras || 0) - ["faltas", "atrasos", "inss", "irrf", "vt", "adiantamento"].reduce((s, k) => s + (+editRow[k] || 0), 0))}</td>
                       <td></td>
-                      <td style={{ whiteSpace: "nowrap" }}><button style={{ ...S.btn, padding: "4px 10px", fontSize: 11 }} onClick={salvarEdit}>Salvar</button> <button style={{ ...S.btnGhost, padding: "4px 8px", fontSize: 11 }} onClick={() => setEditRow(null)}>✕</button></td>
+                      <td style={{ whiteSpace: "nowrap" }}><button style={{ ...S.btn, padding: "4px 10px", fontSize: 12 }} onClick={salvarEdit}>Salvar</button> <button style={{ ...S.btnGhost, padding: "4px 8px", fontSize: 12 }} onClick={() => setEditRow(null)}>✕</button></td>
                     </>
                   ) : (
                     <>
@@ -11051,8 +11051,8 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
                             <span style={S.tag("#123B24", C.verde)} title={`Assinado em ${fmtDataHora(f.assinadoEm)}${f.assinaturaSha256 ? ` · SHA-256: ${f.assinaturaSha256}` : ""}`}>
                               ✓ Assinado
                             </span>
-                            <div style={{ fontSize: 11, color: C.cinza, marginTop: 2 }}>{fmtData(f.assinadoEm)}</div>
-                            <a href="https://validar.iti.gov.br" target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: C.azul, textDecoration: "underline", display: "block" }}>
+                            <div style={{ fontSize: 12, color: C.cinza, marginTop: 2 }}>{fmtData(f.assinadoEm)}</div>
+                            <a href="https://validar.iti.gov.br" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: C.azul, textDecoration: "underline", display: "block" }}>
                               Conferir assinatura
                             </a>
                           </div>
@@ -11061,8 +11061,8 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
                         )}
                       </td>
                       <td style={{ whiteSpace: "nowrap" }}>
-                        <button title="Recibo em PDF" style={{ ...S.btnGhost, padding: "4px 8px", fontSize: 11 }} onClick={() => pdfRecibos([f])}>🖨</button>{" "}
-                        {f.status === "rascunho" && <button title="Editar valores" style={{ ...S.btnGhost, padding: "4px 8px", fontSize: 11 }} onClick={() => setEditRow({ id: f.id, salario: f.salario, faltas: f.faltas, atrasos: f.atrasos, inss: f.inss, irrf: f.irrf, vt: f.vt, adiantamento: f.adiantamento })}>✎</button>}
+                        <button title="Recibo em PDF" style={{ ...S.btnGhost, padding: "4px 8px", fontSize: 12 }} onClick={() => pdfRecibos([f])}>🖨</button>{" "}
+                        {f.status === "rascunho" && <button title="Editar valores" style={{ ...S.btnGhost, padding: "4px 8px", fontSize: 12 }} onClick={() => setEditRow({ id: f.id, salario: f.salario, faltas: f.faltas, atrasos: f.atrasos, inss: f.inss, irrf: f.irrf, vt: f.vt, adiantamento: f.adiantamento })}>✎</button>}
                       </td>
                     </>
                   )}
@@ -11087,7 +11087,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
       {guiasMes.length > 0 && (
         <div style={{ marginTop: 12 }}>
           <div style={{ ...S.display, fontSize: 13, color: C.cinza }}>Guias fiscais de {comp}</div>
-          <p style={{ fontSize: 11.5, color: C.cinza, margin: "4px 0 0" }}>O pagamento é registrado em Contabilidade, com data, valor e comprovante.</p>
+          <p style={{ fontSize: 12, color: C.cinza, margin: "4px 0 0" }}>O pagamento é registrado em Contabilidade, com data, valor e comprovante.</p>
           {guiasMes.map(g => (
             <div key={g.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "7px 0", fontSize: 13 }}>
               <span><b>{g.tipo}</b> · {brl(g.valor)} · vence {fmtData(g.vencimento)}</span>
@@ -11113,7 +11113,7 @@ function SecaoFolha({ usuarios, folhasPg, adiantamentos, guias, onGerarFolha, on
             <span>{nome(a.userId)} · {brl(a.valor)} · desconto em {a.competenciaDesconto.slice(0, 7)}{a.observacao ? ` · ${a.observacao}` : ""}</span>
             <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <Badge st={a.status} />
-              {a.status === "pendente" && <button style={{ ...S.btnGhost, borderColor: C.vermelho, color: C.vermelho, padding: "4px 10px", fontSize: 11 }} onClick={() => rodar(() => onCancelarAdiant(a.id), "Adiantamento cancelado.")}>Cancelar</button>}
+              {a.status === "pendente" && <button style={{ ...S.btnGhost, borderColor: C.vermelho, color: C.vermelho, padding: "4px 10px", fontSize: 12 }} onClick={() => rodar(() => onCancelarAdiant(a.id), "Adiantamento cancelado.")}>Cancelar</button>}
             </span>
           </div>
         ))}
@@ -11299,10 +11299,10 @@ function SecaoRecrutamento({ candidatos = [], onCriar, onMudarStatus, onContrata
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <div>
               <div style={{ fontWeight: 700, fontSize: 13.5 }}>{c.nome} {c.cargo ? <span style={{ color: C.cinza, fontWeight: 400 }}>· {c.cargo}</span> : null}</div>
-              <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: C.cinza, marginTop: 2 }}>
                 {[c.email, c.telefone, c.origem ? "veio de " + c.origem : "", "cadastrado em " + fmtData(String(c.criadoEm).slice(0, 10))].filter(Boolean).join(" · ")}
               </div>
-              {c.observacao ? <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 2 }}>{c.observacao}</div> : null}
+              {c.observacao ? <div style={{ fontSize: 12, color: C.cinza, marginTop: 2 }}>{c.observacao}</div> : null}
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <span style={S.tag(c.status === "contratado" ? "#123B24" : c.status === "reprovado" ? "#3B1220" : "#0f2f33", c.status === "contratado" ? C.verde : c.status === "reprovado" ? C.vermelho : C.azul)}>{c.statusLabel}</span>
@@ -11326,7 +11326,7 @@ function SecaoRecrutamento({ candidatos = [], onCriar, onMudarStatus, onContrata
                 return conv;
               }, "Convite criado e candidato marcado como contratado.")}>Criar convite de acesso</button>
               <button style={{ ...S.btnGhost, padding: "8px 14px", fontSize: 13 }} onClick={() => setContratando(null)}>Cancelar</button>
-              <span style={{ fontSize: 11.5, color: C.cinza }}>O e-mail usado será {c.email || "o que estiver no cadastro"}.</span>
+              <span style={{ fontSize: 12, color: C.cinza }}>O e-mail usado será {c.email || "o que estiver no cadastro"}.</span>
             </div>
           )}
         </div>
@@ -11385,7 +11385,7 @@ function SecaoDocumentos({ usuarios = [], documentos = [], exames = [], onAnexar
           ))}
           <span style={S.tag(admissional ? "#123B24" : "#3B2A12", admissional ? C.verde : C.amarelo)}>{admissional ? "✓ " : "• "}Exame admissional</span>
         </div>
-        <p style={{ fontSize: 11.5, color: faltando.length || !admissional ? C.amarelo : C.verde, margin: "8px 0 0", lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12, color: faltando.length || !admissional ? C.amarelo : C.verde, margin: "8px 0 0", lineHeight: 1.6 }}>
           {faltando.length === 0 && admissional ? "Pasta completa." : "Falta: " + faltando.map((t) => TIPOS_DOCUMENTO[t]).concat(admissional ? [] : ["exame admissional"]).join(", ") + "."}
         </p>
       </div>
@@ -11475,7 +11475,7 @@ function SecaoContabilidade({ usuarios = [], folhasPg = [], guias = [], onRegist
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, marginTop: 12 }}>
             {[["Salário bruto", custo.bruto, C.branco], ["Encargos por fora", custo.encargos, C.amarelo], ["Provisões do mês", custo.provisoes, C.azul], ["Custo total", custo.custoTotal, C.dourado]].map(([rot, val, cor]) => (
               <div key={rot} style={{ background: C.vidro, border: "1px solid " + C.borda, borderRadius: 12, padding: "10px 12px" }}>
-                <div style={{ fontSize: 11, color: C.cinza }}>{rot}</div>
+                <div style={{ fontSize: 12, color: C.cinza }}>{rot}</div>
                 <div style={{ ...S.display, fontSize: 18, color: cor, fontVariantNumeric: "tabular-nums" }}>{brl(val)}</div>
               </div>
             ))}
@@ -11501,7 +11501,7 @@ function SecaoContabilidade({ usuarios = [], folhasPg = [], guias = [], onRegist
       )}
       <div style={{ marginTop: 16, borderTop: "1px solid rgba(191,227,227,.18)", paddingTop: 10 }}>
         <div style={{ ...S.display, fontSize: 13, color: C.cinza }}>Guias de {rotuloComp(alvo)}</div>
-        <p style={{ fontSize: 11.5, color: C.cinza, margin: "6px 0 0", lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12, color: C.cinza, margin: "6px 0 0", lineHeight: 1.6 }}>
           O app não paga guia nem emite código de barras: a guia nasce no eSocial/DCTFWeb/Conectividade Social. Cole aqui a linha digitável, copie no banco pra pagar e volte pra registrar data, valor e comprovante.
         </p>
         {guiasMes.length === 0 ? (
@@ -11555,7 +11555,7 @@ function SecaoContabilidade({ usuarios = [], folhasPg = [], guias = [], onRegist
         )}
       </div>
       {msg && <p style={{ fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 }}>{msg.txt}</p>}
-      <p style={{ fontSize: 11, color: C.cinza, margin: "12px 0 0", lineHeight: 1.6 }}>
+      <p style={{ fontSize: 12, color: C.cinza, margin: "12px 0 0", lineHeight: 1.6 }}>
         {AVISO_FOLHA} As provisões seguem a regra geral (1/12 do bruto para o 13º, 1/12 para férias e 1/36 para o terço) e servem pra você saber quanto guardar — o lançamento contábil é feito pela contabilidade.
       </p>
     </div>
@@ -11694,7 +11694,7 @@ function CardHoleriteItem({ f, user, onAssinarFolha, compras = [], vtCustoMensal
             ✔ Assinado pelo gov.br em {fmtDataHora(f.assinadoEm)}
           </div>
           {f.assinaturaSha256 && (
-            <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 4, wordBreak: "break-all" }}>
+            <div style={{ fontSize: 12, color: C.cinza, marginTop: 4, wordBreak: "break-all" }}>
               Resumo criptográfico (SHA-256): <span style={{ color: C.branco, fontFamily: "monospace" }}>{f.assinaturaSha256}</span>
             </div>
           )}
@@ -11742,7 +11742,7 @@ function CardHoleriteItem({ f, user, onAssinarFolha, compras = [], vtCustoMensal
       {erro && etapaAssinatura !== "aguardando_arquivo" && <p style={{ fontSize: 12, color: C.vermelho, marginTop: 8 }}>{erro}</p>}
       {sucesso && <p style={{ fontSize: 12, color: C.verde, marginTop: 8 }}>{sucesso}</p>}
 
-      <p style={{ fontSize: 11, color: C.cinza, marginTop: 10 }}>{EMPRESA.nome} · CNPJ {EMPRESA.cnpj} · {EMPRESA.endereco}</p>
+      <p style={{ fontSize: 12, color: C.cinza, marginTop: 10 }}>{EMPRESA.nome} · CNPJ {EMPRESA.cnpj} · {EMPRESA.endereco}</p>
     </div>
   );
 }
@@ -11753,7 +11753,7 @@ function TelaHolerite({ user, folhasPg, adiantamentos, onAssinarFolha, compras =
   return (
     <div>
       <h1 style={{ ...S.display, fontSize: 26, margin: 0 }}>Holerite</h1>
-      <p style={{ fontSize: 11, color: C.cinza, marginTop: 6 }}>{AVISO_FOLHA}</p>
+      <p style={{ fontSize: 12, color: C.cinza, marginTop: 6 }}>{AVISO_FOLHA}</p>
       {minhas.length === 0 && <div style={{ ...S.card, marginTop: 14, fontSize: 13, color: C.cinza }}>Nenhuma folha gerada ainda. O gestor gera a folha no fim de cada mês.</div>}
       {minhas.map(f => (
         <CardHoleriteItem key={f.id} f={f} user={user} onAssinarFolha={onAssinarFolha} compras={compras} vtCustoMensal={vtCustoMensal} />
@@ -12018,8 +12018,8 @@ function SecaoESocial({ usuarios = [], rescisoes = [], atestados = [], folhasPg 
             <div style={{ fontSize: 12, fontWeight: 700, color: it.atrasado ? C.vermelho : it.dias <= 10 ? C.amarelo : C.cinza }}>{fmtData(it.prazo)} · {prazoEmPalavras(it.dias)}</div>
           </div>
           <div style={{ fontSize: 12.5, color: C.branco, marginTop: 3, lineHeight: 1.5 }}>{it.nome}</div>
-          {it.detalhe && <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 2 }}>{it.detalhe}</div>}
-          <div style={{ fontSize: 11, color: C.cinza, marginTop: 2, lineHeight: 1.5 }}>{it.base}</div>
+          {it.detalhe && <div style={{ fontSize: 12, color: C.cinza, marginTop: 2 }}>{it.detalhe}</div>}
+          <div style={{ fontSize: 12, color: C.cinza, marginTop: 2, lineHeight: 1.5 }}>{it.base}</div>
         </div>
       ))}
       {itens.length > 8 && (
@@ -12028,7 +12028,7 @@ function SecaoESocial({ usuarios = [], rescisoes = [], atestados = [], folhasPg 
         </button>
       )}
       {msg && <p style={{ fontSize: 12, color: C.verde, margin: "10px 0 0" }}>{msg}</p>}
-      <p style={{ fontSize: 11, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>
+      <p style={{ fontSize: 12, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>
         Prazos pela regra geral: S-2200 até o dia anterior ao início do trabalho, S-2299 em até 10 dias corridos do desligamento, S-2230 e S-1200/S-1210 até o dia 15 do mês seguinte. Confirme com a contabilidade — ela é quem transmite e responde pelos eventos.
       </p>
     </div>
@@ -12057,8 +12057,8 @@ function SecaoAgendaRH({ usuarios, exames, ferias }) {
             <div style={{ fontSize: 12, fontWeight: 700, color: cor[urgenciaAgenda(it)] }}>{fmtData(it.data)} · {prazoEmPalavras(it.dias)}</div>
           </div>
           <div style={{ fontSize: 12.5, color: C.branco, marginTop: 3, lineHeight: 1.5 }}>{it.titulo}</div>
-          {it.detalhe && <div style={{ fontSize: 11.5, color: C.cinza, marginTop: 2 }}>{it.detalhe}</div>}
-          <div style={{ fontSize: 11, color: C.cinza, marginTop: 2, lineHeight: 1.5 }}>{it.base}</div>
+          {it.detalhe && <div style={{ fontSize: 12, color: C.cinza, marginTop: 2 }}>{it.detalhe}</div>}
+          <div style={{ fontSize: 12, color: C.cinza, marginTop: 2, lineHeight: 1.5 }}>{it.base}</div>
         </div>
       ))}
       {itens.length > 8 && (
@@ -12066,7 +12066,7 @@ function SecaoAgendaRH({ usuarios, exames, ferias }) {
           {tudo ? "Mostrar só os 8 primeiros" : "Ver todos os " + itens.length + " itens"}
         </button>
       )}
-      <p style={{ fontSize: 11, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>
+      <p style={{ fontSize: 12, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>
         Prazos calculados por data: a periodicidade do exame vem do PCMSO da empresa (NR-7) e o contrato de experiência só existe se foi assinado assim. Confira com a contabilidade e com o médico do trabalho antes de agir — o app não substitui esses profissionais.
       </p>
     </div>
@@ -13138,7 +13138,7 @@ function SecaoBackup({ dados, demo }) {
           Arquivo gerado. Ele tem dados pessoais: guarde em local restrito (LGPD, art. 46).
         </p>
       )}
-      <p style={{ fontSize: 11, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>
+      <p style={{ fontSize: 12, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>
         O backup não substitui a guarda oficial das marcações por 5 anos (CLT art. 74 e Portaria MTP 671/2021) — ele é a sua cópia de segurança.
       </p>
     </div>
@@ -13163,7 +13163,7 @@ function SecaoAjustesPonto({ ajustes = [], usuarios = [], onDecidir }) {
   };
   return (
     <div style={{ ...S.card, marginTop: 14, borderLeft: pendentes.length ? "4px solid " + C.amarelo : "none" }}>
-      <div style={{ ...S.display, fontSize: 15, color: C.branco }}>✎ Correções de ponto {pendentes.length > 0 && <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 11 }}>{pendentes.length} esperando você</span>}</div>
+      <div style={{ ...S.display, fontSize: 15, color: C.branco }}>✎ Correções de ponto {pendentes.length > 0 && <span style={{ ...S.tag(C.amarelo, "#04181a"), fontSize: 12 }}>{pendentes.length} esperando você</span>}</div>
       <p style={{ fontSize: 12, color: C.cinza, margin: "6px 0 10px", lineHeight: 1.6 }}>
         Aprovar não apaga nada: a batida original continua guardada e vai inteira pro AFD.
         O que muda é a jornada tratada — espelho, banco de horas, prêmio e folha.
@@ -13244,7 +13244,7 @@ function SecaoAceites({ usuarios, aceites = [] }) {
           ))}
         </div>
       )}
-      <p style={{ fontSize: 11, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>A conferência do colaborador é prova de ciência das marcações, não de quitação: divergência procedente deve ser corrigida no espelho com justificativa — a correção fica registrada na auditoria, com autor e data. A guarda das marcações originais segue obrigatória por 5 anos.</p>
+      <p style={{ fontSize: 12, color: C.cinza, margin: "10px 0 0", lineHeight: 1.6 }}>A conferência do colaborador é prova de ciência das marcações, não de quitação: divergência procedente deve ser corrigida no espelho com justificativa — a correção fica registrada na auditoria, com autor e data. A guarda das marcações originais segue obrigatória por 5 anos.</p>
     </div>
   );
 }
@@ -13276,7 +13276,7 @@ function SecaoLocais({ locais, onCriar, onDesativar }) {
         </button>
       </div>
       {msg && <p style={{ fontSize: 13, color: msg.ok ? C.verde : C.vermelho, marginTop: 8 }}>{msg.txt}</p>}
-      <p style={{ fontSize: 11, color: C.cinza, marginTop: 8 }}>{locais.filter(l => l.ativo).length === 0 ? "Sem nenhum local ativo, as batidas ficam liberadas sem verificação de raio. " : ""}Cadastre estando dentro do local — 50 m cobre a maioria dos casos urbanos.</p>
+      <p style={{ fontSize: 12, color: C.cinza, marginTop: 8 }}>{locais.filter(l => l.ativo).length === 0 ? "Sem nenhum local ativo, as batidas ficam liberadas sem verificação de raio. " : ""}Cadastre estando dentro do local — 50 m cobre a maioria dos casos urbanos.</p>
       {locais.length > 0 && locais.map(l => (
         <div key={l.id} className="pr-linha-quebra" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(191,227,227,.18)", padding: "8px 0", gap: 10 }}>
           <div style={{ fontSize: 14, opacity: l.ativo ? 1 : 0.45 }}>
@@ -13342,7 +13342,7 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
                 </div>
               ))}
             </div>
-            <p style={{ fontSize: 11, color: C.cinza, marginTop: 10, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 12, color: C.cinza, marginTop: 10, lineHeight: 1.5 }}>
               Só entram nesta conta os dias em que o colaborador registrou <b>saída e volta do almoço</b> (4 marcações). Em dias com um único par de marcações o resultado é o mesmo nas duas regras — a correção do intervalo e a da jornada se anulam.
             </p>
           </div>
@@ -13446,14 +13446,14 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
           <li><b>Biometria (Face ID ou digital)</b> comprova que quem bateu está com o aparelho cadastrado e passou pelo Face ID/digital <b>daquele aparelho</b>. Não é reconhecimento facial contra foto de referência da empresa: qualquer rosto ou digital cadastrado naquele celular consegue bater o ponto.</li>
           <li><b>Conferência no servidor</b> antes de gravar a marcação: o servidor confirma que o pedido veio do aparelho cadastrado, que a biometria foi feita na hora e que ele não é uma cópia de um pedido antigo.</li>
         </ul>
-        <p style={{ fontSize: 11.5, color: C.cinza, margin: "8px 0 0", lineHeight: 1.5 }}>
+        <p style={{ fontSize: 12, color: C.cinza, margin: "8px 0 0", lineHeight: 1.5 }}>
           Mitigação: cerca geográfica (ativa) + regra no regulamento interno proibindo cadastrar terceiros no aparelho usado pro ponto. Batidas sem verificação ficam sinalizadas (⚠) no espelho e na trilha de auditoria.
         </p>
       </Detalhes>
       <div style={{ ...S.card, marginTop: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 6 }}>
           <div style={{ ...S.display, fontSize: 15, color: C.cinza }}>🎮 Ranking de gamificação</div>
-          <div style={{ fontSize: 11, color: C.cinza }}>🎖 somente leitura · sem impacto salarial</div>
+          <div style={{ fontSize: 12, color: C.cinza }}>🎖 somente leitura · sem impacto salarial</div>
         </div>
         {ranking.map((r, i) => (
           <div key={r.u.id} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: "1px solid rgba(191,227,227,.18)", padding: "9px 0" }}>
@@ -13461,7 +13461,7 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
             <div style={{ fontSize: 22 }}>{r.nv.atual.icone}</div>
             <div style={{ flex: 1 }}>
               <b style={{ fontSize: 14 }}>{r.u.nome}</b>
-              <div style={{ fontSize: 11, color: C.cinza }}>{r.nv.atual.nome}{r.g.streak >= 3 ? ` · 🔥 streak de ${r.g.streak} dias` : ""}</div>
+              <div style={{ fontSize: 12, color: C.cinza }}>{r.nv.atual.nome}{r.g.streak >= 3 ? ` · 🔥 streak de ${r.g.streak} dias` : ""}</div>
               <div style={{ background: "#0f2f33", borderRadius: 999, height: 5, marginTop: 4, maxWidth: 260, overflow: "hidden" }}>
                 <div style={{ width: `${Math.min(100, r.nv.progresso * 100)}%`, background: r.nv.atual.cor, height: "100%" }} />
               </div>
@@ -13538,7 +13538,7 @@ function TelaGestor({ acoes = [], respostas = [], atas = [], usuarios, registros
       <div style={{ ...S.card, marginTop: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
           <div style={{ ...S.display, fontSize: 15, color: C.cinza }}>Trilha de auditoria</div>
-          <div style={{ fontSize: 11, color: C.cinza }}>{logsFiltrados.length} de {logs.length} evento(s)</div>
+          <div style={{ fontSize: 12, color: C.cinza }}>{logsFiltrados.length} de {logs.length} evento(s)</div>
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
           <select aria-label="Filtrar por tipo de ação" style={{ ...S.input, width: 200, fontSize: 12 }} value={filtroAcao} onChange={e => setFiltroAcao(e.target.value)}>

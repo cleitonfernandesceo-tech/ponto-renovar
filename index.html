@@ -9,6 +9,14 @@
 <!-- ===== Identificação da aba / instalação no celular ===== -->
 <title>Ponto Renovar · Registro de jornada — Renovar Tech</title>
 <meta name="description" content="Sistema interno de ponto eletrônico da Renovar Tech Ltda. Acesso restrito a colaboradores cadastrados.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cleitonfernandesceo-tech.github.io/ponto-renovar/">
+<meta property="og:title" content="Ponto Renovar">
+<meta property="og:description" content="Sistema interno de ponto e jornada da Renovar Tech. Acesso restrito a colaboradores cadastrados.">
+<meta property="og:image" content="https://cleitonfernandesceo-tech.github.io/ponto-renovar/capa-link.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="application-name" content="Ponto Renovar">
 <meta name="apple-mobile-web-app-title" content="Ponto Renovar">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -225,7 +233,7 @@ tbody tr:hover{background:rgba(127,209,192,.06)}
 .pr-detalhes>summary{
   list-style:none;cursor:pointer;-webkit-user-select:none;user-select:none;
   padding:11px 14px;display:flex;align-items:center;gap:10px;
-  font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8fb5b5;
+  font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8fb5b5;
   transition:color .18s ease,background-color .18s ease;
 }
 .pr-detalhes>summary::-webkit-details-marker{display:none}
@@ -353,10 +361,10 @@ body{font-size:15px;line-height:1.5}
      "escapar" do clique: apertava no Entrar e o clique caia no fundo do cartao. */
   position:relative;
   animation:prSobe .5s cubic-bezier(.2,.7,.25,1) backwards;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -18px 34px -22px rgba(0,0,0,.8),0 38px 72px -30px rgba(0,0,0,.9),0 14px 30px -16px rgba(0,103,102,.5) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -18px 34px -22px rgba(2,12,11,.8),0 38px 72px -30px rgba(2,12,11,.9),0 14px 30px -16px rgba(0,103,102,.5) !important;
   transition:transform .35s cubic-bezier(.2,.7,.25,1),box-shadow .35s ease;
 }
-.pr-login-card h1{transform:translateZ(30px);text-shadow:0 3px 0 rgba(0,0,0,.55),0 16px 30px rgba(0,0,0,.5)}
+.pr-login-card h1{transform:translateZ(30px);text-shadow:0 3px 0 rgba(2,12,11,.55),0 16px 30px rgba(2,12,11,.5)}
 /* Entrada escalonada dos destaques (termina em repouso). */
 .pr-ponto-card{animation:prSobe .25s ease-out backwards}
 [data-proximo-passo]{animation:prSobe .45s cubic-bezier(.2,.7,.25,1) .07s backwards}
@@ -402,7 +410,7 @@ body{font-size:15px;line-height:1.5}
   color:transparent;-webkit-text-stroke:1px rgba(127,209,192,.16);pointer-events:none;
 }
 .pr-cena-dia-topo{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:14px}
-.pr-cena-dia-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7FD1C0}
+.pr-cena-dia-eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7FD1C0}
 .pr-cena-dia-titulo{font-family:Oswald,Inter,sans-serif;font-size:clamp(20px,4.5vw,26px);line-height:1.1;font-weight:700;letter-spacing:-.01em;margin-top:3px;text-shadow:0 3px 0 rgba(0,0,0,.5),0 16px 30px rgba(0,0,0,.5)}
 .pr-cena-dia-anel{
   flex:0 0 auto;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
@@ -434,7 +442,7 @@ body{font-size:15px;line-height:1.5}
 .pr-cena-camada-texto b{display:block;font-size:15px;line-height:1.25}
 .pr-cena-camada-texto small{display:block;color:rgba(232,244,244,.76);font-size:12px;line-height:1.4;margin-top:1px}
 .pr-cena-camada-selo{
-  flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;
+  flex:0 0 auto;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;
   padding:6px 8px;border-radius:999px;border:1px solid rgba(127,209,192,.45);color:#BDEBE2;
 }
 .estado-atual .pr-cena-camada-selo{background:#FF5A1F;border-color:#FF5A1F;color:#1A0E06}
@@ -451,7 +459,7 @@ body{font-size:15px;line-height:1.5}
   transition:background .35s ease,color .35s ease,border-color .35s ease;
 }
 .pr-cena-pacote b{font-family:Oswald,Inter,sans-serif;font-size:19px;letter-spacing:.02em;text-transform:uppercase}
-.pr-cena-pacote small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.78}
+.pr-cena-pacote small{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.78}
 .pr-cena-pacote-tampa{
   position:absolute;inset:0 0 auto;height:15px;border-radius:14px 14px 6px 6px;
   background:linear-gradient(90deg,#006766 0 47%,#FF5A1F 47% 53%,#006766 53%);
@@ -474,7 +482,7 @@ body{font-size:15px;line-height:1.5}
   .pr-cena-dia-anel span{width:48px;height:48px}
   .pr-cena-camada{min-height:56px;padding:8px 10px;gap:9px}
   .pr-cena-camada-numero{font-size:21px}
-  .pr-cena-camada-selo{font-size:11px;padding:5px 7px}
+  .pr-cena-camada-selo{font-size:12px;padding:5px 7px}
 }
 @media (prefers-reduced-motion:reduce){
   .pr-cena-dia-anel,.pr-cena-camada,.pr-sucesso{animation:none !important}
@@ -532,7 +540,7 @@ body{font-size:15px;line-height:1.5}
 }
 @media (max-width:380px){
   .pr-mobile-nav{left:6px;right:6px;padding:5px}
-  .pr-mobile-nav button{font-size:11.5px;min-height:54px}
+  .pr-mobile-nav button{font-size:12px;min-height:54px}
   .conteudo{padding-left:10px !important;padding-right:10px !important}
 }
 @keyframes prSucesso{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
@@ -604,7 +612,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
   font-weight:800;font-size:15px;line-height:1.25;box-sizing:border-box;
   transition:transform .25s cubic-bezier(.16,.84,.24,1),box-shadow .25s ease;
 }
-.pr-abrir-conteudo small{font-size:11.5px;font-weight:600;color:rgba(232,244,244,.82)}
+.pr-abrir-conteudo small{font-size:12px;font-weight:600;color:rgba(232,244,244,.82)}
 .pr-abrir-conteudo:active{transform:translateY(2px) scale(.99)}
 .pr-abrir-conteudo:focus-visible{outline:3px solid #FFB38A;outline-offset:2px}
 .pr-abrir-conteudo-menu{margin:4px 0}
@@ -654,7 +662,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 .pr-semana-dia{transition:transform .3s cubic-bezier(.2,1.35,.3,1),box-shadow .3s ease;touch-action:manipulation}
 .pr-semana-dia.ativo{transform:perspective(700px) translate3d(0,-3px,14px) rotateX(4deg)}
 .pr-semana-dia-selo{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;margin:5px auto 0;
-  color:#04181a;font-size:11px;font-weight:900;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 12px -6px rgba(0,0,0,.8)}
+  color:#04181a;font-size:12px;font-weight:900;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 12px -6px rgba(0,0,0,.8)}
 /* Login: relogio em camadas de luz ao lado do titulo, toque separa/junta */
 .pr-login-topo{display:flex;align-items:center;gap:16px}
 .pr-login-topo-texto{flex:1;min-width:0}
@@ -668,7 +676,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 .pr-login-relogio-camada.camada-2{inset:3px;border:1px solid rgba(255,90,31,.34);transform:translate(3.5px,3.5px);animation-delay:.07s}
 .pr-login-relogio-face{inset:0;border:2px solid rgba(127,209,192,.68);
   background:radial-gradient(70% 60% at 32% 22%,rgba(127,209,192,.28),transparent 62%),linear-gradient(150deg,#0d3336,#04181a 72%);
-  box-shadow:inset 0 2px 4px rgba(255,255,255,.20),inset 0 -12px 20px rgba(0,0,0,.55),0 22px 38px -18px rgba(0,0,0,.9)}
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.20),inset 0 -12px 20px rgba(2,12,11,.55),0 22px 38px -18px rgba(2,12,11,.9)}
 .pr-login-relogio.separado .camada-1{transform:translate(14px,14px)}
 .pr-login-relogio.separado .camada-2{transform:translate(7px,7px)}
 .pr-login-relogio.separado .pr-login-relogio-face{transform:translate(-4px,-4px) scale(1.02)}
@@ -677,7 +685,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 .pr-login-relogio-hora{left:calc(50% - 2px);width:4px;height:21%;background:#E8F4F4}
 .pr-login-relogio-minuto{left:calc(50% - 1.5px);width:3px;height:33%;background:#FFB38A}
 .pr-login-relogio-centro{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;
-  background:#FF5A1F;transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+  background:#FF5A1F;transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(2,12,11,.6)}
 .pr-login-relogio-fio{position:absolute;inset:0;overflow:hidden;border-radius:50%;pointer-events:none}
 .pr-login-relogio-fio::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:38%;
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.30),transparent);
@@ -710,7 +718,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 .pr-hoje-camada-numero{font-family:Oswald,Inter,sans-serif;font-size:17px;font-weight:700;line-height:1;color:#7FD1C0}
 .pr-hoje-camada.estado-atual .pr-hoje-camada-numero{color:#FFB38A}
 .pr-hoje-camada-nome{font-size:12.5px;font-weight:700;line-height:1.2}
-.pr-hoje-camada-selo{font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#BDEBE2}
+.pr-hoje-camada-selo{font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#BDEBE2}
 .pr-hoje-camada.estado-feito .pr-hoje-camada-selo{color:#35C26E}
 /* Sucesso: pacote fecha com selo sobre o comprovante (registro ja gravado) */
 .pr-pacote-sucesso{position:relative;height:58px;margin-top:12px;border-radius:14px;overflow:hidden;
@@ -743,18 +751,18 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 /* Mais/gestor: hub em camadas (Painel + Conteudo), itens sobem em cascata */
 .pr-mais-etapa4{perspective:900px}
 .pr-mais-etapa4>*{animation:prMaisSobe .38s cubic-bezier(.2,1.3,.3,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
-.pr-mais-hub-rotulo{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7FD1C0;padding:2px 4px 0}
+.pr-mais-hub-rotulo{grid-column:1/-1;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7FD1C0;padding:2px 4px 0}
 .pr-mobile-mais .pr-hub-card{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:60px;
   background:linear-gradient(140deg,#006766,#0a3d3e);border-color:rgba(127,209,192,.55);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 16px 30px -16px rgba(0,103,102,.85);position:relative;overflow:hidden}
-.pr-hub-card small{font-size:11.5px;font-weight:600;color:rgba(232,244,244,.82)}
+.pr-hub-card small{font-size:12px;font-weight:600;color:rgba(232,244,244,.82)}
 .pr-hub-card::after,.pr-abrir-conteudo::after{content:"";position:absolute;top:0;left:0;width:34%;height:100%;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
   transform:translateX(-140%) skewX(-14deg);pointer-events:none}
 .pr-hub-card:active::after,.pr-abrir-conteudo:active::after{animation:prFioLuz .55s ease-out 1}
 .pr-mobile-mais button:active,.pr-mobile-mais .pr-abrir-conteudo:active{transform:translateY(2px) scale(.985)}
 .pr-abrir-conteudo{position:relative;overflow:hidden;padding-right:96px}
-.pr-abrir-conteudo-selo{position:absolute;top:8px;right:10px;font-size:11px;font-weight:900;letter-spacing:.08em;
+.pr-abrir-conteudo-selo{position:absolute;top:8px;right:10px;font-size:12px;font-weight:900;letter-spacing:.08em;
   text-transform:uppercase;color:#BDEBE2;border:1px solid rgba(127,209,192,.5);border-radius:999px;padding:3px 7px}
 /* Menu desktop: profundidade no toque/hover sem esconder nada */
 .sidebar .menu button{transition:transform .25s cubic-bezier(.2,1.3,.3,1),background .2s ease,border-color .2s ease}
@@ -845,7 +853,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 .pr-login-relogio-segundo{position:absolute;bottom:50%;left:calc(50% - .75px);width:1.5px;height:42%;
   border-radius:999px;background:#FF5A1F;transform-origin:50% 100%}
 /* Semana: selo com simbolo do estado real, nunca circulo vazio de loading */
-.pr-semana-dia-selo{font-size:11px}
+.pr-semana-dia-selo{font-size:12px}
 /* ---------- Gavetas anti-poluicao ---------- */
 .pr-gaveta-botao{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
   padding:12px 16px;border-radius:16px;cursor:pointer;text-align:left;color:#E8F4F4;font:inherit;
@@ -894,7 +902,7 @@ button.pr-cena-camada:focus-visible{outline:3px solid #FFB38A;outline-offset:2px
 .pr-gaveta-voltar{flex:0 0 auto;width:100%;min-height:56px;margin-top:14px;border-radius:16px;cursor:pointer;
   border:1px solid rgba(127,209,192,.5);background:#006766;color:#fff;
   font:inherit;font-size:16px;font-weight:800;touch-action:manipulation}
-.pr-gaveta-grupo{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+.pr-gaveta-grupo{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
   color:#7FD1C0;padding:16px 4px 8px}
 .pr-gaveta-grupo:first-child{padding-top:2px}
 .pr-gaveta-item{display:flex;align-items:center;width:100%;min-height:56px;padding:12px 16px;margin-top:8px;
@@ -1060,6 +1068,8 @@ body{color:#F6F1E9}
 }
 @media print{.pr-cena-dia{background:#fff;color:#111;border-color:#ccc}}
 
+/* zero cortado em codigos (hash, assinatura) para nao confundir com a letra O */
+code,kbd,pre,[style*="monospace"]{font-variant-numeric:slashed-zero}
 </style>
 <script>
 /* Anti-clickjacking possível numa página estática: X-Frame-Options e CSP frame-ancestors
@@ -6949,7 +6959,7 @@ function MedidorPremio({
     }
   })), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: m.estourou ? C.vermelho : C.cinza,
       marginTop: 4
     }
@@ -7609,7 +7619,7 @@ const S = {
     padding: "12px 20px",
     cursor: "pointer",
     fontSize: 15,
-    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 #E85D1F, 0 10px 24px -8px rgba(0,0,0,0.55), 0 18px 36px -16px rgba(0,103,102,0.55)"
+    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 #E85D1F, 0 10px 24px -8px rgba(2,12,11,0.55), 0 18px 36px -16px rgba(0,103,102,0.55)"
   },
   btnGhost: {
     background: "linear-gradient(180deg, " + C.vidroForte + ", rgba(255,255,255,0.015))",
@@ -7628,7 +7638,7 @@ const S = {
     color: C.branco,
     width: "100%",
     fontSize: 15,
-    boxShadow: "inset 0 2px 6px rgba(0,0,0,0.28)"
+    boxShadow: "inset 0 2px 6px rgba(2,12,11,0.28)"
   },
   tag: (bg, fg) => ({
     background: bg,
@@ -7720,7 +7730,7 @@ function AvatarFoto({
     alignItems: "center",
     justifyContent: "center",
     fontWeight: 800,
-    fontSize: Math.max(11, Math.round(t * 0.38)),
+    fontSize: Math.max(12, Math.round(t * 0.38)),
     flexShrink: 0,
     overflow: "hidden"
   };
@@ -8068,7 +8078,7 @@ function BiometriaCheck({
       onClick: () => onSemVerificacao(semCredencial ? "sem_credencial" : diag.motivo)
     }, "Registrar ponto sem verifica\xE7\xE3o")), /*#__PURE__*/React.createElement("p", {
       style: {
-        fontSize: 11.5,
+        fontSize: 12,
         color: C.cinza,
         marginTop: 10,
         lineHeight: 1.5
@@ -8095,7 +8105,7 @@ function BiometriaCheck({
     }
   }, "Confirme sua identidade com ", /*#__PURE__*/React.createElement("b", null, "Face ID / digital do seu aparelho")), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 4,
       lineHeight: 1.5
@@ -8148,7 +8158,7 @@ function BiometriaCheck({
     onClick: () => onSemVerificacao(motivo)
   }, "Registrar sem verifica\xE7\xE3o")), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 8
     }
@@ -8322,7 +8332,7 @@ class RedeDeSeguranca extends React.Component {
       onClick: this.copiar
     }, "Copiar detalhes")), /*#__PURE__*/React.createElement("p", {
       style: {
-        fontSize: 11,
+        fontSize: 12,
         color: C.cinza,
         margin: "12px 0 0",
         lineHeight: 1.5,
@@ -11906,7 +11916,7 @@ function AppInterno() {
           .topo-logo span { margin-left: 4px; }
           .topo-empresa { display: none !important; }
           .topo-status { grid-area: status; margin-top: 0 !important; overflow: hidden; text-align: center; }
-          .topo-status span { font-size: 11px !important; white-space: nowrap; }
+          .topo-status span { font-size: 12px !important; white-space: nowrap; }
           .perfil { grid-area: perfil; margin-top: 0 !important; border-top: none !important; padding-top: 0 !important; display: flex; align-items: center; gap: 8px; }
           .perfil > div:first-child > div:last-child { display: none; }
           .perfil > div:first-child > div:first-child { width: 44px !important; height: 44px !important; font-size: 14px; }
@@ -11998,7 +12008,7 @@ function AppInterno() {
   }, "RENOVAR")), /*#__PURE__*/React.createElement("div", {
     className: "topo-empresa",
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 6
     }
@@ -12054,7 +12064,7 @@ function AppInterno() {
   }, (i === 0 || i === 4) && /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
     style: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: 800,
       letterSpacing: "0.12em",
       textTransform: "uppercase",
@@ -12094,7 +12104,7 @@ function AppInterno() {
     }
   }, user.nome), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza
     }
   }, user.papel === "gestor" ? "Gestor" : "Colaborador", user.matricula ? ` · ${user.matricula}` : ""))), /*#__PURE__*/React.createElement("button", {
@@ -12110,7 +12120,7 @@ function AppInterno() {
     className: "rodape-empresa",
     style: {
       marginTop: 14,
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       lineHeight: 1.6,
       borderTop: "1px solid rgba(191,227,227,.18)",
@@ -12943,7 +12953,7 @@ function TelaConvite({
     }
   }), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: 800,
       letterSpacing: "0.14em",
       textTransform: "uppercase",
@@ -13193,7 +13203,7 @@ function Login({
     className: "pr-login-topo-texto"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: 800,
       letterSpacing: "0.14em",
       textTransform: "uppercase",
@@ -13677,7 +13687,7 @@ function CartaoBemEstar({
     onClick: () => setMeta(aguaGravarMeta(userId, meta - 1))
   }, "\u2212"), /*#__PURE__*/React.createElement("span", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       minWidth: 62,
       textAlign: "center"
@@ -13720,7 +13730,7 @@ function CartaoBemEstar({
   }))), /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "right",
-      fontSize: 11,
+      fontSize: 12,
       color: atrasado ? C.agua : C.cinza,
       marginTop: 12
     }
@@ -13849,7 +13859,7 @@ function CartaoDespedida({
     }, copiado === r.id ? "\u2714 Copiada" : "Copiar"));
   }), copiado === "erro" && /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.vermelho,
       margin: "8px 0 0"
     }
@@ -14503,7 +14513,7 @@ function CartaoSuaSemana({
     }
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: 800,
       letterSpacing: "0.12em",
       textTransform: "uppercase",
@@ -14554,7 +14564,7 @@ function CartaoSuaSemana({
     }, /*#__PURE__*/React.createElement("span", {
       style: {
         display: "block",
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: 700,
         lineHeight: 1.15,
         color: d.ehHoje ? C.menta : C.cinza
@@ -14562,7 +14572,7 @@ function CartaoSuaSemana({
     }, nomeDia[iDia], d.ehHoje ? /*#__PURE__*/React.createElement("span", {
       style: {
         display: "block",
-        fontSize: 11
+        fontSize: 12
       }
     }, "hoje") : null), /*#__PURE__*/React.createElement("span", {
       style: {
@@ -14581,7 +14591,7 @@ function CartaoSuaSemana({
     }, simboloDiaSemana(d)), /*#__PURE__*/React.createElement("span", {
       style: {
         display: "block",
-        fontSize: 11,
+        fontSize: 12,
         letterSpacing: "-.03em",
         color: C.cinza,
         marginTop: 3,
@@ -14685,7 +14695,7 @@ function CartaoSuaSemana({
     }
   }, "Faltou uma batida neste dia. Fale com seu gestor para corrigir \u2014 ele acerta o hor\xE1rio com voc\xEA."))), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       lineHeight: 1.55,
       margin: "10px 0 0"
@@ -14968,7 +14978,7 @@ function TelaPonto({
   }, batidaRecente ? `Aguarde ${batidaRecente}s` : rotuloBatida), /*#__PURE__*/React.createElement("p", {
     "aria-hidden": "true",
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "10px 0 0"
     }
@@ -15025,7 +15035,7 @@ function TelaPonto({
   }, "Procurando onde voc\xEA est\xE1\u2026"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: C.cinza,
-      fontSize: 11.5,
+      fontSize: 12,
       marginTop: 4
     }
   }, "Se o celular perguntar, toque em \"Permitir\". Dentro de pr\xE9dio pode demorar alguns segundos \u2014 n\xE3o feche a tela.")), fluxoPonto === "biometria" && /*#__PURE__*/React.createElement("div", {
@@ -15109,7 +15119,7 @@ function TelaPonto({
   }, "NSR: ", /*#__PURE__*/React.createElement("b", null, String(comprovante.nsr).padStart(9, "0")), /*#__PURE__*/React.createElement("br", null), EMPRESA.nome, " \xB7 CNPJ ", EMPRESA.cnpj, /*#__PURE__*/React.createElement("br", null), "Local: ", EMPRESA.endereco, /*#__PURE__*/React.createElement("br", null), "Colaborador: ", user.nome, cpfValido(user.cpf) ? ` · CPF ${fmtCPF(user.cpf)}` : "", /*#__PURE__*/React.createElement("br", null), "Programa (REP-P): ", CONFIG_FISCAL.ptrp.nome, " ", CONFIG_FISCAL.ptrp.versao, " \xB7 INPI ", /^0*$/.test(CONFIG_FISCAL.nrInpi) ? "registro em andamento" : CONFIG_FISCAL.nrInpi, /*#__PURE__*/React.createElement("br", null), "Marca\xE7\xE3o: ", /*#__PURE__*/React.createElement("b", null, comprovante.tipo.toUpperCase()), " em ", fmtDataHora(comprovante.ts), /*#__PURE__*/React.createElement("br", null), "Geo: ", comprovante.lat != null ? `${comprovante.lat}, ${comprovante.lng}` : comprovante.geoStatus === "dispensado_por_falha" ? "sem localização (justificada)" : comprovante.geoStatus === "sem_geofence" ? "não exigida" : "indisponível", geo?.local ? ` · dentro do raio de "${geo.local}"` : "", " \xB7 Identidade: ", comprovante.metodo === "webauthn_servidor" ? "biometria validada no servidor" : comprovante.metodo === "webauthn_local" ? "biometria conferida localmente (demo)" : "sem verificação biométrica", /*#__PURE__*/React.createElement("br", null), "Hash SHA-256: ", /*#__PURE__*/React.createElement("b", {
     style: {
       fontFamily: "monospace",
-      fontSize: 11
+      fontSize: 12
     }
   }, comprovante.hashSha256 ? comprovante.hashSha256.substring(0, 16) + "…" : "—"), comprovante.hashSha256 && /*#__PURE__*/React.createElement("span", {
     title: comprovante.hashSha256,
@@ -15149,7 +15159,7 @@ function TelaPonto({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: 800,
       letterSpacing: "0.12em",
       textTransform: "uppercase",
@@ -15220,7 +15230,7 @@ function TelaPonto({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: 800,
       letterSpacing: "0.12em",
       textTransform: "uppercase",
@@ -15282,7 +15292,7 @@ function TelaPonto({
     }
   }, "Para receber aviso do celular, adicione o app \xE0 tela de in\xEDcio.")), (notifStatus === "denied" || notifStatus === "unsupported") && /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "8px 0 0"
     }
@@ -15534,7 +15544,7 @@ function TelaEspelho({
     key: rot
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza
     }
   }, rot), /*#__PURE__*/React.createElement("div", {
@@ -15593,7 +15603,7 @@ function TelaEspelho({
       }
     }, dia, " ", /*#__PURE__*/React.createElement("span", {
       style: {
-        fontSize: 11,
+        fontSize: 12,
         color: C.cinza,
         fontWeight: 400
       }
@@ -15613,7 +15623,7 @@ function TelaEspelho({
       if (pend) return /*#__PURE__*/React.createElement("span", {
         style: {
           ...S.tag(C.amarelo, "#04181a"),
-          fontSize: 11
+          fontSize: 12
         },
         title: pend.motivo
       }, "em an\xE1lise");
@@ -15627,14 +15637,14 @@ function TelaEspelho({
       }, recusado && /*#__PURE__*/React.createElement("span", {
         style: {
           ...S.tag(C.vermelho, C.preto),
-          fontSize: 11
+          fontSize: 12
         },
         title: recusado.resposta || "sem resposta"
       }, "recusado"), /*#__PURE__*/React.createElement("button", {
         style: {
           ...S.btnGhost,
           padding: "5px 10px",
-          fontSize: 11
+          fontSize: 12
         },
         onClick: () => setPedindo({
           dia: dataISO(new Date(regs[0].ts)),
@@ -16578,7 +16588,7 @@ function CartaoReuniao({
     key: i,
     style: {
       ...S.tag(C.grafite, C.cinza),
-      fontSize: 11
+      fontSize: 12
     }
   }, b.min + " min · " + b.titulo))), (pauta[iR] || []).length ? /*#__PURE__*/React.createElement("div", {
     style: {
@@ -16698,7 +16708,7 @@ function Roteiro({
     onClick: () => irPara(i),
     style: {
       ...S.tag(C.grafite, C.cinza),
-      fontSize: 11,
+      fontSize: 12,
       cursor: "pointer",
       border: "1px solid " + (i === idx ? C.amarelo : C.borda),
       color: i === idx ? C.amarelo : C.cinza,
@@ -16733,7 +16743,7 @@ function Roteiro({
     }
   }, mmss(restam)), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza
     }
   }, "bloco de " + bloco.min + " min")), /*#__PURE__*/React.createElement("div", {
@@ -16895,7 +16905,7 @@ function FormEnergia({
     }
   }, "guardado neste aparelho \u2714")), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "10px 0 0",
       lineHeight: 1.6
@@ -17092,7 +17102,7 @@ function PainelImpedimentos({
     }
   }, x.autor), x.travado ? /*#__PURE__*/React.createElement("span", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.vermelho,
       border: "1px solid " + C.vermelho,
       borderRadius: 20,
@@ -17107,7 +17117,7 @@ function PainelImpedimentos({
     }
   }, x.texto), x.travado && x.anterior && x.anterior !== x.texto ? /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 4,
       opacity: 0.85,
@@ -17117,7 +17127,7 @@ function PainelImpedimentos({
     style: {
       ...S.btnGhost,
       padding: "4px 10px",
-      fontSize: 11.5,
+      fontSize: 12,
       marginTop: 8
     },
     onClick: () => onVirarCombinado(x)
@@ -17226,7 +17236,7 @@ function RespostasDoTime({
   }, l.nome), l.eu ? /*#__PURE__*/React.createElement("span", {
     style: {
       ...S.tag(C.amarelo, "#04181a"),
-      fontSize: 11
+      fontSize: 12
     }
   }, "voc\xEA") : null), !l.r || respostaVazia(l.r) ? /*#__PURE__*/React.createElement("div", {
     style: {
@@ -17324,7 +17334,7 @@ function FormCombinado({
     }
   }, "Registrar um combinado desta etapa"), veioDe && texto.trim() ? /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.branco,
       margin: "0 0 6px",
       lineHeight: 1.5
@@ -17456,14 +17466,14 @@ function ListaCombinados({
       }
     }, a.texto), /*#__PURE__*/React.createElement("div", {
       style: {
-        fontSize: 11.5,
+        fontSize: 12,
         color: atrasado ? C.vermelho : C.cinza,
         marginTop: 3
       }
     }, (a.dono ? a.dono : "sem dono") + (a.prazo ? " · até " + a.prazo.split("-").reverse().join("/") : " · sem prazo") + (a.origem ? " · " + a.origem : ""))));
   }), compacta && abertas.length > 4 && /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "8px 0 0"
     }
@@ -17788,7 +17798,7 @@ function TelaTime({
     }
   }), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 5
     }
@@ -17943,7 +17953,7 @@ function TelaTime({
     disabled: salvandoSala
   }, "Sugerir endere\xE7os")), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "8px 0 0",
       lineHeight: 1.5
@@ -18102,7 +18112,7 @@ function AbaMural({
     }
   }, c.tipo === "superacao" ? "💪" : "🏆"), c.texto), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 4
     }
@@ -18192,7 +18202,7 @@ function AbaMural({
     }
   }, e.texto), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 4
     }
@@ -18202,7 +18212,7 @@ function AbaMural({
     descricao: "Seja o primeiro a reconhecer algu\xE9m do time."
   })), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "14px 0 0",
       lineHeight: 1.6,
@@ -18295,7 +18305,7 @@ function AbaMotiva({
     }
   }, aviso), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "12px 0 0",
       lineHeight: 1.6
@@ -18411,7 +18421,7 @@ function AbaAnjo({
     }
   }, "Nenhuma rodada aberta no momento."), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "12px 0 0",
       lineHeight: 1.6
@@ -18512,7 +18522,7 @@ function CartaoNumero({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       letterSpacing: 0.7,
       textTransform: "uppercase"
@@ -18526,7 +18536,7 @@ function CartaoNumero({
     }
   }, valor), nota ? /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 5,
       lineHeight: 1.5
@@ -18727,7 +18737,7 @@ function FormElogioReuniao({
     }
   }, erro) : null, /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 10,
       lineHeight: 1.6
@@ -18868,7 +18878,7 @@ function EncerrarReuniao({
   if (!ultimo) {
     return /*#__PURE__*/React.createElement("p", {
       style: {
-        fontSize: 11.5,
+        fontSize: 12,
         color: C.cinza,
         margin: 0,
         lineHeight: 1.6
@@ -18924,7 +18934,7 @@ function EncerrarReuniao({
     }
   }, erro) : null, /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 10,
       lineHeight: 1.6
@@ -19038,7 +19048,7 @@ function TelaGame({
     }
   }, "\uD83C\uDFC6 Ranking da equipe"), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza
     }
   }, "competi\xE7\xE3o saud\xE1vel \xB7 reconhecimento interno \xB7 sem impacto salarial")), ranking.map((r, i) => {
@@ -19077,7 +19087,7 @@ function TelaGame({
       }
     }, r.nome, eu ? " (você)" : ""), /*#__PURE__*/React.createElement("div", {
       style: {
-        fontSize: 11,
+        fontSize: 12,
         color: C.cinza
       }
     }, r.nv.atual.nome, r.streak >= 3 ? ` · 🔥 ${r.streak} dias` : ""), /*#__PURE__*/React.createElement("div", {
@@ -19160,7 +19170,7 @@ function TelaGame({
     }
   }, nv.faltam, " pts"), " pro n\xEDvel ", nv.proximo.icone, " ", nv.proximo.nome, " (", nv.proximo.min, " pts)") : /*#__PURE__*/React.createElement(React.Fragment, null, "N\xEDvel m\xE1ximo alcan\xE7ado \u2014 refer\xEAncia da equipe \uD83D\uDC8E"))), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       textAlign: "right"
     }
@@ -19329,7 +19339,7 @@ function TelaGame({
     }
   }, b.nome), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 2
     }
@@ -19376,7 +19386,7 @@ function TelaGame({
     }
   }, b.alvo > 1 ? `${Math.min(b.valor, b.alvo)}/${b.alvo}` : `${Math.round(b.pct * 100)}%`)), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza
     }
   }, b.desc), /*#__PURE__*/React.createElement("div", {
@@ -19562,7 +19572,7 @@ function TelaBanco({
     }
   }, msg.txt), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 8
     }
@@ -19848,7 +19858,7 @@ function GateConsentimentoLGPD({
     disabled: enviando
   }, "Sair")), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 10
     }
@@ -20001,7 +20011,7 @@ function SecaoDireitoImagem({
     onClick: salvar
   }, salvando ? "⏳…" : "Salvar minha escolha"), /*#__PURE__*/React.createElement("span", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza
     }
   }, imagem?.atualizadoEm ? `Registrado em ${fmtDataHora(imagem.atualizadoEm)} · uso de imagem: ${imagem.autorizada ? "autorizado" : "não autorizado"}` : "Ainda sem registro — marque as opções e salve.")), msg && /*#__PURE__*/React.createElement("p", {
@@ -20012,7 +20022,7 @@ function SecaoDireitoImagem({
     }
   }, msg.txt), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "8px 0 0",
       lineHeight: 1.5
@@ -20039,7 +20049,7 @@ function SecaoImagens({
     }
   }, "\uD83D\uDCF8 Autoriza\xE7\xF5es de imagem"), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: sem.length ? C.amarelo : C.cinza,
       margin: "6px 0 0",
       lineHeight: 1.5
@@ -20092,7 +20102,7 @@ function SecaoImagens({
     }, c?.atualizadoEm ? fmtDataHora(c.atualizadoEm) : "sem registro"));
   })))), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "8px 0 0",
       lineHeight: 1.5
@@ -20137,7 +20147,7 @@ function SecaoCodigoConduta({
     }
   }, "\uD83D\uDCDC C\xF3digo de conduta \u2014 regras internas ", /*#__PURE__*/React.createElement("span", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza
     }
   }, "\xB7 vers\xE3o ", CONDUTA_VERSAO)), /*#__PURE__*/React.createElement("p", {
@@ -20188,7 +20198,7 @@ function SecaoCodigoConduta({
     onClick: aceitar
   }, salvando ? "⏳…" : emDia ? "Confirmar de novo" : "Li e aceito estas regras"), /*#__PURE__*/React.createElement("span", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: emDia ? C.verde : C.cinza
     }
   }, aceite ? `Aceito em ${fmtDataHora(aceite.em)} (versão ${aceite.ref})${emDia ? "" : " — texto atualizado, precisa de novo aceite"}` : "Ainda sem aceite registrado.")), msg && /*#__PURE__*/React.createElement("p", {
@@ -20199,7 +20209,7 @@ function SecaoCodigoConduta({
     }
   }, msg.txt), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "8px 0 0",
       lineHeight: 1.6
@@ -20287,7 +20297,7 @@ function SecaoBiometria({
   }, "\u2705 ", /*#__PURE__*/React.createElement("b", null, c.dispositivo || "Aparelho"), " ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: C.cinza,
-      fontSize: 11
+      fontSize: 12
     }
   }, "\xB7 cadastrado em ", fmtData(c.criadoEm), c.ultimoUso ? ` · último uso ${fmtData(c.ultimoUso)}` : "")), /*#__PURE__*/React.createElement("button", {
     style: {
@@ -20333,7 +20343,7 @@ function SecaoBiometria({
     }
   }, msg.txt), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 10,
       lineHeight: 1.5
@@ -21217,7 +21227,7 @@ function FichaColaborador({
     style: {
       ...S.btnGhost,
       padding: "3px 9px",
-      fontSize: 11
+      fontSize: 12
     },
     onClick: () => roda(() => handlers.removerLinhaVT(l.id), "Linha removida.")
   }, "Remover"))), /*#__PURE__*/React.createElement("div", {
@@ -21335,7 +21345,7 @@ function FichaColaborador({
     style: {
       ...S.btnGhost,
       padding: "3px 9px",
-      fontSize: 11
+      fontSize: 12
     },
     onClick: () => roda(() => handlers.removerDependente(x.id), "Dependente removido.")
   }, "Remover"))), /*#__PURE__*/React.createElement("div", {
@@ -22562,7 +22572,7 @@ function SecaoFolha({
     }
   }, "\uD83D\uDCB0 Folha de pagamento"), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "6px 0 0"
     }
@@ -22741,14 +22751,14 @@ function SecaoFolha({
     style: {
       ...S.btn,
       padding: "4px 10px",
-      fontSize: 11
+      fontSize: 12
     },
     onClick: salvarEdit
   }, "Salvar"), " ", /*#__PURE__*/React.createElement("button", {
     style: {
       ...S.btnGhost,
       padding: "4px 8px",
-      fontSize: 11
+      fontSize: 12
     },
     onClick: () => setEditRow(null)
   }, "\u2715"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("td", null, brl(f.salario)), /*#__PURE__*/React.createElement("td", {
@@ -22770,7 +22780,7 @@ function SecaoFolha({
     title: `Assinado em ${fmtDataHora(f.assinadoEm)}${f.assinaturaSha256 ? ` · SHA-256: ${f.assinaturaSha256}` : ""}`
   }, "\u2713 Assinado"), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 2
     }
@@ -22779,7 +22789,7 @@ function SecaoFolha({
     target: "_blank",
     rel: "noopener noreferrer",
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.azul,
       textDecoration: "underline",
       display: "block"
@@ -22795,7 +22805,7 @@ function SecaoFolha({
     style: {
       ...S.btnGhost,
       padding: "4px 8px",
-      fontSize: 11
+      fontSize: 12
     },
     onClick: () => pdfRecibos([f])
   }, "\uD83D\uDDA8"), " ", f.status === "rascunho" && /*#__PURE__*/React.createElement("button", {
@@ -22803,7 +22813,7 @@ function SecaoFolha({
     style: {
       ...S.btnGhost,
       padding: "4px 8px",
-      fontSize: 11
+      fontSize: 12
     },
     onClick: () => setEditRow({
       id: f.id,
@@ -22842,7 +22852,7 @@ function SecaoFolha({
     }
   }, "Guias fiscais de ", comp), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "4px 0 0"
     }
@@ -22976,7 +22986,7 @@ function SecaoFolha({
       borderColor: C.vermelho,
       color: C.vermelho,
       padding: "4px 10px",
-      fontSize: 11
+      fontSize: 12
     },
     onClick: () => rodar(() => onCancelarAdiant(a.id), "Adiantamento cancelado.")
   }, "Cancelar"))))));
@@ -24020,13 +24030,13 @@ function SecaoRecrutamento({
     }
   }, "\xB7 ", c.cargo) : null), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 2
     }
   }, [c.email, c.telefone, c.origem ? "veio de " + c.origem : "", "cadastrado em " + fmtData(String(c.criadoEm).slice(0, 10))].filter(Boolean).join(" · ")), c.observacao ? /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 2
     }
@@ -24127,7 +24137,7 @@ function SecaoRecrutamento({
     onClick: () => setContratando(null)
   }, "Cancelar"), /*#__PURE__*/React.createElement("span", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza
     }
   }, "O e-mail usado ser\xE1 ", c.email || "o que estiver no cadastro", ".")))));
@@ -24304,7 +24314,7 @@ function SecaoDocumentos({
     style: S.tag(admissional ? "#123B24" : "#3B2A12", admissional ? C.verde : C.amarelo)
   }, admissional ? "✓ " : "• ", "Exame admissional")), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: faltando.length || !admissional ? C.amarelo : C.verde,
       margin: "8px 0 0",
       lineHeight: 1.6
@@ -24553,7 +24563,7 @@ function SecaoContabilidade({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza
     }
   }, rot), /*#__PURE__*/React.createElement("div", {
@@ -24634,7 +24644,7 @@ function SecaoContabilidade({
     }
   }, "Guias de ", rotuloComp(alvo)), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "6px 0 0",
       lineHeight: 1.6
@@ -24875,7 +24885,7 @@ function SecaoContabilidade({
     }
   }, msg.txt), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "12px 0 0",
       lineHeight: 1.6
@@ -25133,7 +25143,7 @@ function CardHoleriteItem({
     }
   }, "\u2714 Assinado pelo gov.br em ", fmtDataHora(f.assinadoEm)), f.assinaturaSha256 && /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 4,
       wordBreak: "break-all"
@@ -25277,7 +25287,7 @@ function CardHoleriteItem({
     }
   }, sucesso), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 10
     }
@@ -25304,7 +25314,7 @@ function TelaHolerite({
     }
   }, "Holerite"), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 6
     }
@@ -26086,13 +26096,13 @@ function SecaoESocial({
     }
   }, it.nome), it.detalhe && /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 2
     }
   }, it.detalhe), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 2,
       lineHeight: 1.5
@@ -26113,7 +26123,7 @@ function SecaoESocial({
     }
   }, msg), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "10px 0 0",
       lineHeight: 1.6
@@ -26192,13 +26202,13 @@ function SecaoAgendaRH({
     }
   }, it.titulo), it.detalhe && /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 2
     }
   }, it.detalhe), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 2,
       lineHeight: 1.5
@@ -26213,7 +26223,7 @@ function SecaoAgendaRH({
     onClick: () => setTudo(!tudo)
   }, tudo ? "Mostrar só os 8 primeiros" : "Ver todos os " + itens.length + " itens"), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "10px 0 0",
       lineHeight: 1.6
@@ -27507,7 +27517,7 @@ function SecaoBackup({
     }
   }, "Arquivo gerado. Ele tem dados pessoais: guarde em local restrito (LGPD, art. 46)."), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "10px 0 0",
       lineHeight: 1.6
@@ -27557,7 +27567,7 @@ function SecaoAjustesPonto({
   }, "\u270E Corre\xE7\xF5es de ponto ", pendentes.length > 0 && /*#__PURE__*/React.createElement("span", {
     style: {
       ...S.tag(C.amarelo, "#04181a"),
-      fontSize: 11
+      fontSize: 12
     }
   }, pendentes.length, " esperando voc\xEA")), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -27774,7 +27784,7 @@ function SecaoAceites({
     }
   }, /*#__PURE__*/React.createElement("b", null, nomeDe(a.userId)), " \xB7 espelho de ", rotuloComp(a.ref), " \xB7 ", fmtDataHora(a.em), /*#__PURE__*/React.createElement("br", null), a.obs || "sem descrição"))), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       margin: "10px 0 0",
       lineHeight: 1.6
@@ -27868,7 +27878,7 @@ function SecaoLocais({
     }
   }, msg.txt), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza,
       marginTop: 8
     }
@@ -28079,7 +28089,7 @@ function TelaGestor({
       }
     }, imp.minutosDiferenca < 0 ? "−" : "+", hmm(Math.abs(imp.minutosDiferenca)), " no saldo")))), /*#__PURE__*/React.createElement("p", {
       style: {
-        fontSize: 11,
+        fontSize: 12,
         color: C.cinza,
         marginTop: 10,
         lineHeight: 1.5
@@ -28286,7 +28296,7 @@ function TelaGestor({
     }
   }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("b", null, "Desde 16/12/2026 (fim da escala 6x1, EC 141/2026): 42h semanais"), " \u2014 segunda a sexta 8h30\u201318h24 (8h24 por dia), sem expediente aos s\xE1bados. As 8h24 cabem no limite di\xE1rio de 8h25 da conven\xE7\xE3o do com\xE9rcio de BH."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("b", null, "Jornada de 8h/dia"), " (9h \xE0s 18h com 1h de intervalo) + s\xE1bado de 4h = 44h semanais desde 02/10/2026, dentro do limite da Constitui\xE7\xE3o (art. 7\xBA XIII). At\xE9 01/10/2026 eram 9h/dia + s\xE1bado de 5h = 50h semanais; as horas acima de 44h naquele per\xEDodo dependem de acordo de compensa\xE7\xE3o/banco de horas ou pagamento como extraordin\xE1rias. Confirme o enquadramento com o advogado trabalhista."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("b", null, "Lembretes de batida"), " viram aviso do celular quando voc\xEA autoriza (no iPhone \xE9 preciso adicionar o app \xE0 tela de in\xEDcio) e chegam mesmo com o app fechado, porque o aviso \xE9 enviado pelo servidor."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("b", null, "Sa\xEDda autom\xE1tica (18h em dia de semana, 12h no s\xE1bado desde 02/10/2026; antes 13h)"), " depende de uma rotina autom\xE1tica agendada no servidor. Confirme com quem cuida do sistema se a rotina das 23h est\xE1 ligada."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("b", null, "Biometria (Face ID ou digital)"), " comprova que quem bateu est\xE1 com o aparelho cadastrado e passou pelo Face ID/digital ", /*#__PURE__*/React.createElement("b", null, "daquele aparelho"), ". N\xE3o \xE9 reconhecimento facial contra foto de refer\xEAncia da empresa: qualquer rosto ou digital cadastrado naquele celular consegue bater o ponto."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("b", null, "Confer\xEAncia no servidor"), " antes de gravar a marca\xE7\xE3o: o servidor confirma que o pedido veio do aparelho cadastrado, que a biometria foi feita na hora e que ele n\xE3o \xE9 uma c\xF3pia de um pedido antigo.")), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: C.cinza,
       margin: "8px 0 0",
       lineHeight: 1.5
@@ -28312,7 +28322,7 @@ function TelaGestor({
     }
   }, "\uD83C\uDFAE Ranking de gamifica\xE7\xE3o"), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza
     }
   }, "\uD83C\uDF96 somente leitura \xB7 sem impacto salarial")), ranking.map((r, i) => /*#__PURE__*/React.createElement("div", {
@@ -28345,7 +28355,7 @@ function TelaGestor({
     }
   }, r.u.nome), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza
     }
   }, r.nv.atual.nome, r.g.streak >= 3 ? ` · 🔥 streak de ${r.g.streak} dias` : ""), /*#__PURE__*/React.createElement("div", {
@@ -28634,7 +28644,7 @@ function TelaGestor({
     }
   }, "Trilha de auditoria"), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: C.cinza
     }
   }, logsFiltrados.length, " de ", logs.length, " evento(s)")), /*#__PURE__*/React.createElement("div", {
@@ -28742,7 +28752,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.12.29-1';
+window.__APP_VERSAO = '2026.12.31-1';
 (function () {
   var instalado = false;
   try {
