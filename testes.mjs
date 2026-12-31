@@ -1965,9 +1965,9 @@ t("dezembro/2026 sem aviso; janeiro/2027 avisa tabela antiga", m.avisoTabelaVenc
 {
   const fonte = readFileSync("ponto-renovar.jsx", "utf8"), pagina = readFileSync("index.html", "utf8");
   t("ao entrar, a tela comeca do topo", fonte.includes("window.scrollTo(0, 0)"));
-  // LETRA-MINIMA-2712: nada na tela com letra menor que 11 (dono pediu leitura facil)
+  // LETRA-MINIMA-2712 (subiu para 12 em 31/12): nada na tela com letra menor que 12 (dono pediu leitura facil)
   const css = pagina.slice(0, pagina.indexOf("__APP_INICIO__"));
-  t("nenhuma letra menor que 11 nas telas", !/font-size:\s*(?:[1-9]|10)(?:\.\d+)?px/.test(css) && !/fontSize: (?:[1-9]|10)(?:\.\d+)?(?![\d.])/.test(fonte));
+  t("nenhuma letra menor que 12 nas telas", !/font-size:\s*(?:[1-9]|10|11)(?:\.\d+)?px/.test(css) && !/fontSize: (?:[1-9]|10|11)(?:\.\d+)?(?![\d.])/.test(fonte));
   t("pessoas e pedidos do painel nao espremem o texto no celular", (fonte.match(/className="pr-linha-quebra" style=\{\{ display: "flex", flexWrap: "wrap"/g) || []).length === 3 && pagina.includes(".pr-linha-quebra>:first-child{min-width:0;flex:1 1 240px}"));
   const cartao = (pagina.match(/\.pr-login-card\{[^}]*\}/) || [""])[0].replace(/\/\*[\s\S]*?\*\//g, "");
   t("cartao da entrada sem 3D que rouba o clique do Entrar", cartao.length > 20 && !cartao.includes("preserve-3d") && !/\.pr-login-card:focus-within\{transform:persp/.test(pagina));
