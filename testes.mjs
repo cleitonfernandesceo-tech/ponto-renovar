@@ -1973,6 +1973,26 @@ t("dezembro/2026 sem aviso; janeiro/2027 avisa tabela antiga", m.avisoTabelaVenc
   t("cartao da entrada sem 3D que rouba o clique do Entrar", cartao.length > 20 && !cartao.includes("preserve-3d") && !/\.pr-login-card:focus-within\{transform:persp/.test(pagina));
 }
 
+// ============================================================
+secao("Trava do ponto no banco (TRAVA-PONTO-NO-BANCO-3112)");
+{
+  // Confere o texto do SQL; o teste de verdade (Postgres em memoria) e o tools/testar-trava-ponto.mjs.
+  const tudo = leia('supabase/migrations/20261231120000_trava_ponto.sql');
+  const [regras, volta = ""] = tudo.split("---------- COMO VOLTAR ----------");
+  t("lembrete do dono no SQL", regras.includes("TRAVA-PONTO-NO-BANCO-3112, pedido do dono, NAO DESFAZER sem perguntar"));
+  t("registro de ponto: trava antes de criar e de alterar", /before insert or update on public\.registros_ponto/.test(regras));
+  t("registro de ponto: so saida automatica pendente muda", regras.includes("not (old.saida_automatica and not old.saida_confirmada)"));
+  t("registro de ponto: pessoa e dia nao trocam", regras.includes("new.usuario_id is distinct from old.usuario_id or new.data is distinct from old.data"));
+  t("registro de ponto: politica com WITH CHECK", /alter policy registros_update[\s\S]*?with check \(usuario_id = \(select auth\.uid\(\)\)\)/.test(regras));
+  t("gestor, servico e rotinas do banco seguem livres", regras.includes("current_user not in ('authenticated', 'anon')") && regras.includes("if public.is_gestor() then return new; end if;"));
+  t("alteracao do gestor no ponto vai para a auditoria", regras.includes("insert into public.auditoria (usuario_id, acao, detalhe)"));
+  for (const tab of ["ferias", "solicitacoes_folga", "atestados"])
+    t(`pedido de ${tab} nasce pendente`, new RegExp(`before insert on public\\.${tab}\\s+for each row execute function public\\.trava_pedido_pendente`).test(regras));
+  t("pedido: recusa status e decisao preenchidos", ["'pendente'", "decidido_por", "decidido_em"].every((x) => regras.includes(x)));
+  t("traz o caminho de volta", volta.includes("drop trigger if exists trg_trava_registro_ponto") && volta.includes("create policy registros_update"));
+  t("app so grava em registros_ponto pelos dois caminhos liberados", (src.match(/sbUpdate\(sessao\.token, "registros_ponto"/g) || []).length === 2 && !/sb(Insert|Upsert)\([^,]+, "registros_ponto"/.test(src));
+}
+
 console.log(`\n${"═".repeat(62)}`);
 console.log(falhas.length === 0
   ? `✅ TUDO CERTO — ${ok} testes passaram. Pode publicar.`
