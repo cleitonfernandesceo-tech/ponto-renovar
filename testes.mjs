@@ -508,6 +508,11 @@ t("continua havendo exatamente um export default (o build.mjs depende disso)",
   t("icones 3D: nao troca em campo de digitar nem lista de opcoes", /SEM_ICONE_3D = new Set\(\["option", "textarea", "input", "select"/.test(src));
   t("icones 3D: se a imagem faltar, volta o desenho antigo", /onError: iconeSeFalhar/.test(src));
   t("icones 3D: a pagina publicada leva a mesma peca", htmlPub.includes("React.__icones3d = true") && htmlPub.includes("./icones3d/"));
+// PONTOS-DE-LUZ-0201 (pedido do dono, 02/01/2027): onda de pontos de luz na tela de entrada. So o efeito, sem a Boombox.
+t("pontos de luz: a peca esta no app", /const PONTOS_DE_LUZ = \(function \(\) \{/.test(src) && /function CenaDePontos\(/.test(src));
+t("pontos de luz: a entrada acorda a onda com a senha", src.includes('<CenaDePontos cena="onda" estado={senha ? 1 : 0}'));
+t("pontos de luz: respeita movimento reduzido e aparelho sem WebGL2", /function menosMovimento\(/.test(src) && /function temWebGL2\(/.test(src));
+t("pontos de luz: a pagina publicada leva a peca", htmlPub.includes("PONTOS_DE_LUZ") && htmlPub.includes("cena-de-pontos"));
 }
 t("a tela de falha explica que as batidas nao foram perdidas",
   /continuam salvas/.test(blocoRede) && /nada foi perdido/.test(blocoRede));
