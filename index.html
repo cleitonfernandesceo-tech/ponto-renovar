@@ -1110,6 +1110,86 @@ const {
   useRef,
   useMemo
 } = React;
+/* ICONES-3D-0201 (02/01/2027, pedido do dono, NAO DESFAZER sem perguntar): "tem muito icone que nao
+   estao premium e com efeito realista como esse trofeu". Todo desenho simples (emoji) que aparece nas
+   TELAS do Ponto vira o icone 3D realista da pasta icones3d (Fluent Emoji 3D da Microsoft, licenca MIT).
+   So muda o que aparece na tela: texto de PDF, de mensagem e de campo de digitar continua como esta.
+   Se a imagem nao carregar, o navegador mostra o desenho antigo. Mesma peca do CRM (src/icones3d.js). */
+const TEM_ICONE_3D = new Set("1f331 1f3a5 1f3ae 1f3af 1f3c5 1f3c6 1f3e0 1f464 1f465 1f467 1f468 1f469 1f48e 1f4a1 1f4a7 1f4aa 1f4ac 1f4b0 1f4b3 1f4be 1f4c1 1f4c4 1f4c5 1f4c7 1f4ca 1f4cb 1f4cc 1f4cd 1f4ce 1f4dc 1f4e1 1f4e4 1f4e6 1f4e8 1f4f1 1f4f4 1f4f8 1f50b 1f510 1f512 1f517 1f525 1f5d2 1f607 1f680 1f68c 1f691 1f6aa 1f6cd 1f91d 1f947 1f948 1f949 1f9e9 1f9fe 1fa7a 1faaa 2699 26a0 26d4 2705 270d 2728 2795".split(" "));
+const ICONE_3D_PARTE = /((?:[\u2600-\u27BF\u2B50\u2B55]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])\uFE0F?)/;
+const ICONE_3D_TALVEZ = /[\u2600-\u27BF\u2B50\u2B55\uD83C-\uD83E]/;
+const SEM_ICONE_3D = new Set(["option", "textarea", "input", "select", "title", "style", "script", "text", "tspan", "noscript"]);
+const ESTILO_DO_ICONE_3D = {
+  display: "inline-block",
+  width: "1.22em",
+  height: "1.22em",
+  verticalAlign: "-0.24em",
+  margin: "0 .04em",
+  objectFit: "contain",
+  userSelect: "none"
+};
+function nomeDoIcone3D(desenho) {
+  const cods = [];
+  for (const letra of String(desenho)) {
+    const c = letra.codePointAt(0);
+    if (c !== 0xfe0f) cods.push(c.toString(16));
+  }
+  return cods.join("-");
+}
+// Parte um texto: texto comum fica texto; desenho que tem icone 3D vira { icone, desenho }. null = nada a trocar.
+function partirEmIcones3D(texto) {
+  if (typeof texto !== "string" || !ICONE_3D_TALVEZ.test(texto)) return null;
+  const saida = [];
+  let trocou = false;
+  for (const p of texto.split(ICONE_3D_PARTE)) {
+    if (!p) continue;
+    const nome = ICONE_3D_PARTE.test(p) && p.length <= 3 ? nomeDoIcone3D(p) : "";
+    if (nome && TEM_ICONE_3D.has(nome)) {
+      saida.push({
+        icone: nome,
+        desenho: p
+      });
+      trocou = true;
+    } else if (typeof saida[saida.length - 1] === "string") saida[saida.length - 1] += p;else saida.push(p);
+  }
+  return trocou ? saida : null;
+}
+function iconeSeFalhar(ev) {
+  const i = ev.currentTarget;
+  i.style.width = "auto";
+  i.style.height = "auto";
+  i.style.verticalAlign = "baseline";
+}
+// Liga a troca no app inteiro, de uma vez: toda vez que a tela desenha um texto, o desenho simples vira imagem 3D.
+(function ligarIcones3D() {
+  try {
+    if (React.__icones3d) return;
+    const criar = React.createElement;
+    React.createElement = function (tipo, props, ...filhos) {
+      if (typeof tipo !== "string" || SEM_ICONE_3D.has(tipo) || !filhos.length) return criar(tipo, props, ...filhos);
+      if (props && (props.dangerouslySetInnerHTML || props.contentEditable || props["data-sem-icone-3d"])) return criar(tipo, props, ...filhos);
+      let novos = null;
+      for (let i = 0; i < filhos.length; i++) {
+        const pedacos = partirEmIcones3D(filhos[i]);
+        if (!pedacos) {
+          if (novos) novos.push(filhos[i]);
+          continue;
+        }
+        if (!novos) novos = filhos.slice(0, i);
+        for (const p of pedacos) novos.push(typeof p === "string" ? p : criar("img", {
+          src: "./icones3d/" + p.icone + ".webp",
+          alt: p.desenho,
+          className: "icone-3d",
+          draggable: false,
+          style: ESTILO_DO_ICONE_3D,
+          onError: iconeSeFalhar
+        }));
+      }
+      return novos ? criar(tipo, props, ...novos) : criar(tipo, props, ...filhos);
+    };
+    React.__icones3d = true;
+  } catch (e) {/* se nao der para ligar, o app segue com os desenhos antigos */}
+})();
 
 /* ============================================================
    PONTO RENOVAR — Sistema de Ponto Eletrônico (Protótipo)
@@ -28752,7 +28832,7 @@ document.addEventListener("DOMContentLoaded", function () {
      O service worker guarda somente o casco do app (index.html, React, icones).
      Nenhuma chamada ao Supabase passa pelo cache: dado de ponto nao fica gravado ali. -->
 <script>
-window.__APP_VERSAO = '2026.12.31-1';
+window.__APP_VERSAO = '2027.01.02-1';
 (function () {
   var instalado = false;
   try {
