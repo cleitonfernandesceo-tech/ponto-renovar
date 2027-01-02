@@ -1,4 +1,273 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+/* PONTOS-DE-LUZ-0201 (02/01/2027, pedido do dono, NAO DESFAZER sem perguntar): o efeito de pontos de luz do CRM
+   (onda de som) tambem na tela de entrada do Ponto. So enfeite: nao segura clique, nao grava nada, para quando a aba
+   some, fica parado para quem reduz movimento e some em aparelho sem WebGL2. NUNCA nas telas de trabalho.
+   Copia da peca do CRM (src/pontosDeLuz.js e src/PontosDeLuz.jsx). */
+const PONTOS_DE_LUZ = (function () {
+// PONTOS-DE-LUZ-CRM-0201 (02/01/2027, pedido do dono: "deixar o CRM mais vivo"). Mesmo EFEITO dos sites
+// (Pontos de luz 1.0): cena 3D feita so de pontos, codigo proprio, sem biblioteca e sem arquivo de fora.
+// Correcao do dono (02/01/2027): "Nao precisa usar a mesma imagem, apenas os efeitos". Por isso aqui NAO
+// tem a Boombox dos sites: o desenho e proprio do CRM (onda de som). Nao trazer de volta sem perguntar.
+// Aqui fica so o desenho (cenas + montar). Quem liga na tela e o src/PontosDeLuz.jsx.
+// So enfeite: nao guarda nada, nao fala com o servidor.
+
+  /* ── Cores ─────────────────────────────────────────────────────────── */
+  const LARANJA = [1, .353, .122], BRASA = [1, .56, .27], CLARO = [.95, .94, .9], MAR = [.34, .62, .6], FRIO = [.22, .38, .4];
+  const TAU = Math.PI * 2;
+  // Jeitos de mexer (lidos no desenho): 0 parado, 3 luz que pisca, 4 poeira, 5 brilho largo, 6 onda que corre
+  const sorte = (s) => () => { s |= 0; s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const P = (x, y, z, n, c, b = 1, t = .016, j = 0) => ({ x, y, z, n: n || [0, 0, 0], c: [c[0] * b, c[1] * b, c[2] * b], t, j });
+  const mistura = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+
+  /* ── Cena do CRM: onda de som ──────────────────────────────────────── */
+  // 0 silencio (linha fina e fria) · 1 som (barras vivas, onda de luz correndo) · 2 festa (raios de luz em volta)
+  function onda(alvo) {
+    const R = sorte(7), BARRAS = 41, porBarra = Math.max(20, Math.floor(alvo * .8 / BARRAS)), A = [], B = [], C = [];
+    for (let k = 0; k < BARRAS; k++) {
+      const u = k / (BARRAS - 1), x = (u - .5) * 3.7, meio = Math.exp(-((u - .5) ** 2) / .075);
+      const h = (.1 + .95 * meio) * (.38 + .62 * Math.abs(Math.sin(k * 1.31) * .6 + Math.sin(k * .47 + 1.2) * .4));
+      const ang = u * TAU + .4, alcance = .55 + h * 1.15;
+      for (let i = 0; i < porBarra; i++) {
+        const v = R(), lado = i % 2 ? 1 : -1, ponta = v ** 1.6, cor = mistura(MAR, ponta > .8 ? CLARO : LARANJA, Math.min(1, ponta * 1.25));
+        const jx = (R() - .5) * .05, jz = (R() - .5) * .09, t = .012 + R() * .006;
+        A.push(P(x + jx * 1.4, (R() - .5) * .022, jz, [x, 0, 0], FRIO, .2 + .16 * meio, t * .9, 0));
+        B.push(P(x + jx, lado * v * h, jz, [x, 0, 0], cor, .55 + .55 * ponta, t, ponta > .93 ? 3 : 6));
+        const r = .3 + v * alcance, abre = (R() - .5) * .07;
+        C.push(P(Math.cos(ang + abre) * r * 1.12, Math.sin(ang + abre) * r * .78, jz * 2, [r, 0, 0], mistura(LARANJA, v > .85 ? CLARO : BRASA, v), .5 + .65 * v, t * 1.05, 6));
+      }
+    }
+    const resto = Math.max(600, alvo - A.length);
+    for (let i = 0; i < resto; i++) {
+      const a = R() * TAU, d = R(), y = (R() - .5), z = (R() - .5) * 1.6, b = .3 + R() * .5, t = .008 + R() * .008;
+      A.push(P(Math.cos(a) * d * 2, y * .5, z, null, FRIO, b * .55, t, 4));
+      B.push(P(Math.cos(a) * d * 2.1, y * 2.1, z, null, d > .6 ? BRASA : MAR, b * .7, t, 4));
+      C.push(P(Math.cos(a) * (1.1 + d * 1.1), Math.sin(a) * (.8 + d * .75), z, null, d > .5 ? BRASA : CLARO, b * .9, t, d > .8 ? 5 : 4));
+    }
+    return { estados: [A, B, C], vivo: [0, 1, 1], ext: [4.15, 2.75], cy: 0, giro: .22, incl: .08 };
+  }
+
+  const CENAS = { onda };
+
+  /* ── Desenho ───────────────────────────────────────────────────────── */
+  const VS = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 a0; layout(location=1) in vec4 n0; layout(location=2) in vec4 c0;
+  layout(location=3) in vec3 a1; layout(location=4) in vec4 n1; layout(location=5) in vec4 c1; layout(location=6) in vec4 s;
+  uniform float T, M, V, K, PX, CY, ALFA; uniform vec2 ESC, ROT; uniform vec3 DEDO; out vec4 cor; out float halo;
+  float bate(float t){ float b=fract(t*1.75); return exp(-b*5.5)+.35*exp(-fract(b+.5)*7.); }
+  void jeito(inout vec3 p, vec4 n, inout vec4 c, float vida){
+    float j=n.w;
+    if(j>.5&&j<1.5){ p+=normalize(n.xyz+1e-4)*(.045*bate(T)+.008*sin(T*31.+s.x*3.))*vida; c.rgb*=1.+.35*bate(T)*vida; }
+    else if(j>1.5&&j<2.5){ float f=fract(n.y+T*.22), a=n.x, r=f*1.55+.12; f=pow(f,.9);
+      if(n.z>5.){ r+=.55; p=vec3(cos(a)*r,p.y+sin(f*9.-T*3.)*.03,sin(a)*r); } else p+=vec3(n.z*cos(a)*r*.62,sin(a)*r*.62,(s.x-.5)*.3);
+      float faixa=pow(.5+.5*cos((r*5.-T*11.)),3.); c.rgb*=(1.-f)*(1.-f)*(.25+1.5*faixa)*vida; }
+    else if(j>2.5&&j<3.5){ c.rgb*=.35+.65*step(.5,fract(T*.9))+.2; }
+    else if(j>3.5&&j<4.5){ p+=.09*vec3(sin(T*.5+s.x*6.3),sin(T*.37+s.y*6.3),cos(T*.43+s.z*6.3)); c.rgb*=.55+.45*sin(T*1.3+s.w*6.3); }
+    else if(j>4.5&&j<5.5){ c.rgb*=.75+.45*bate(T)*vida; }
+    else if(j>5.5&&j<6.5){ float w=cos(n.x*9.-T*9.); p.y+=.02*w*vida; c.rgb*=1.+.9*max(0.,w)*vida; }
+    else if(j>6.5){ float f=fract(n.x*.55-T*.55); c.rgb*=.22+1.15*pow(1.-f,5.)+.25*pow(1.-fract(f+.5),6.); }
+  }
+  void main(){
+    vec3 p0=a0,p1=a1; vec4 k0=c0,k1=c1; jeito(p0,n0,k0,V); jeito(p1,n1,k1,V);
+    float d=s.x*.45, m=clamp((M-d)/.55,0.,1.); m=m*m*(3.-2.*m);
+    vec3 p=mix(p0,p1,m); vec4 c=mix(k0,k1,m);
+    float voo=sin(m*3.14159); vec3 o=s.yzw-.5; p+=voo*(o*.75+.28*vec3(sin(p.y*3.+T),cos(p.x*3.-T),sin(p.x*2.+p.y*2.))); c.rgb*=1.+voo*.55;
+    vec3 n=mix(n0.w>1.5?vec3(0):n0.xyz,n1.w>1.5?vec3(0):n1.xyz,m);
+    p.y-=CY; float a=ROT.x,b=ROT.y; mat3 ry=mat3(cos(a),0.,-sin(a),0.,1.,0.,sin(a),0.,cos(a)), rx=mat3(1.,0.,0.,0.,cos(b),sin(b),0.,-sin(b),cos(b));
+    p=rx*ry*p; n=rx*ry*n; float z=7./(7.-p.z), ln=length(n);
+    if(ln>.2){ float v=n.z/ln; c.rgb*=smoothstep(-.12,.22,v)*(.72+.95*pow(1.-clamp(v,0.,1.),2.2)); }
+    vec2 q=p.xy*z*ESC; vec2 f=q-DEDO.xy; f.x*=ESC.y/ESC.x; float df=dot(f,f); q+=(q-DEDO.xy)*DEDO.z*.55*exp(-df*26.); c.rgb*=1.+DEDO.z*.8*exp(-df*26.);
+    gl_Position=vec4(q,0.,1.); halo=c.a>.3?1.:0.;
+    float px=c.a*z*PX*(1.+voo*.25); float mi=1.5*K; c.rgb*=halo>.5?1.:min(1.,px*px/(mi*mi)+.25); gl_PointSize=max(px*(halo>.5?1.:2.1),mi); cor=vec4(c.rgb*ALFA,1.);
+  }`;
+  const FS = `#version 300 es
+  precision mediump float; in vec4 cor; in float halo; out vec4 o;
+  void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; float a=halo>.5?pow(1.-r,2.2):(smoothstep(.62,.38,r)+.32*pow(1.-r,2.)); o=vec4(cor.rgb*a,a*min(1.,max(cor.r,max(cor.g,cor.b)))); }`;
+
+  function montar(tela, nome, op = {}) {
+    const cena = CENAS[nome](op.qtd || 15000), n = Math.min(...cena.estados.map((e) => e.length)), R = sorte(99);
+    const ordem = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [ordem[i], ordem[j]] = [ordem[j], ordem[i]]; } // qualquer começo da lista cobre a cena toda
+    const dados = cena.estados.map((e) => { const f = new Float32Array(n * 11); ordem.forEach((k, i) => { const p = e[k]; f.set([p.x, p.y, p.z, p.n[0], p.n[1], p.n[2], p.j, p.c[0], p.c[1], p.c[2], p.t], i * 11); }); return f; });
+    const sem = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) sem[i] = R();
+    const gl = op.sem3d ? null : tela.getContext("webgl2", { alpha: !!op.vazado, premultipliedAlpha: true, antialias: false, powerPreference: "low-power", preserveDrawingBuffer: !!op.guardar });
+    const c = { n, usar: n, cena, gl, larg: 0, alt: 0, k: 1 };
+    c.medir = (k) => { c.k = k; c.larg = tela.width = Math.max(2, Math.round(tela.clientWidth * k)); c.alt = tela.height = Math.max(2, Math.round(tela.clientHeight * k)); c.px = Math.min(c.larg / cena.ext[0], c.alt / cena.ext[1]); };
+    const zoom = (q) => { const z = cena.zoom; if (!z) return 1; const m = q.m * q.m * (3 - 2 * q.m); return z[q.de] + (z[q.para] - z[q.de]) * m; };
+    if (gl) {
+      const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(x)); return x; };
+      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) || "link"); gl.useProgram(pr);
+      const u = {}; for (const x of ["T", "M", "V", "K", "PX", "CY", "ALFA", "ESC", "ROT", "DEDO"]) u[x] = gl.getUniformLocation(pr, x);
+      const buf = dados.map((d) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; });
+      const bs = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bs); gl.bufferData(gl.ARRAY_BUFFER, sem, gl.STATIC_DRAW); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 4, gl.FLOAT, false, 0, 0);
+      const ligar = (b, k) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); [[0, 3, 0], [1, 4, 12], [2, 4, 28]].forEach(([i, q, o]) => { gl.enableVertexAttribArray(k + i); gl.vertexAttribPointer(k + i, q, gl.FLOAT, false, 44, o); }); };
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); const f = op.fundo || (window.getComputedStyle(tela.closest(".pontos") || document.body).backgroundColor.match(/[\d.]+/g) || [4, 24, 26]).map(Number); if (op.vazado) gl.clearColor(0, 0, 0, 0); else gl.clearColor(f[0] / 255, f[1] / 255, f[2] / 255, 1); // vazado: fundo transparente, so a luz dos pontos (PONTOS-DE-LUZ-CRM-0201)
+      let par = "";
+      c.quadro = (q) => { // q: {t, de, para, m, vida, rx, ry, dedo, alfa}
+        if (par !== q.de + ">" + q.para) { par = q.de + ">" + q.para; ligar(buf[q.de], 0); ligar(buf[q.para], 3); }
+        const px = c.px * zoom(q); gl.viewport(0, 0, c.larg, c.alt); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(u.T, q.t); gl.uniform1f(u.M, q.m); gl.uniform1f(u.V, q.vida); gl.uniform1f(u.K, c.k); gl.uniform1f(u.PX, px * Math.sqrt(n / c.usar)); // menos pontos, pontos maiores: a cena continua cheia
+         gl.uniform1f(u.CY, cena.cy); gl.uniform1f(u.ALFA, q.alfa ?? 1);
+        gl.uniform2f(u.ESC, 2 * px / c.larg, 2 * px / c.alt); gl.uniform2f(u.ROT, q.ry, (cena.incl ?? .1) + q.rx); gl.uniform3f(u.DEDO, ...(q.dedo || [0, 0, 0]));
+        gl.drawArrays(gl.POINTS, 0, c.usar);
+      };
+    } else {
+      const x2 = tela.getContext("2d"); const cf = window.getComputedStyle(tela.closest(".pontos") || document.body).backgroundColor; if (!x2) return null;
+      c.quadro = (q) => { // desenho fixo, para aparelho sem WebGL2
+        const d = dados[q.m < .5 ? q.de : q.para], a = q.ry, b = (cena.incl ?? .1) + q.rx, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), pass = Math.max(1, Math.ceil(n / 9000)), px = c.px * zoom(q);
+        x2.globalCompositeOperation = "source-over"; x2.fillStyle = cf; x2.fillRect(0, 0, c.larg, c.alt); x2.globalCompositeOperation = "lighter";
+        for (let i = 0; i < n * 11; i += 11 * pass) {
+          const j = d[i + 6]; if (j === 2 || j === 5) continue;
+          const gira = (x, y, z) => { const X = x * ca + z * sa, Z = -x * sa + z * ca; return [X, y * cb - Z * sb, y * sb + Z * cb]; };
+          const p = gira(d[i], d[i + 1] - cena.cy, d[i + 2]), nn = j > 1.5 ? [0, 0, 0] : gira(d[i + 3], d[i + 4], d[i + 5]), l = Math.hypot(...nn); let f = 1;
+          if (l > .2) { const v = nn[2] / l; if (v < 0) continue; f = .72 + .95 * (1 - Math.min(1, v)) ** 2.2; }
+          const z = 7 / (7 - p[2]), t = Math.max(1, d[i + 10] * 1.3 * z * px); x2.fillStyle = `rgb(${[7, 8, 9].map((k) => Math.min(255, d[i + k] * f * 255) | 0)})`;
+          x2.fillRect(c.larg / 2 + p[0] * z * px - t / 2, c.alt / 2 - p[1] * z * px - t / 2, t, t);
+        }
+      };
+    }
+    return c;
+  }
+
+  /* ── Comportamento na página ───────────────────────────────────────── */
+
+return { CENAS, montar };
+
+})();
+
+function menosMovimento() {
+  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+}
+
+function temWebGL2() {
+  try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; }
+}
+
+// cena: "onda". estado: 0 = silencio, 1 = som, 2 = festa (raios de luz).
+function CenaDePontos({ cena = "onda", estado = 0, altura = 170, estilo }) {
+  const tela = useRef(null);
+  const alvo = useRef(estado);
+  const acordar = useRef(() => {});
+  const [pode] = useState(temWebGL2);
+
+  useEffect(() => { alvo.current = estado; acordar.current(); }, [estado]);
+
+  useEffect(() => {
+    if (!pode || !tela.current) return undefined;
+    let vivo = true;
+    let c = null;
+    let raf = 0;
+    const calmo = menosMovimento();
+    const celular = window.innerWidth < 760;
+    let de = alvo.current, para = alvo.current, m = 1, vida = 0, t = 0, antes = 0, lento = 0, medidos = 0, soma = 0;
+    const pintar = () => c && c.quadro({
+      t: calmo ? 0.12 : t, de, para, m,
+      vida: calmo ? c.cena.vivo[para] * 0.5 : vida,
+      rx: 0, ry: calmo ? -c.cena.giro * 0.7 : Math.sin(t * 0.33 - 0.9) * c.cena.giro,
+    });
+    const passo = (agora) => {
+      raf = 0;
+      if (!vivo || !c || document.hidden) return;
+      const real = agora - antes;
+      const dt = Math.min(0.05, real / 1000 || 0.016);
+      antes = agora; t += dt;
+      if (m >= 1 && alvo.current !== para) { de = para; para = alvo.current; m = 0; }
+      if (m < 1) m = Math.min(1, m + dt / 1.5);
+      vida += ((m > 0.6 ? c.cena.vivo[para] : 0) - vida) * Math.min(1, dt * 4);
+      pintar();
+      // aparelho lento: menos pontos e menos resolucao, em ate 2 degraus
+      if (real < 250) { soma += real; if (++medidos === 45) { if (soma / 45 > 27 && lento < 2) { lento++; c.usar = Math.round(c.usar * 0.65); c.medir(Math.max(1, c.k * 0.75)); } medidos = soma = 0; } }
+      raf = requestAnimationFrame(passo);
+    };
+    const andar = () => {
+      if (!vivo || !c) return;
+      if (calmo) { de = para = alvo.current; m = 1; pintar(); return; }
+      if (!raf && !document.hidden) { antes = performance.now(); raf = requestAnimationFrame(passo); }
+    };
+    acordar.current = andar;
+    const medir = () => { if (c) { c.medir(Math.min(window.devicePixelRatio || 1, celular ? 2 : 1.75)); pintar(); } };
+
+    Promise.resolve(PONTOS_DE_LUZ).then(({ montar }) => {
+      if (!vivo || !tela.current) return;
+      try { c = montar(tela.current, cena, { qtd: celular ? 9000 : 15000, fundo: [0, 0, 0], vazado: true }); } catch (e) { c = null; }
+      if (!c || !c.gl) { c = null; return; }
+      medir(); andar();
+    }).catch(() => {});
+
+    document.addEventListener("visibilitychange", andar);
+    window.addEventListener("resize", medir);
+    return () => {
+      vivo = false;
+      acordar.current = () => {};
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", andar);
+      window.removeEventListener("resize", medir);
+      try { c && c.gl && c.gl.getExtension("WEBGL_lose_context")?.loseContext(); } catch (e) { /* so enfeite */ }
+    };
+  }, [pode, cena]);
+
+  if (!pode) return null;
+  // Tela transparente (vazado): so a luz dos pontos aparece, por cima de qualquer fundo. Nao usar mistura "screen": sobre veu meio transparente ela vira retangulo preto.
+  return (
+    <canvas
+      ref={tela}
+      aria-hidden="true"
+      className="cena-de-pontos"
+      style={{ display: "block", width: "100%", height: altura, pointerEvents: "none", ...estilo }}
+    />
+  );
+}
+
+
+/* ICONES-3D-0201 (02/01/2027, pedido do dono, NAO DESFAZER sem perguntar): "tem muito icone que nao
+   estao premium e com efeito realista como esse trofeu". Todo desenho simples (emoji) que aparece nas
+   TELAS do Ponto vira o icone 3D realista da pasta icones3d (Fluent Emoji 3D da Microsoft, licenca MIT).
+   So muda o que aparece na tela: texto de PDF, de mensagem e de campo de digitar continua como esta.
+   Se a imagem nao carregar, o navegador mostra o desenho antigo. Mesma peca do CRM (src/icones3d.js). */
+const TEM_ICONE_3D = new Set("1f331 1f3a5 1f3ae 1f3af 1f3c5 1f3c6 1f3e0 1f464 1f465 1f467 1f468 1f469 1f48e 1f4a1 1f4a7 1f4aa 1f4ac 1f4b0 1f4b3 1f4be 1f4c1 1f4c4 1f4c5 1f4c7 1f4ca 1f4cb 1f4cc 1f4cd 1f4ce 1f4dc 1f4e1 1f4e4 1f4e6 1f4e8 1f4f1 1f4f4 1f4f8 1f50b 1f510 1f512 1f517 1f525 1f5d2 1f607 1f680 1f68c 1f691 1f6aa 1f6cd 1f91d 1f947 1f948 1f949 1f9e9 1f9fe 1fa7a 1faaa 2699 26a0 26d4 2705 270d 2728 2795".split(" "));
+const ICONE_3D_PARTE = /((?:[\u2600-\u27BF\u2B50\u2B55]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])\uFE0F?)/;
+const ICONE_3D_TALVEZ = /[\u2600-\u27BF\u2B50\u2B55\uD83C-\uD83E]/;
+const SEM_ICONE_3D = new Set(["option", "textarea", "input", "select", "title", "style", "script", "text", "tspan", "noscript"]);
+const ESTILO_DO_ICONE_3D = { display: "inline-block", width: "1.22em", height: "1.22em", verticalAlign: "-0.24em", margin: "0 .04em", objectFit: "contain", userSelect: "none" };
+function nomeDoIcone3D(desenho) {
+  const cods = [];
+  for (const letra of String(desenho)) { const c = letra.codePointAt(0); if (c !== 0xfe0f) cods.push(c.toString(16)); }
+  return cods.join("-");
+}
+// Parte um texto: texto comum fica texto; desenho que tem icone 3D vira { icone, desenho }. null = nada a trocar.
+function partirEmIcones3D(texto) {
+  if (typeof texto !== "string" || !ICONE_3D_TALVEZ.test(texto)) return null;
+  const saida = [];
+  let trocou = false;
+  for (const p of texto.split(ICONE_3D_PARTE)) {
+    if (!p) continue;
+    const nome = ICONE_3D_PARTE.test(p) && p.length <= 3 ? nomeDoIcone3D(p) : "";
+    if (nome && TEM_ICONE_3D.has(nome)) { saida.push({ icone: nome, desenho: p }); trocou = true; }
+    else if (typeof saida[saida.length - 1] === "string") saida[saida.length - 1] += p;
+    else saida.push(p);
+  }
+  return trocou ? saida : null;
+}
+function iconeSeFalhar(ev) { const i = ev.currentTarget; i.style.width = "auto"; i.style.height = "auto"; i.style.verticalAlign = "baseline"; }
+// Liga a troca no app inteiro, de uma vez: toda vez que a tela desenha um texto, o desenho simples vira imagem 3D.
+(function ligarIcones3D() {
+  try {
+    if (React.__icones3d) return;
+    const criar = React.createElement;
+    React.createElement = function (tipo, props, ...filhos) {
+      if (typeof tipo !== "string" || SEM_ICONE_3D.has(tipo) || !filhos.length) return criar(tipo, props, ...filhos);
+      if (props && (props.dangerouslySetInnerHTML || props.contentEditable || props["data-sem-icone-3d"])) return criar(tipo, props, ...filhos);
+      let novos = null;
+      for (let i = 0; i < filhos.length; i++) {
+        const pedacos = partirEmIcones3D(filhos[i]);
+        if (!pedacos) { if (novos) novos.push(filhos[i]); continue; }
+        if (!novos) novos = filhos.slice(0, i);
+        for (const p of pedacos) novos.push(typeof p === "string" ? p : criar("img", { src: "./icones3d/" + p.icone + ".webp", alt: p.desenho, className: "icone-3d", draggable: false, style: ESTILO_DO_ICONE_3D, onError: iconeSeFalhar }));
+      }
+      return novos ? criar(tipo, props, ...novos) : criar(tipo, props, ...filhos);
+    };
+    React.__icones3d = true;
+  } catch (e) { /* se nao der para ligar, o app segue com os desenhos antigos */ }
+})();
 
 /* ============================================================
    PONTO RENOVAR — Sistema de Ponto Eletrônico (Protótipo)
@@ -7375,6 +7644,8 @@ function Login({ onSupabase, onDemo, onReset }) {
   return (
     <div className="pr-login" style={{ ...S.app, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
       <main className="pr-login-card" style={{ ...S.card, width: 460, maxWidth: "100%", boxSizing: "border-box", padding: "clamp(24px, 6vw, 40px)", borderRadius: 24 }}>
+        {/* PONTOS-DE-LUZ-0201: onda em silencio que acorda quando a pessoa digita a senha */}
+        <CenaDePontos cena="onda" estado={senha ? 1 : 0} altura="clamp(110px, 32vw, 160px)" estilo={{ marginBottom: 8 }} />
         <div aria-hidden="true" style={{ width: 44, height: 4, borderRadius: 999, background: C.amarelo, marginBottom: 18 }} />
         <div className="pr-login-topo">
           <div className="pr-login-topo-texto">
